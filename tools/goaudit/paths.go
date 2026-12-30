@@ -96,6 +96,53 @@ func each(n ast.Node, f func(ast.Node)) {
 	})
 }
 
+// transfersResource reports whether passing a tracked resource as argument argIdx of call
+// hands off closing/stopping responsibility (as opposed to borrowing it for reading/logging).
+func (u *unit) transfersResource(call *ast.CallExpr, argIdx int, res *resource) bool {
+	if callee := u.callee(call); callee != nil {
+		to := u.summary[callee]
+		return to == nil || argIdx >= len(to.params) || to.params[argIdx] != 0
+	}
+	t := u.typeOf(call.Fun)
+	if t == nil {
+		return false
+	}
+	sig, ok := t.Underlying().(*types.Signature)
+	if !ok {
+		return false
+	}
+	params := sig.Params()
+	if params.Len() == 0 {
+		return false
+	}
+	var pt types.Type
+	if sig.Variadic() && argIdx >= params.Len()-1 {
+		last := params.At(params.Len() - 1).Type()
+		if call.Ellipsis == token.NoPos {
+			if sl, ok := last.Underlying().(*types.Slice); ok {
+				pt = sl.Elem()
+			}
+		} else {
+			pt = last
+		}
+	} else if argIdx < params.Len() {
+		pt = params.At(argIdx).Type()
+	}
+	if pt == nil {
+		return false
+	}
+	if iface, isIface := pt.Underlying().(*types.Interface); isIface {
+		if res.release == "" {
+			// CancelFunc passed to `any` (e.g. fmt.Println) is a borrow, not a transfer.
+			return iface.NumMethods() > 0
+		}
+		// Interfaces lacking Close/Stop (io.Reader, io.Writer, io.ReaderAt, any, ...)
+		// cannot release the handle via their static type and therefore borrow it.
+		return types.NewMethodSet(pt).Lookup(nil, res.release) != nil
+	}
+	return true
+}
+
 // methodOn splits `x.M(...)` into x and M.
 func methodOn(c *ast.CallExpr) (ast.Expr, string) {
 	s, ok := c.Fun.(*ast.SelectorExpr)
@@ -318,11 +365,15 @@ func (u *unit) resourcePaths(g *graph, captured variables) {
 					give(o) // the cancel function itself
 				}
 				for i, arg := range x.Args {
-					// passing the thing on hands the duty on, unless the function is ours and
-					// neither closes nor keeps it; passing a part of it never does
+					// Passing a resource to one of our own functions transfers ownership only if
+					// its summary says it closes or keeps that parameter. Passing to an external
+					// function (e.g. io.ReadAll, bufio.NewScanner, json.NewDecoder, fmt.Fprintln)
+					// is a borrow unless the parameter's static type can actually release/keep the
+					// resource (e.g. a concrete handle, io.Closer/net.Conn, or cancel func — NOT
+					// an interface like io.Reader, io.Writer, or any that lacks the release method).
 					if o := same(u.object(arg)); o != nil {
-						if _, ok := acquired[o]; ok {
-							if to := u.summary[u.callee(x)]; to == nil || i >= len(to.params) || to.params[i] != 0 {
+						if h, ok := acquired[o]; ok {
+							if u.transfersResource(x, i, h.kind) {
 								now[o] = released
 							}
 						}
@@ -646,7 +697,7 @@ func (u *unit) errorPaths(g *graph, signature *ast.FuncType) {
 		if d, ok := n.(*ast.DeferStmt); ok && report {
 			if recv, _ := methodOn(d.Call); recv != nil {
 				for err, values := range paired {
-					if now[err]&open != 0 && now[err]&handled == 0 && slices.Contains(values, u.object(ast.Unparen(recv))) {
+					if now[err]&open != 0 && slices.Contains(values, u.object(ast.Unparen(recv))) {
 						u.mark(d, "defer-before-error-check")
 					}
 				}
@@ -708,7 +759,7 @@ func (u *unit) errorPaths(g *graph, signature *ast.FuncType) {
 		}
 		if report && len(paired) > 0 {
 			for err, values := range paired {
-				if now[err] == open && !slices.Contains(errReads, err) {
+				if now[err]&open != 0 && !slices.Contains(errReads, err) {
 					each(n, func(m ast.Node) {
 						var followed ast.Expr
 						switch x := m.(type) {
@@ -734,7 +785,7 @@ func (u *unit) errorPaths(g *graph, signature *ast.FuncType) {
 		if r, ok := n.(*ast.ReturnStmt); ok {
 			if report && errorResult >= 0 && errorResult < len(r.Results) && text(r.Results[errorResult]) == "nil" {
 				for key, state := range now {
-					if o, ok := key.(types.Object); ok && errorType(o.Type()) && state == notNil {
+					if o, ok := key.(types.Object); ok && errorType(o.Type()) && state&notNil != 0 && state&handled == 0 {
 						u.mark(r, "nil-returned-on-failure")
 					}
 				}
@@ -759,7 +810,7 @@ func (u *unit) errorPaths(g *graph, signature *ast.FuncType) {
 			if err == nil {
 				continue
 			}
-			if report && now[err] == open {
+			if report && now[err]&open != 0 {
 				u.mark(a, "error-overwritten")
 			}
 			now[err] = 0
@@ -907,7 +958,13 @@ func (u *unit) nilPaths(g *graph, signature *ast.FuncType, captured variables) {
 				now[o] = isNil
 			default:
 				switch v := ast.Unparen(value).(type) {
-				case *ast.UnaryExpr, *ast.CompositeLit:
+				case *ast.UnaryExpr:
+					if v.Op == token.AND {
+						now[o] = notNil
+					} else {
+						now[o] = unknown
+					}
+				case *ast.CompositeLit:
 					now[o] = notNil
 				case *ast.CallExpr:
 					if u.named(v, "make", "new") {

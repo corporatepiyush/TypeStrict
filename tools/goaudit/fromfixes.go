@@ -143,7 +143,16 @@ func init() {
 			return false
 		}
 		c := a.Rhs[0].(*ast.CallExpr)
-		if _, ok := u.typeOf(c).Underlying().(*types.Chan); !ok || len(c.Args) != 1 {
+		if _, ok := u.typeOf(c).Underlying().(*types.Chan); !ok {
+			return false
+		}
+		unbuffered := len(c.Args) == 1
+		if len(c.Args) == 2 {
+			if v := u.value(c.Args[1]); v != nil && v.String() == "0" {
+				unbuffered = true
+			}
+		}
+		if !unbuffered {
 			return false
 		}
 		ch := u.object(a.Lhs[0])
@@ -161,7 +170,9 @@ func init() {
 					}
 				}
 			case *ast.UnaryExpr:
-				abandonable = abandonable || u.givesUp(p, ch)
+				if p.Op == token.ARROW {
+					abandonable = abandonable || u.givesUp(p, ch)
+				}
 			}
 		}
 		return sent && abandonable

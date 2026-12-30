@@ -124,7 +124,11 @@ func init() {
 		return !unitless(b.X) && !unitless(b.Y)
 	})
 	on("bug", "time-compared-with-equals", "== on time.Time compares the clock reading and zone too: use Equal", func(u *unit, b *ast.BinaryExpr) bool {
-		return (b.Op == token.EQL || b.Op == token.NEQ) && typeName(u.typeOf(b.X)) == "time.Time" && !strings.HasPrefix(typeName(u.typeOf(b.X)), "*") && text(b.Y) != "nil"
+		t := types.Unalias(u.typeOf(b.X))
+		if _, isPtr := t.(*types.Pointer); isPtr {
+			return false
+		}
+		return (b.Op == token.EQL || b.Op == token.NEQ) && typeName(t) == "time.Time" && text(b.Y) != "nil"
 	})
 	on("bug", "error-compared-with-equals", "a wrapped error never equals the sentinel: use errors.Is", func(u *unit, b *ast.BinaryExpr) bool {
 		if b.Op != token.EQL && b.Op != token.NEQ || text(b.Y) == "nil" || text(b.X) == "nil" {
@@ -443,8 +447,17 @@ func init() {
 		return false
 	})
 	bug("guessable-secret", "math/rand is predictable: use crypto/rand", []string{"rand.Int", "rand.Intn", "rand.IntN", "rand.Int63", "rand.Uint32", "rand.Uint64", "rand.Int64N"}, func(u *unit, c *ast.CallExpr) bool {
-		o, ok := u.info.Uses[c.Fun.(*ast.SelectorExpr).Sel].(*types.Func)
-		if !ok || o.Pkg().Path() == "crypto/rand" {
+		var id *ast.Ident
+		switch fn := ast.Unparen(c.Fun).(type) {
+		case *ast.SelectorExpr:
+			id = fn.Sel
+		case *ast.Ident:
+			id = fn
+		default:
+			return false
+		}
+		o, ok := u.info.Uses[id].(*types.Func)
+		if !ok || o.Pkg() == nil || o.Pkg().Path() == "crypto/rand" {
 			return false
 		}
 		for p := u.parent[c]; p != nil; p = u.parent[p] {

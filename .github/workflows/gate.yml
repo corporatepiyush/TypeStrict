@@ -26,6 +26,12 @@ jobs:
       - name: Check
         run: go run ./tools/dev verify ${{ github.event_name == 'workflow_dispatch' && '--network' || '--fast --network' }}
         working-directory: lang
+      - name: Race detector tests (lang)
+        run: go test -race ./rt ./refine/... ./tools/...
+        working-directory: lang
+      - name: Race detector tests (goaudit)
+        run: go test -race ./...
+        working-directory: tools/goaudit
       - name: The document server, end to end
         run: go run ./tools/dev apps docstore
         working-directory: lang

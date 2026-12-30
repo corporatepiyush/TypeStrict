@@ -305,12 +305,18 @@ func init() {
 		if len(r.Body.List) != 1 || r.Key == nil {
 			return false
 		}
+		if _, isMap := u.typeOf(r.X).Underlying().(*types.Map); isMap {
+			return false
+		}
 		a, ok := r.Body.List[0].(*ast.AssignStmt)
 		if !ok || a.Tok != token.ASSIGN {
 			return false
 		}
 		i, ok := a.Lhs[0].(*ast.IndexExpr)
 		if !ok || u.object(i.Index) != u.object(r.Key) {
+			return false
+		}
+		if _, isMap := u.typeOf(i.X).Underlying().(*types.Map); isMap {
 			return false
 		}
 		if r.Value != nil && u.object(a.Rhs[0]) == u.object(r.Value) {
@@ -323,12 +329,21 @@ func init() {
 		if len(r.Body.List) != 1 || r.Key == nil {
 			return false
 		}
+		if _, isMap := u.typeOf(r.X).Underlying().(*types.Map); isMap {
+			return false
+		}
 		a, ok := r.Body.List[0].(*ast.AssignStmt)
 		if !ok || a.Tok != token.ASSIGN {
 			return false
 		}
 		i, ok := a.Lhs[0].(*ast.IndexExpr)
-		return ok && u.object(i.Index) == u.object(r.Key) && u.invariant(a.Rhs[0], r)
+		if !ok || u.object(i.Index) != u.object(r.Key) {
+			return false
+		}
+		if _, isMap := u.typeOf(i.X).Underlying().(*types.Map); isMap {
+			return false
+		}
+		return u.invariant(a.Rhs[0], r)
 	})
 	on("loop", "append-by-hand", "appending one by one what append(s, more...) takes at once", func(u *unit, r *ast.RangeStmt) bool {
 		if len(r.Body.List) != 1 || r.Value == nil {

@@ -496,9 +496,39 @@ func analyzeRefinePipeline(u *unit, fnMetrics map[*ast.FuncDecl]funcMetric) ([]r
 		if !ok {
 			return true
 		}
-		// Match `[]func(*refiner, *ast.File){ (*refiner).passA, ... }`.
-		if _, isArr := lit.Type.(*ast.ArrayType); !isArr || len(lit.Elts) < 5 {
+		arr, isArr := lit.Type.(*ast.ArrayType)
+		if !isArr || len(lit.Elts) < 5 {
 			return true
+		}
+		// Support both batched `[]passBatch{ {..., passes: []func(*refiner, *ast.File){...}}, ... }`
+		// and legacy flat `[]func(*refiner, *ast.File){ (*refiner).passA, ... }`.
+		if id, ok := arr.Elt.(*ast.Ident); ok && id.Name == "passBatch" {
+			var names []string
+			for _, elt := range lit.Elts {
+				batchLit, ok := elt.(*ast.CompositeLit)
+				if !ok {
+					continue
+				}
+				for _, field := range batchLit.Elts {
+					kv, ok := field.(*ast.KeyValueExpr)
+					if !ok || text(kv.Key) != "passes" {
+						continue
+					}
+					passSlice, ok := kv.Value.(*ast.CompositeLit)
+					if !ok {
+						continue
+					}
+					for _, pElt := range passSlice.Elts {
+						if sel, ok := pElt.(*ast.SelectorExpr); ok && strings.Contains(text(sel.X), "refiner") {
+							names = append(names, sel.Sel.Name)
+						}
+					}
+				}
+			}
+			if len(names) > len(passNames) {
+				passNames = names
+			}
+			return false
 		}
 		var names []string
 		for _, elt := range lit.Elts {

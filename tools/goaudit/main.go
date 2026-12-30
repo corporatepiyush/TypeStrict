@@ -488,6 +488,9 @@ func main() {
 	sample := flag.Int("sample", 0, "print this many findings drawn at random, each with its code, to judge how often a check is right")
 	seed := flag.Uint64("seed", 1, "which findings -sample draws")
 	flag.Parse()
+	if *only5 {
+		checks = slices.DeleteFunc(checks, func(c *check) bool { return !proven[c.id] })
+	}
 	if *list {
 		for _, c := range checks {
 			fmt.Printf("%-9s %-34s %s\n", c.group, c.id, c.says)
@@ -513,9 +516,6 @@ func main() {
 	}
 	if flag.NArg() == 0 {
 		fail(fmt.Errorf("usage: goaudit [-root dir] [-check id] [-j n] file.go... | package..."))
-	}
-	if *only5 {
-		checks = slices.DeleteFunc(checks, func(c *check) bool { return !proven[c.id] })
 	}
 	// packages are analysed side by side, so more is in the making at once: collecting sooner
 	// holds the peak near what one at a time took, at no cost in time
@@ -574,6 +574,10 @@ func main() {
 			fail(err)
 		}
 		slabs(units, often, os.Stdout)
+		if *stats {
+			fmt.Fprintf(os.Stderr, "goaudit: slabs on %d programs: loaded in %v, analysed in %v\n",
+				len(units), loaded.Sub(start).Round(time.Millisecond), time.Since(loaded).Round(time.Millisecond))
+		}
 		return
 	}
 	if *asJSON {

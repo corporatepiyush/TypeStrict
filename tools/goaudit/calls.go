@@ -203,6 +203,10 @@ func (u *unit) follow() *calls {
 		var out []*types.Var
 		if t != nil && t.Params != nil {
 			for _, field := range t.Params.List {
+				if len(field.Names) == 0 {
+					out = append(out, nil)
+					continue
+				}
 				for _, name := range field.Names {
 					v, _ := u.info.Defs[name].(*types.Var)
 					out = append(out, v)
@@ -640,7 +644,7 @@ func (u *unit) heldAcrossCall(f *ast.FuncDecl) {
 			value := u.object(on)
 			if s := u.summary[u.callee(c)]; s != nil && value != nil {
 				for field := range s.locks {
-					if now[lock{value, field}] == open {
+					if now[lock{value, field}]&open != 0 {
 						u.mark(c, "deadlock-through-call")
 					}
 				}

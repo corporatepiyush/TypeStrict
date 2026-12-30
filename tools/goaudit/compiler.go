@@ -14,7 +14,30 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 )
+
+var canonPathCache sync.Map
+
+// canonicalPath resolves symlinks (e.g. macOS /var -> /private/var) and cleans the path so
+// compiler `-gcflags=-m` filenames match AST FileSet filenames reliably (`G6`).
+func canonicalPath(path string) string {
+	if path == "" {
+		return ""
+	}
+	if v, ok := canonPathCache.Load(path); ok {
+		return v.(string)
+	}
+	clean := filepath.Clean(path)
+	if abs, err := filepath.Abs(clean); err == nil {
+		clean = abs
+	}
+	if resolved, err := filepath.EvalSymlinks(clean); err == nil {
+		clean = resolved
+	}
+	canonPathCache.Store(path, clean)
+	return clean
+}
 
 // said is what the compiler reported at one line of one file.
 type said struct {
@@ -58,6 +81,7 @@ func compilerFacts(dir string, targets []string) map[place]said {
 		if !filepath.IsAbs(file) {
 			file = filepath.Join(dir, file)
 		}
+		file = canonicalPath(file)
 		n, _ := strconv.Atoi(m[2])
 		at := place{file, n}
 		f := facts[at]
@@ -96,7 +120,7 @@ func compilerFacts(dir string, targets []string) map[place]said {
 // at is what the compiler said of the line a node starts on.
 func (u *unit) at(n ast.Node) said {
 	p := u.fset.PositionFor(n.Pos(), false)
-	return u.facts[place{p.Filename, p.Line}]
+	return u.facts[place{canonicalPath(p.Filename), p.Line}]
 }
 
 // told reports that the compiler was asked about this code and can be believed where it says
@@ -124,7 +148,7 @@ func (u *unit) keptOn(v types.Object, at ast.Node) bool {
 		return false
 	}
 	p := u.fset.PositionFor(v.Pos(), false)
-	return !strings.Contains(u.facts[place{p.Filename, p.Line}].moved, " "+v.Name()+" ")
+	return !strings.Contains(u.facts[place{canonicalPath(p.Filename), p.Line}].moved, " "+v.Name()+" ")
 }
 
 // eliminated reports that the compiler has not said this line kept a bounds check.

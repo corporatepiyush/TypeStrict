@@ -118,13 +118,14 @@ func side(dir string, changed []string, std library) (found map[string][]int, er
 		return nil, err
 	}
 	found = map[string][]int{}
+	x := indexed()
 	for _, file := range u.files {
 		base := filepath.Base(u.fset.PositionFor(file.Pos(), false).Filename)
 		if !slices.Contains(changed, base) {
 			continue
 		}
 		for _, d := range file.Decls {
-			inspect(task{u, base, d}, indexed(), func(f finding) { found[f.check.id] = append(found[f.check.id], f.line) })
+			inspect(task{u, base, d}, x, func(f finding) { found[f.check.id] = append(found[f.check.id], f.line) })
 		}
 	}
 	return found, nil
@@ -140,9 +141,12 @@ func look(dirs []string, wanted []string, workers int, out io.Writer) error {
 	if err != nil {
 		return err
 	}
+	x := indexed()
+	var outMu sync.Mutex
 	var running sync.WaitGroup
 	for worker := range workers {
 		running.Go(func() {
+			var local bytes.Buffer
 			for i := worker; i < len(dirs); i += workers {
 				func() {
 					defer func() {
@@ -154,15 +158,21 @@ func look(dirs []string, wanted []string, workers int, out io.Writer) error {
 					if err != nil {
 						return
 					}
+					local.Reset()
 					for _, file := range u.files {
 						path := u.fset.PositionFor(file.Pos(), false).Filename
 						for _, d := range file.Decls {
-							inspect(task{u, path, d}, indexed(), func(f finding) {
+							inspect(task{u, path, d}, x, func(f finding) {
 								if slices.Contains(wanted, f.check.id) {
-									fmt.Fprintf(out, "%s:%d: [%s]\n", f.file, f.line, f.check.id)
+									fmt.Fprintf(&local, "%s:%d: [%s]\n", f.file, f.line, f.check.id)
 								}
 							})
 						}
+					}
+					if local.Len() > 0 {
+						outMu.Lock()
+						_, _ = out.Write(local.Bytes())
+						outMu.Unlock()
 					}
 				}()
 			}

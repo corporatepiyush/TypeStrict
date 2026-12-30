@@ -134,7 +134,7 @@ func TestTypeStrictCodegraphReport(t *testing.T) {
 	if len(ts.RefinePipeline) < 25 {
 		t.Fatalf("expected >=25 extracted Stage-2 refine passes, got %d", len(ts.RefinePipeline))
 	}
-	if ts.RefinePipeline[0].Name != "constGlobals" || ts.RefinePipeline[len(ts.RefinePipeline)-1].Name != "elideChecks" {
+	if ts.RefinePipeline[0].Name != "inlineLocalClosures" || ts.RefinePipeline[len(ts.RefinePipeline)-1].Name != "boundStack" {
 		t.Fatalf("unexpected pipeline endpoints: first=%s last=%s", ts.RefinePipeline[0].Name, ts.RefinePipeline[len(ts.RefinePipeline)-1].Name)
 	}
 	for _, p := range ts.RefinePipeline {

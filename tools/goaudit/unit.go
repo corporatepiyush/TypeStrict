@@ -7,6 +7,7 @@ import (
 	"go/constant"
 	"go/token"
 	"go/types"
+	"runtime"
 	"slices"
 	"strings"
 )
@@ -197,14 +198,33 @@ func (u *unit) named(e ast.Expr, names ...string) bool {
 	return false
 }
 
-// own is the program's own function that a call calls.
+// own is the program's own function or method that a call calls (including
+// generic instantiations with one or more type parameters).
 func (u *unit) own(call *ast.CallExpr) *types.Func {
 	fun := ast.Unparen(call.Fun)
-	if i, ok := fun.(*ast.IndexExpr); ok {
-		fun = i.X
+	for {
+		switch x := fun.(type) {
+		case *ast.IndexExpr:
+			fun = x.X
+		case *ast.IndexListExpr:
+			fun = x.X
+		default:
+			goto resolved
+		}
 	}
-	if id, ok := fun.(*ast.Ident); ok {
-		if f, ok := u.info.Uses[id].(*types.Func); ok && f.Pkg() == u.pkg {
+resolved:
+	switch x := fun.(type) {
+	case *ast.Ident:
+		if f, ok := u.info.Uses[x].(*types.Func); ok && f.Pkg() == u.pkg {
+			return f.Origin()
+		}
+	case *ast.SelectorExpr:
+		if sel := u.info.Selections[x]; sel != nil {
+			if f, ok := sel.Obj().(*types.Func); ok && f.Pkg() == u.pkg && u.funcs[f.Origin()] != nil {
+				return f.Origin()
+			}
+		}
+		if f, ok := u.info.Uses[x.Sel].(*types.Func); ok && f.Pkg() == u.pkg && u.funcs[f.Origin()] != nil {
 			return f.Origin()
 		}
 	}
@@ -246,8 +266,10 @@ func (u *unit) oncePerTurn(target ast.Expr, loop ast.Node) bool {
 	}
 	switch l := loop.(type) {
 	case *ast.RangeStmt: // its key differs every turn, whatever is ranged over but a stream
-		if _, stream := u.info.TypeOf(l.X).Underlying().(*types.Signature); stream {
-			return false
+		if t := u.info.TypeOf(l.X); t != nil {
+			if _, stream := t.Underlying().(*types.Signature); stream {
+				return false
+			}
 		}
 		key, ok := l.Key.(*ast.Ident)
 		return ok && u.object(key) == index
@@ -475,8 +497,8 @@ func (u *unit) is(e ast.Expr, kind types.BasicInfo) bool {
 	return ok && b.Info()&kind != 0
 }
 
-// sizes are those of the machine the programs run on here.
-var sizes = types.SizesFor("gc", "arm64")
+// sizes are those of the host architecture the programs run on.
+var sizes = types.SizesFor("gc", runtime.GOARCH)
 
 // size is the bytes a value of a type takes, or 0 where it depends on a type parameter.
 func size(t types.Type) (n int64) {

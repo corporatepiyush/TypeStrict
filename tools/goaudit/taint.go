@@ -16,14 +16,25 @@ var sources = []string{
 	"http.Request.Referer", "http.Request.UserAgent", "mime/multipart.Part.FileName", "multipart.Part.FileName",
 }
 
-// cleaners give back what can no longer choose a path or add to a command or a query.
-var cleaners = []string{"strconv.", "path/filepath.Base", "filepath.Base", "path.Base", "url.QueryEscape", "url.PathEscape", "regexp.QuoteMeta", "len"}
-
-// Taint channels tracked independently by the forward CFG pass.
+// Taint channels tracked independently by the forward CFG pass so a path cleaner
+// (like filepath.Base) cannot sanitize SQL or command injection sinks (`G3`).
 const (
-	taintHTTP uint8 = 1 << iota
+	taintPath uint8 = 1 << iota
+	taintSQL
+	taintCmd
+	taintRedirect
 	taintArchive
+	taintHTTP = taintPath | taintSQL | taintCmd | taintRedirect
 )
+
+// universalCleaners produce values (numbers/lengths) safe across all taint sinks.
+var universalCleaners = []string{"strconv.", "len"}
+
+// pathCleaners neutralize path traversal only; SQL/command/redirect taint persists.
+var pathCleaners = []string{"path/filepath.Base", "filepath.Base", "path.Base", "regexp.QuoteMeta"}
+
+// urlCleaners neutralize path and redirect injection only; SQL/command taint persists.
+var urlCleaners = []string{"url.QueryEscape", "url.PathEscape"}
 
 // sink is a call that must not be given untrusted text, in the arguments from `from` to `to`.
 type sink struct {
@@ -34,13 +45,13 @@ type sink struct {
 }
 
 var sinks = []sink{
-	{"untrusted-path", "a file is chosen by what a request says: `../` reaches anything", taintHTTP, 0, 1, []string{"os.Open", "os.OpenFile", "os.ReadFile", "os.Create", "os.Remove", "os.RemoveAll", "os.WriteFile", "os.ReadDir", "os.Mkdir", "os.MkdirAll"}},
-	{"untrusted-path", "", taintHTTP, 2, 3, []string{"http.ServeFile"}},
-	{"untrusted-command", "a command is built from what a request says", taintHTTP, 0, -1, []string{"exec.Command"}},
-	{"untrusted-command", "", taintHTTP, 1, -1, []string{"exec.CommandContext"}},
-	{"untrusted-query", "the text of a query is built from what a request says: pass it as a parameter", taintHTTP, 0, 1, []string{"sql.DB.Query", "sql.DB.QueryRow", "sql.DB.Exec", "sql.Tx.Query", "sql.Tx.QueryRow", "sql.Tx.Exec", "sql.DB.Prepare"}},
-	{"untrusted-query", "", taintHTTP, 1, 2, []string{"sql.DB.QueryContext", "sql.DB.QueryRowContext", "sql.DB.ExecContext", "sql.Tx.QueryContext", "sql.Tx.QueryRowContext", "sql.Tx.ExecContext"}},
-	{"untrusted-redirect", "http.Redirect target comes from request input: validate against an allowlist", taintHTTP, 2, 3, []string{"http.Redirect"}},
+	{"untrusted-path", "a file is chosen by what a request says: `../` reaches anything", taintPath, 0, 1, []string{"os.Open", "os.OpenFile", "os.ReadFile", "os.Create", "os.Remove", "os.RemoveAll", "os.WriteFile", "os.ReadDir", "os.Mkdir", "os.MkdirAll"}},
+	{"untrusted-path", "", taintPath, 2, 3, []string{"http.ServeFile"}},
+	{"untrusted-command", "a command is built from what a request says", taintCmd, 0, -1, []string{"exec.Command"}},
+	{"untrusted-command", "", taintCmd, 1, -1, []string{"exec.CommandContext"}},
+	{"untrusted-query", "the text of a query is built from what a request says: pass it as a parameter", taintSQL, 0, 1, []string{"sql.DB.Query", "sql.DB.QueryRow", "sql.DB.Exec", "sql.Tx.Query", "sql.Tx.QueryRow", "sql.Tx.Exec", "sql.DB.Prepare"}},
+	{"untrusted-query", "", taintSQL, 1, 2, []string{"sql.DB.QueryContext", "sql.DB.QueryRowContext", "sql.DB.ExecContext", "sql.Tx.QueryContext", "sql.Tx.QueryRowContext", "sql.Tx.ExecContext"}},
+	{"untrusted-redirect", "http.Redirect target comes from request input: validate against an allowlist", taintRedirect, 2, 3, []string{"http.Redirect"}},
 	{"zip-slip", "archive entry name reaches a filesystem operation without a containment check", taintArchive, 0, 1, []string{"os.Open", "os.OpenFile", "os.Create", "os.WriteFile", "os.Mkdir", "os.MkdirAll", "os.Remove", "os.RemoveAll"}},
 }
 
@@ -136,8 +147,22 @@ func (u *unit) taintPaths(g *graph) {
 			if u.named(x, sources...) {
 				return taintHTTP
 			}
-			if u.named(x, cleaners...) {
+			if u.named(x, universalCleaners...) {
 				return 0
+			}
+			if u.named(x, pathCleaners...) {
+				var mask uint8
+				for _, a := range x.Args {
+					mask |= tainted(now, a)
+				}
+				return mask &^ (taintPath | taintArchive)
+			}
+			if u.named(x, urlCleaners...) {
+				var mask uint8
+				for _, a := range x.Args {
+					mask |= tainted(now, a)
+				}
+				return mask &^ (taintPath | taintRedirect)
 			}
 			// `r.URL.Query()`, and a `Get` from what is already the client's
 			if method, ok := x.Fun.(*ast.SelectorExpr); ok {
@@ -172,6 +197,10 @@ func (u *unit) taintPaths(g *graph) {
 	transfer := func(now facts, n ast.Node) {
 		switch s := n.(type) {
 		case *ast.AssignStmt:
+			// Snapshot RHS taint masks before mutating `now` so parallel swaps
+			// (`a, b = b, a`) preserve each operand's pre-assignment taint.
+			var maskBuf [4]uint8
+			masks := maskBuf[:0]
 			for i, l := range s.Lhs {
 				r := s.Rhs[min(i, len(s.Rhs)-1)]
 				var mask uint8
@@ -181,7 +210,10 @@ func (u *unit) taintPaths(g *graph) {
 				if s.Tok == token.ADD_ASSIGN {
 					mask |= tainted(now, l)
 				}
-				set(now, l, mask)
+				masks = append(masks, mask)
+			}
+			for i, l := range s.Lhs {
+				set(now, l, masks[i])
 			}
 		case *ast.DeclStmt:
 			if d, ok := s.Decl.(*ast.GenDecl); ok {
@@ -199,18 +231,23 @@ func (u *unit) taintPaths(g *graph) {
 			}
 		}
 	}
-	// `filepath.IsLocal(p)` true clears all path taint; `strings.HasPrefix(p, base)` true
-	// is the standard containment guard clearing archive/path traversal taint on p.
+	// `filepath.IsLocal(p)` and `strings.HasPrefix(p, base)` clear path/archive
+	// containment taint only — SQL/command taint remains intact (`G3`).
 	refine := func(now facts, cond ast.Expr, truth bool) {
 		if not, ok := ast.Unparen(cond).(*ast.UnaryExpr); ok && not.Op == token.NOT {
 			cond, truth = not.X, !truth
 		}
 		if c, ok := ast.Unparen(cond).(*ast.CallExpr); ok && truth && len(c.Args) >= 1 {
 			if strings.HasSuffix(u.name(c), "filepath.IsLocal") {
-				set(now, c.Args[0], 0)
+				if o := u.local(c.Args[0]); o != nil {
+					now[o] &^= taintPath | taintArchive
+					if now[o] == 0 {
+						delete(now, o)
+					}
+				}
 			} else if u.named(c, "strings.HasPrefix") && len(c.Args) == 2 {
 				if o := u.local(c.Args[0]); o != nil {
-					now[o] &^= taintArchive | taintHTTP
+					now[o] &^= taintPath | taintArchive | taintRedirect
 					if now[o] == 0 {
 						delete(now, o)
 					}
