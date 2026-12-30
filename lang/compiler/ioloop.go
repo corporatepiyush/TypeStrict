@@ -136,6 +136,6 @@ func (e *emitter) loopBody(result *Type, state, from []string, turns string) str
 	if len(state) > 0 {
 		fmt.Fprintf(&b, "%s := %s\n", strings.Join(state, ", "), strings.Join(from, ", "))
 	}
-	fmt.Fprintf(&b, "for {\nrt.Check(ctx__)\n%s}\n})\n", strings.ReplaceAll(turns, "§zero§", "*new("+result.String()+")"))
+	fmt.Fprintf(&b, "for {\nrt.Check(ctx__)\n%s}\n})\n", replaceSentinels(turns, map[string]string{"§zero§": "*new(" + result.String() + ")"}))
 	return b.String()
 }

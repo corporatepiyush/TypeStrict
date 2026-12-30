@@ -130,7 +130,10 @@ func (e *emitter) regex(n *node) (string, *Type) {
 		return e.fail(n, "write the pattern as a literal: regex(\"...\")")
 	}
 	pattern := callArgs(n)[0].text
-	groups, _ := readRegex(pattern)
+	groups, wrong := readRegex(pattern)
+	if wrong != "" {
+		return e.fail(n, "%s", wrong)
+	}
 	record := t.elem()
 	var body strings.Builder
 	fmt.Fprintf(&body, "var r %s\n", record)

@@ -280,7 +280,7 @@ func reachable(file string) map[string]string {
 			return
 		}
 		out[path] = string(src)
-		for _, m := range importedFrom.FindAllStringSubmatch(string(src), -1) {
+		for _, m := range importedFrom.FindAllStringSubmatch(stripTSComments(string(src)), -1) {
 			target := filepath.Join(filepath.Dir(path), m[1])
 			if !strings.HasSuffix(target, ".ts") {
 				target += ".ts"
@@ -292,7 +292,7 @@ func reachable(file string) map[string]string {
 	return out
 }
 
-var importedFrom = regexp.MustCompile(`\bfrom\s+"(\.[^"]*)"`)
+var importedFrom = regexp.MustCompile(`\bfrom\s+["'](\.[^"']*)["']`)
 
 // parsed is a file's syntax tree, with its positions as written and each marked number made
 // one node again.
@@ -564,16 +564,15 @@ func (p *program) expected(n *node) (string, bool) {
 	return p.typeString(t.ID), true
 }
 
-// source returns the text of a node, without comments.
+// source returns the text of a node, stripping comments using a lexer-aware scanner so
+// string and template literals containing `//` or `/*...*/` are never corrupted (`C3`).
 func (p *program) sourceOf(n *node) string {
 	text := fromUnits(p.source[n.pos:n.end])
-	if strings.IndexByte(text, '/') >= 0 { // the expression is slow to run, and most text has no comment
-		text = comments.ReplaceAllString(text, "")
+	if strings.IndexByte(text, '/') >= 0 {
+		text = stripTSComments(text)
 	}
 	return strings.TrimSpace(text)
 }
-
-var comments = regexp.MustCompile(`(?s)/\*.*?\*/|//[^\n]*`)
 
 // from returns the source starting at a position, past any space.
 func (p *program) from(pos int) string {

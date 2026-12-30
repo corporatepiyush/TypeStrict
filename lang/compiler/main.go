@@ -190,11 +190,11 @@ func notBuilt(dir string) {
 func goBuild(root, dir string, code []byte, out string) {
 	source := filepath.Join(dir, "main.go")
 	check(os.WriteFile(source, code, 0o644))
-	// no symbol table or debugging data: a fifth off the link, and traces and profiles
-	// still name functions. `LANG_DEBUG` keeps both, for a debugger or `go tool nm`.
-	arguments := []string{"build", "-ldflags=-s -w"}
+	// Hardened reproducible build flags (OPT-S4): strip host paths (-trimpath), skip VCS
+	// stamping (-buildvcs=false), and drop DWARF/symtab (-s -w) unless LANG_DEBUG is set.
+	arguments := []string{"build", "-trimpath", "-buildvcs=false", "-ldflags=-s -w"}
 	if os.Getenv("LANG_DEBUG") != "" {
-		arguments = arguments[:1]
+		arguments = []string{"build", "-buildvcs=false"}
 	}
 	// a profile taken by `profile` tells Go what runs often: up to a sixth faster
 	if _, err := os.Stat(profileOf(os.Args[2])); err == nil && os.Args[1] != "profile" {
@@ -202,10 +202,12 @@ func goBuild(root, dir string, code []byte, out string) {
 	}
 	build := exec.Command("go", append(arguments, "-o", out, source)...)
 	build.Dir, build.Stdout, build.Stderr = root, os.Stderr, os.Stderr
+	env := os.Environ()
 	if os.Getenv("GOGC") == "" {
 		// the Go compiler is short-lived too: collecting less often takes a fourteenth off
-		build.Env = append(os.Environ(), "GOGC=400")
+		env = append(env, "GOGC=400")
 	}
+	build.Env = env
 	if build.Run() != nil {
 		notBuilt(dir)
 	}
@@ -335,7 +337,13 @@ func compile(root, file string, checkOnly bool, opt options) ([]byte, []string) 
 	if checkOnly {
 		return nil, nil
 	}
-	return document(annotate(written, p.facts, positions(p, back)), stage2Counts), nil
+	final := document(annotate(written, p.facts, positions(p, back)), stage2Counts)
+	// Stage-3 unconditional AST security gate (C1-C5, OPT-S5): verifies imports, bans all
+	// //go:* directives and user func init(), and confirms final Go parses cleanly even under OPT=none.
+	if err := verifyGeneratedGo(final); err != nil {
+		return nil, []string{"error: " + err.Error()}
+	}
+	return final, nil
 }
 
 // goCannot says, in the program's own terms, that it asks for a shape Go has no way to hold.

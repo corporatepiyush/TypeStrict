@@ -3,7 +3,6 @@ package main
 
 import (
 	"fmt"
-	"strings"
 )
 
 // ---- IO fusion: a chain of andThen/map/bind becomes one function with plain statements ----
@@ -41,7 +40,7 @@ func (e *emitter) fused(n *node, want *Type) (string, *Type) {
 	})
 	e.self = outer
 	// failure exits are written before the result type is known
-	body = strings.ReplaceAll(body, "§zero§", "*new("+result.String()+")")
+	body = replaceSentinels(body, map[string]string{"§zero§": "*new(" + result.String() + ")"})
 	return fmt.Sprintf("rt.IO[%s](func(ctx__ rt.Env) (%s, any) {\n%s})", result, result, body), of(tIO, result)
 }
 

@@ -172,9 +172,13 @@ func (e *emitter) do(n *node, form string, want *Type) (string, *Type) {
 		})
 	})
 	e.self = outer
-	// early exits were written before the result type was known
-	body = strings.NewReplacer("§zero§", "*new("+result.String()+")",
-		"§err§", "rt.Err["+result.String()+"]", "§none§", "rt.None["+result.String()+"]()").Replace(body)
+	// early exits were written before the result type was known; replace sentinels via
+	// go/scanner so user string literals containing `§zero§` etc. are never corrupted (C8).
+	body = replaceSentinels(body, map[string]string{
+		"§zero§": "*new(" + result.String() + ")",
+		"§err§":  "rt.Err[" + result.String() + "]",
+		"§none§": "rt.None[" + result.String() + "]()",
+	})
 	t := result.String()
 	switch form {
 	case "io":
@@ -209,5 +213,9 @@ func (e *emitter) inline(n *node, form string, want *Type) {
 	})
 	t := want.elem().String()
 	// a block of its own, so that its names may repeat the function's parameters
-	e.line("{\n%s}", strings.NewReplacer("§zero§", "*new("+t+")", "§err§", "rt.Err["+t+"]", "§none§", "rt.None["+t+"]()").Replace(body))
+	e.line("{\n%s}", replaceSentinels(body, map[string]string{
+		"§zero§": "*new(" + t + ")",
+		"§err§":  "rt.Err[" + t + "]",
+		"§none§": "rt.None[" + t + "]()",
+	}))
 }

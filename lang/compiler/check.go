@@ -89,13 +89,11 @@ func (c *ruleChecker) fail(n *node, format string, args ...any) {
 	c.errors = append(c.errors, fmt.Sprintf("%s error: %s", c.where(n.pos), typeNoise.Replace(fmt.Sprintf(format, args...))))
 }
 
-// directives refuses comments that switch the type checker off.
+// directives refuses comments that switch the type checker off (`C7`) and user-authored
+// compiler-internal names (`__c`, `__regex`, etc.) on raw pre-rewrite user source (`C6`).
 func (c *ruleChecker) directives() {
-	for _, directive := range []string{"@ts-", "/// <reference"} {
-		if strings.Contains(c.text, directive) {
-			c.errors = append(c.errors, fmt.Sprintf("error: `%s` comments are not allowed: they switch the type checker off", directive))
-		}
-	}
+	c.errors = append(c.errors, scanTSCommentDirectives(c.text)...)
+	c.errors = append(c.errors, scanUserInternalNames(c.text)...)
 }
 
 // forbidden applies only the rules that need no types.

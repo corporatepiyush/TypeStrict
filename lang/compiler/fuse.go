@@ -427,7 +427,7 @@ func (e *emitter) fuse(object *node, t terminal, want *Type) (string, *Type, boo
 		out = of(tList, item)
 		e.line("var %s []%s", result, item)
 	}
-	e.out.WriteString(strings.ReplaceAll(code, "§sep§", start))
+	e.out.WriteString(replaceSentinels(code, map[string]string{"§sep§": start}))
 	switch {
 	case t.name == "join":
 		e.line("%s := %s__b.String()", result, result)

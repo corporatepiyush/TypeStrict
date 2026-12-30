@@ -18,7 +18,7 @@ func (e *emitter) extra(n *node, name string, args []*node, want *Type) (string,
 	case "secret":
 		return "rt.NewSecret(" + e.args(args, text) + ")", of(tSecret, text)
 	case "protocol":
-		return "rt.Protocol{}", named(tOpaque, "Protocol")
+		return e.fail(n, "`protocol` is not supported by the compiler yet")
 	case "collect":
 		items, t := e.expr(args[0], nil)
 		return "rt.Collect(" + items + ")", of(tResult, of(tList, t.elem().elem()))
@@ -66,6 +66,16 @@ func (e *emitter) route(n *node, args []*node) (string, *Type) {
 		return e.fail(args[1], "a route pattern is a literal")
 	}
 	pattern := args[1].text
+	seen := map[string]bool{}
+	for _, name := range pathNames(pattern) {
+		if !validRouteParam(name) {
+			return e.fail(args[1], "route parameter `:%s` must be a simple identifier", name)
+		}
+		if seen[name] {
+			return e.fail(args[1], "route pattern repeats parameter `:%s`", name)
+		}
+		seen[name] = true
+	}
 	params := e.reg.params(pattern)
 	request := named(tRecord, "rt.Request")
 	handle, _ := e.lambda(args[2], []*Type{params, request}, of(tIO, named(tRecord, "rt.Response")))

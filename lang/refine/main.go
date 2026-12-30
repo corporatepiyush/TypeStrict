@@ -95,7 +95,11 @@ func libraryKey(root string) string {
 		fmt.Fprintln(h, filepath.Base(path), len(data))
 		h.Write(data)
 	}
-	return fmt.Sprintf("%x %s %s", h.Sum(nil), runtime.Version(), os.Getenv("GOFLAGS")+" "+os.Getenv("GOEXPERIMENT")+" "+os.Getenv("GOCACHE"))
+	return fmt.Sprintf("%x %s %s", h.Sum(nil), runtime.Version(),
+		strings.Join([]string{
+			os.Getenv("GOOS"), os.Getenv("GOARCH"), os.Getenv("CGO_ENABLED"),
+			os.Getenv("GOFLAGS"), os.Getenv("GOEXPERIMENT"), os.Getenv("GOCACHE"),
+		}, " "))
 }
 
 // keptExports reads what was kept for this key, if every file it names is still there: the go
@@ -166,11 +170,18 @@ func typecheck(importing types.Importer, fset *token.FileSet, file *ast.File, la
 }
 
 // parse reads the Go that stage one wrote, so stage two can rewrite its syntax tree.
+// Import validation runs immediately after parsing and BEFORE typecheck (`R18`) so
+// an unapproved import can never invoke the type importer or open arbitrary files.
 func parse(src []byte) (*token.FileSet, *ast.File) {
 	fset := token.NewFileSet()
 	file, err := parser.ParseFile(fset, "main.go", src, parser.SkipObjectResolution)
 	if err != nil {
 		fatal("%v", err)
+	}
+	for _, imp := range file.Imports {
+		if !slices.Contains(allowedImports, imp.Path.Value) {
+			fatal("security: generated code imports %s", imp.Path.Value)
+		}
 	}
 	return fset, file
 }

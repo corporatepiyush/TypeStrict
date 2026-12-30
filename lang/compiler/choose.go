@@ -120,11 +120,23 @@ func (e *emitter) match1(p *node, value string, t *Type, then func(string, *Type
 		literal(map[int]string{kTrue: "true", kFalse: "false"}[p.kind])
 		return
 	case kNumber, kPrefixUnary, kWhole:
+		// Strict numeric-literal guard (`C3`): kPrefixUnary must ONLY be a negative numeric
+		// literal (`-42`, `-3.14`), never arbitrary `!expr` or comment-smuggled expressions.
+		if p.kind == kPrefixUnary {
+			if p.op != kMinus || len(p.kids) != 1 || (p.kids[0].kind != kNumber && p.kids[0].kind != kWhole) {
+				e.fail(p, "a pattern must be a literal value, not an expression")
+				return
+			}
+		}
 		text := strings.ReplaceAll(e.sourceOf(p), " ", "")
+		if !isNumericPattern(text) {
+			e.fail(p, "a numeric pattern must be a valid number literal, not `%s`", text)
+			return
+		}
 		switch {
 		case t.K == tInt:
 			literal("rt." + t.Name + "(" + text + ")")
-		case t.K == tAny && strings.Contains(text, "."): // held as `any`: the constant has to say what it is
+		case t.K == tAny && (strings.Contains(text, ".") || strings.ContainsAny(text, "eE")): // held as `any`: the constant has to say what it is
 			literal("float64(" + text + ")")
 		case t.K == tAny:
 			literal("rt.Int(" + text + ")")

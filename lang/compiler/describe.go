@@ -50,10 +50,11 @@ func (e *emitter) describe() facts {
 			case u != nil:
 				var cases []string
 				for _, v := range u.variants {
-					cases = append(cases, v.tag+"="+v.goName)
-					f.names[v.goName] = []string{"case " + u.name + " " + v.tag}
+					tag := sanitizeDirective(v.tag)
+					cases = append(cases, tag+"="+v.goName)
+					f.names[v.goName] = []string{"case " + u.name + " " + tag}
 				}
-				lines := []string{from, said, "sum " + u.disc() + " " + strings.Join(cases, " ")}
+				lines := []string{from, said, "sum " + sanitizeDirective(u.disc()) + " " + strings.Join(cases, " ")}
 				if len(u.loose) > 0 {
 					lines = append(lines, "erased "+strings.Join(u.loose, " "))
 				}
@@ -158,7 +159,7 @@ func annotate(code []byte, f facts, at map[string]string) []byte {
 	for line := range bytes.Lines(code) {
 		if bytes.HasPrefix(line, []byte("package ")) {
 			for _, fact := range f.whole {
-				fmt.Fprintf(&out, "//ts:%s\n", fact)
+				fmt.Fprintf(&out, "//ts:%s\n", sanitizeDirective(fact))
 			}
 			out.WriteByte('\n')
 		}
@@ -171,7 +172,7 @@ func annotate(code []byte, f facts, at map[string]string) []byte {
 				}
 			}
 			for _, fact := range lines {
-				fmt.Fprintf(&out, "//ts:%s\n", fact)
+				fmt.Fprintf(&out, "//ts:%s\n", sanitizeDirective(fact))
 			}
 		}
 		if m := topFunc.FindSubmatch(line); m != nil {
@@ -181,7 +182,7 @@ func annotate(code []byte, f facts, at map[string]string) []byte {
 				name = "" // a method: no name of the program's
 			}
 			if file, number, ok := strings.Cut(placed(name, at), ":"); ok {
-				fmt.Fprintf(&out, "//line @/%s/%s:1\n", number, file)
+				fmt.Fprintf(&out, "//line @/%s/%s:1\n", sanitizeDirective(number), sanitizeDirective(file))
 				mapped = true
 			} else if mapped {
 				out.WriteString("//line go:1\n")
