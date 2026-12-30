@@ -13,7 +13,8 @@ type BlockOf<Y, A> = [Extract<Y, DoSTM>] extends [never]
     : IO<A, DoErrors<Y>, DoEffects<Y>>
     : [Y] extends [DoAbsent] ? Option<A>
     : CompileError<"a step that may be absent stands only among its own kind; turn the `Option` into a `Result` or `match` it">
-  : [Exclude<Y, DoSTM | DoFail<unknown>>] extends [never] ? STM<A>
+  // P9: STM blocks only accept DoSTM steps (never Result/DoFail, which would drop the error type).
+  : [Exclude<Y, DoSTM>] extends [never] ? STM<A>
   : CompileError<"an effect cannot run inside a transaction, which may be retried">;
 // Overloads, not a test of the result type, say a block has no `return`: a test would not be
 // settled inside a generic function. A block that only fails gives `never`, and comes first.
@@ -21,9 +22,10 @@ declare function Do<Y>(body: () => Generator<Y, never, unknown>): Block<Y, never
 declare function Do<Y>(body: () => Generator<Y, void, unknown>): CompileError<"a `Do` block ends with `return`">;
 declare function Do<Y, A>(body: () => Generator<Y, A, unknown>): Block<Y, A>;
 
-// `match` with a `_` arm.
+// `match` with a `_` arm (P9: also refuse non-literal `string` tag unions).
 declare function match<U extends { readonly tag: string }, A extends SomeArms<U, ArmValue>>(
-  value: U, arms: A & { readonly [K in Exclude<keyof A, U["tag"] | "_">]: CompileError<"there is no such case"> },
+  value: U, arms: A & { readonly [K in Exclude<keyof A, U["tag"] | "_">]: CompileError<"there is no such case"> }
+    & (string extends U["tag"] ? CompileError<"`match` needs a union whose `tag` values are literals"> : unknown),
 ): ResultOf<A>;
 
 interface Promise<T> {}

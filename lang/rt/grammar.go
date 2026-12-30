@@ -198,6 +198,9 @@ func (l Lexer) Token(kind string) Grammar[Lexeme] {
 // tokenShape constructs the static LL(1) shape for a single token kind.
 func (l Lexer) tokenShape(kind string) (*shape, int, kindSet) {
 	k := slices.Index(l.t.kinds, kind)
+	if k < 0 {
+		Trap("unknown token kind `" + kind + "`")
+	}
 	set := make(kindSet, k/64+1)
 	set[k/64] = 1 << (k % 64)
 	var mask uint64

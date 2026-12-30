@@ -1,11 +1,14 @@
-interface CompileError<M extends string> { readonly compileError: M }
+// P4: brand CompileError with `never` so user objects `{ compileError: "..." }` can never forge error guards.
+declare const compileErrorBrand: unique symbol;
+interface CompileError<M extends string> { readonly [compileErrorBrand]: never; readonly compileError: M }
 // A literal type stands for one value. `b ? 0 : 5` has the type `0 | 5`, which a
 // conditional type would otherwise check as a whole and wave through.
 type LiteralSeveral<T, U = T> = T extends unknown ? ([U] extends [T] ? false : true) : never;
 type LiteralOne<T> = [LiteralSeveral<T>] extends [false] ? unknown : CompileError<"one literal is required, not a choice of several">;
 type IntegerLiteral<N extends number> =
   number extends N ? CompileError<"write the number itself here, not a variable">
-  : [LiteralSeveral<N>] extends [false] ? (`${N}` extends `${string}.${string}` ? CompileError<"not a whole number"> : N)
+  : [LiteralSeveral<N>] extends [false]
+    ? (`${N}` extends `${string}.${string}` | `${string}e${string}` | `${string}E${string}` ? CompileError<"not a whole number"> : N)
   : CompileError<"one literal is required, not a choice of several">;
 type NonZeroLiteral<N extends number> = `${N}` extends "0" ? CompileError<"zero is not allowed"> : unknown;
 type NaturalLiteral<N extends number> = `${N}` extends `-${string}` ? CompileError<"a natural number cannot be negative"> : unknown;
@@ -28,6 +31,8 @@ type RangeNatural0<N extends number> =
   : `${N}` extends `-${string}` ? CompileError<"adding ranges needs bounds that are not negative"> : unknown;
 type RangeCovers<Lo extends number, Hi extends number, L extends number, H extends number> =
   number extends L | H ? CompileError<"write the wider bounds: within<0, 100>()">
+  : IntegerLiteral<L> extends CompileError<infer M> ? CompileError<M>
+  : IntegerLiteral<H> extends CompileError<infer M> ? CompileError<M>
   : [RangeLe<`${L}`, `${Lo}`>, RangeLe<`${Hi}`, `${H}`>] extends [true, true] ? unknown : CompileError<"the wider range must cover this one">;
 type RangeDigit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
 type RangeUnits = { "0": []; "1": [0]; "2": [0, 0]; "3": [0, 0, 0]; "4": [0, 0, 0, 0]; "5": [0, 0, 0, 0, 0];
@@ -49,6 +54,8 @@ type RangeProofs<Lo extends number, Hi extends number> =
     : `${Hi}` extends `-${string}` ? NonZero : unknown;
 type RangeValid<Lo extends number, Hi extends number> =
   number extends Lo | Hi ? CompileError<"write the bounds: between<1, 10>(n)">
+  : IntegerLiteral<Lo> extends CompileError<infer M> ? CompileError<M>
+  : IntegerLiteral<Hi> extends CompileError<infer M> ? CompileError<M>
   : RangeLe<`${Lo}`, `${Hi}`> extends true ? unknown : CompileError<"the range is empty">;
 declare function between<Lo extends number, Hi extends number>(
   value: Int & RangeValid<NoInfer<Lo>, NoInfer<Hi>>,

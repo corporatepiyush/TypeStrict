@@ -108,7 +108,8 @@ func (e *emitter) step(n *node, d dest) {
 			})
 			return
 		}
-		if callee.kind == kIdentifier && e.self.has(callee.text) {
+		// C13: require e.isTop(callee.text) so a shadowed parameter never jumps into an IO loop!
+		if callee.kind == kIdentifier && e.self.has(callee.text) && e.isTop(callee.text) {
 			e.tailCall(n)
 			return
 		}

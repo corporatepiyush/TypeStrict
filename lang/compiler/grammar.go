@@ -81,9 +81,17 @@ type grammarArgument struct {
 // sinceCall marks, among the unguarded, that no token has been taken since a helper began.
 const sinceCall = "(call)"
 
-// isGrammar tells grammar values from others by their checked type.
+// isGrammar tells grammar values from others by their checked (alias-expanded) type (`C12`).
 func (g *grammarChecker) isGrammar(n *node) bool {
-	return strings.HasPrefix(g.c.typeString(g.c.typeOf(n).ID), "Grammar<")
+	id := g.c.typeOf(n).ID
+	said := g.c.typeString(id)
+	if strings.HasPrefix(said, "Grammar<") {
+		return true
+	}
+	if strings.HasPrefix(g.c.unaliased(said), "Grammar<") {
+		return true
+	}
+	return strings.HasPrefix(g.c.expanded(id), "Grammar<")
 }
 
 // fail reports an ambiguity once, staying silent during fixed-point rounds.
@@ -219,7 +227,11 @@ func (s grammarScope) after(a grammarType) grammarScope {
 
 // analyse computes the grammar type of an expression.
 func (g *grammarChecker) analyse(n *node, s grammarScope) grammarType {
-	g.seen[n] = true
+	// C12: never poison `g.seen` during quiet fixpoint rounds, or nested ambiguous choices
+	// inside `.map(...)` callbacks will be silently skipped on the real diagnostic pass!
+	if !g.quiet {
+		g.seen[n] = true
+	}
 	switch n.kind {
 	case kParen:
 		return g.analyse(n.kids[0], s)
@@ -330,10 +342,14 @@ func (g *grammarChecker) call(n *node, s grammarScope) grammarType {
 // fixpoint settles the type of `recursive((self) => body)`: from "matches nothing", the body
 // is typed again with what was found, until that no longer changes.
 func (g *grammarChecker) fixpoint(n *node, args []*node, s grammarScope) grammarType {
-	if len(args) != 1 || args[0].kind != kArrowFn || len(parts(args[0]).params) != 1 || parts(args[0]).body.kind == kBlock {
+	if len(args) != 1 {
 		return g.fail(n, "write `recursive((self) => ...)`, with one grammar as the body")
 	}
-	p := parts(args[0])
+	arg := unparen(args[0])
+	if arg.kind != kArrowFn || len(parts(arg).params) != 1 || parts(arg).body.kind == kBlock {
+		return g.fail(n, "write `recursive((self) => ...)`, with one grammar as the body")
+	}
+	p := parts(arg)
 	name := p.params[0].kids[0].text
 	inner := func(t grammarType) grammarScope {
 		bound := maps.Clone(s.bound)

@@ -30,7 +30,7 @@ type Telling<T, Whole, K> = [Whole] extends [T] ? false : K extends keyof T
   ? T[K] extends number ? number extends T[K] ? false : [HoldingToo<Whole, K, T[K]>] extends [T] ? true : false : false
   : false;
 type UndecodableOne<T, Seen, D extends 0[], Whole> =
-  D["length"] extends 24 ? never : // a type that holds itself at ever larger ones ends here
+  D["length"] extends 24 ? true : // P3: fail closed if recursion depth is exhausted
   SameAs<T> extends Seen ? never
   : T extends Refined<infer B, infer _N> ? Undecodable<B, Seen | SameAs<T>, [...D, 0]> // the check is run
   : T extends import("std/secrets").Secret<string> ? never

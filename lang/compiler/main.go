@@ -100,9 +100,13 @@ func main() {
 		cmd := exec.Command(program, os.Args[3:]...)
 		stderr := &crashes{out: os.Stderr}
 		cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, stderr
-		failed := cmd.Run() != nil
+		runErr := cmd.Run()
 		stderr.finish()
-		if failed {
+		if runErr != nil {
+			// C17: propagate documented timeout exit code (124) and other specific child exit codes.
+			if exit, ok := runErr.(*exec.ExitError); ok && exit.ExitCode() == 124 {
+				os.Exit(124)
+			}
 			os.Exit(1)
 		}
 	}
@@ -337,7 +341,7 @@ func compile(root, file string, checkOnly bool, opt options) ([]byte, []string) 
 	if checkOnly {
 		return nil, nil
 	}
-	final := document(annotate(written, p.facts, positions(p, back)), stage2Counts)
+	final := document(annotate(written, p.facts, positions(p, back)), stage2Counts, p.ensureIndex())
 	// Stage-3 unconditional AST security gate (C1-C5, OPT-S5): verifies imports, bans all
 	// //go:* directives and user func init(), and confirms final Go parses cleanly even under OPT=none.
 	if err := verifyGeneratedGo(final); err != nil {

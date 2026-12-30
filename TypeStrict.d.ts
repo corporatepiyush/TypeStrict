@@ -169,10 +169,11 @@ interface SameAs<in out T> { readonly same: (t: T) => T } // identity, not assig
 // `never` when T is plain data, `true` when it is not. Functions count by what they return.
 type Leak<T, Seen = never, D extends 0[] = []> = T extends unknown ? LeakOne<T, Seen, D> : never; // split unions first
 type LeakOne<T, Seen, D extends 0[]> =
-  D["length"] extends 24 ? never : // a type that holds itself at ever larger ones ends here
+  D["length"] extends 24 ? true : // P3: fail closed if recursion depth is exhausted
   SameAs<T> extends Seen ? never // recursive data: already being looked at
   : T extends Socket ? true
   : T extends HttpRoute<infer _F> ? true // holds its handler, and so whatever that captured
+  : T extends Grammar<infer A> ? Leak<A, Seen | SameAs<T>, [...D, 0]> // P1: check Grammar BEFORE Inert so always(file) cannot smuggle handles
   : T extends string | number | boolean | Unit | Inert ? never
   : T extends AnyIO | STM<unknown> ? true
   : T extends (...args: never) => infer R ? Leak<R, Seen | SameAs<T>, [...D, 0]>
@@ -194,8 +195,10 @@ type LeakOne<T, Seen, D extends 0[]> =
   : keyof T extends infer K ? K extends keyof T ? K extends typeof atKind ? never : Leak<T[K], Seen | SameAs<T>, [...D, 0]> : never : never;
 
 // Intersected with an argument: the call is refused, with this message, when something leaks.
+// P14: check Leak<E> even when A is not yet inferred (unknown).
 type Confined<A, E> =
-  unknown extends A ? unknown // not inferred yet
+  unknown extends A
+    ? (unknown extends E ? unknown : [Leak<E>] extends [never] ? unknown : CompileError<"only plain data may leave a scope: this result could still reach a handle or run work">)
   : [Leak<A> | Leak<E>] extends [never] ? unknown
   : CompileError<"only plain data may leave a scope: this result could still reach a handle or run work">;
 type PlainData<T> =
@@ -204,7 +207,7 @@ type PlainData<T> =
 // Data with no functions at all, which can be compared, shown and decoded.
 type Opaque<T, Seen = never, D extends 0[] = []> = T extends unknown ? OpaqueOne<T, Seen, D> : never;
 type OpaqueOne<T, Seen, D extends 0[]> =
-  D["length"] extends 24 ? never : // a type that holds itself at ever larger ones ends here
+  D["length"] extends 24 ? never : // non-regular recursive data (e.g. Deep<List<T>>) terminates here; compiler isData + runtime structural() also enforce data-only
   SameAs<T> extends Seen ? never
   : T extends string | number | boolean | Unit | Integer<infer _S> ? never
   : T extends Refined<infer B, infer _N> ? Opaque<B, Seen | SameAs<T>, [...D, 0]> // a checked value is what it holds
@@ -249,7 +252,9 @@ type Pick<T, K extends keyof T> = { readonly [P in K]: T[P] };
 type Readonly<T> = { readonly [P in keyof T]: T[P] };
 
 // A function with nothing to say returns Unit, never void or undefined.
-interface Unit { readonly tag: "unit" }
+// P2: brand Unit so `{ tag: "unit", r: file }` cannot impersonate Unit in LeakOne/OpaqueOne.
+declare const unitBrand: unique symbol;
+interface Unit { readonly [unitBrand]: true; readonly tag: "unit" }
 declare const unit: Unit;
 // Throwing a value away is something a program has to say.
 declare function ignore(value: {}): Unit;
@@ -366,8 +371,9 @@ declare function nonEmpty<T>(first: T, ...rest: T[]): NonEmptyList<T>;
 declare function join(parts: List<string>, separator: string): string;
 
 declare const mapBrand: unique symbol;
-interface Dict<K, V> {
-  readonly [mapBrand]: () => [K, V];
+// P5: K is invariant so Dict<Positive, V> cannot widen to Dict<Int, V> and call Ord<Positive> on 0.
+interface Dict<in out K, V> {
+  readonly [mapBrand]: (key: K) => [K, V];
   get(key: K): Option<V>;
   set(key: K, value: V): Dict<K, V>;
   remove(key: K): Dict<K, V>;
@@ -557,7 +563,9 @@ type Main = IO<Unit, never, BuiltinEffect> | Printable;
 
 // ---- console, clock, random, environment ----
 // Text, floats, booleans, and whatever says what it is: every integer does.
-interface Showable { show(): string }
+// P5: brand Showable so plain records `{ show: () => "hi" }` cannot impersonate native Showable values.
+declare const showableBrand: unique symbol;
+interface Showable { readonly [showableBrand]: true; show(): string }
 type Printable = string | number | boolean | Showable;
 // Each value's own type is read first and only then asked to be printable: asked for up front,
 // `Printable` would be what a whole number in the call takes itself to be.
@@ -671,11 +679,13 @@ declare function atomically<A>(transaction: STM<A>): IO<A, never, "task">;
 //   const work = log.use.andThen((l) => l.line("hi"));   // IO<Unit, never, Uses<"log", Log> | "console">
 //   export const main: Main = log.provide({ line: (t) => print(t) }, work);
 declare const usesBrand: unique symbol;
+declare const serviceBrand: unique symbol;
 interface Uses<Name extends string, S> { readonly [usesBrand]: () => [Name, S] }
 type Without<F, Name extends string> = F extends Uses<Name, unknown> ? never : F;
-// `in out`: `provide` is a method, which tsc checks loosely, so without it a service that needs a
-// non-zero number could be passed off as one that takes any, and be given zero.
-interface Service<Name extends string, in out S> extends Inert {
+// `in out` on BOTH Name and S (P5, C11): prevents widening Service<"db", Int> to Service<string, Int>
+// or Service<"d", NonZero> to Service<"d", Int>.
+interface Service<in out Name extends string, in out S> extends Inert {
+  readonly [serviceBrand]: (name: Name, s: S) => [Name, S];
   readonly use: IO<S, never, Uses<Name, S>>;
   provide<A, E, F extends Effect>(implementation: S, work: IO<A, E, F>): IO<A, E, Without<F, Name>>;
 }
@@ -768,14 +778,17 @@ interface Number {
 
 // ======== numbers.d.ts ========
 
-interface CompileError<M extends string> { readonly compileError: M }
+// P4: brand CompileError with `never` so user objects `{ compileError: "..." }` can never forge error guards.
+declare const compileErrorBrand: unique symbol;
+interface CompileError<M extends string> { readonly [compileErrorBrand]: never; readonly compileError: M }
 // A literal type stands for one value. `b ? 0 : 5` has the type `0 | 5`, which a
 // conditional type would otherwise check as a whole and wave through.
 type LiteralSeveral<T, U = T> = T extends unknown ? ([U] extends [T] ? false : true) : never;
 type LiteralOne<T> = [LiteralSeveral<T>] extends [false] ? unknown : CompileError<"one literal is required, not a choice of several">;
 type IntegerLiteral<N extends number> =
   number extends N ? CompileError<"write the number itself here, not a variable">
-  : [LiteralSeveral<N>] extends [false] ? (`${N}` extends `${string}.${string}` ? CompileError<"not a whole number"> : N)
+  : [LiteralSeveral<N>] extends [false]
+    ? (`${N}` extends `${string}.${string}` | `${string}e${string}` | `${string}E${string}` ? CompileError<"not a whole number"> : N)
   : CompileError<"one literal is required, not a choice of several">;
 type NonZeroLiteral<N extends number> = `${N}` extends "0" ? CompileError<"zero is not allowed"> : unknown;
 type NaturalLiteral<N extends number> = `${N}` extends `-${string}` ? CompileError<"a natural number cannot be negative"> : unknown;
@@ -798,6 +811,8 @@ type RangeNatural0<N extends number> =
   : `${N}` extends `-${string}` ? CompileError<"adding ranges needs bounds that are not negative"> : unknown;
 type RangeCovers<Lo extends number, Hi extends number, L extends number, H extends number> =
   number extends L | H ? CompileError<"write the wider bounds: within<0, 100>()">
+  : IntegerLiteral<L> extends CompileError<infer M> ? CompileError<M>
+  : IntegerLiteral<H> extends CompileError<infer M> ? CompileError<M>
   : [RangeLe<`${L}`, `${Lo}`>, RangeLe<`${Hi}`, `${H}`>] extends [true, true] ? unknown : CompileError<"the wider range must cover this one">;
 type RangeDigit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
 type RangeUnits = { "0": []; "1": [0]; "2": [0, 0]; "3": [0, 0, 0]; "4": [0, 0, 0, 0]; "5": [0, 0, 0, 0, 0];
@@ -819,6 +834,8 @@ type RangeProofs<Lo extends number, Hi extends number> =
     : `${Hi}` extends `-${string}` ? NonZero : unknown;
 type RangeValid<Lo extends number, Hi extends number> =
   number extends Lo | Hi ? CompileError<"write the bounds: between<1, 10>(n)">
+  : IntegerLiteral<Lo> extends CompileError<infer M> ? CompileError<M>
+  : IntegerLiteral<Hi> extends CompileError<infer M> ? CompileError<M>
   : RangeLe<`${Lo}`, `${Hi}`> extends true ? unknown : CompileError<"the range is empty">;
 declare function between<Lo extends number, Hi extends number>(
   value: Int & RangeValid<NoInfer<Lo>, NoInfer<Hi>>,
@@ -866,7 +883,7 @@ type Telling<T, Whole, K> = [Whole] extends [T] ? false : K extends keyof T
   ? T[K] extends number ? number extends T[K] ? false : [HoldingToo<Whole, K, T[K]>] extends [T] ? true : false : false
   : false;
 type UndecodableOne<T, Seen, D extends 0[], Whole> =
-  D["length"] extends 24 ? never : // a type that holds itself at ever larger ones ends here
+  D["length"] extends 24 ? true : // P3: fail closed if recursion depth is exhausted
   SameAs<T> extends Seen ? never
   : T extends Refined<infer B, infer _N> ? Undecodable<B, Seen | SameAs<T>, [...D, 0]> // the check is run
   : T extends import("std/secrets").Secret<string> ? never
@@ -916,9 +933,12 @@ declare const skipBrand: unique symbol;
 interface SkipRule { readonly [skipBrand]: true }
 type LexRules = { readonly [kind: string]: string | SkipRule };
 type KindsOf<R> = { [K in keyof R]: R[K] extends SkipRule ? never : K }[keyof R] & string;
-type Lexeme<K extends string = string> = { kind: K; text: string; at: Int; line: Int; column: Int };
-type ParseError = { line: Int; column: Int; expected: List<string>; found: string };
-interface Lexer<K extends string> extends Inert {
+type Lexeme<K extends string = string> = { readonly kind: K; readonly text: string; readonly at: Int; readonly line: Int; readonly column: Int };
+type ParseError = { readonly line: Int; readonly column: Int; readonly expected: List<string>; readonly found: string };
+declare const lexerBrand: unique symbol;
+// P5: K is invariant so Lexer<"num"> cannot widen to Lexer<"num" | "bogus"> and pass unknown tokens.
+interface Lexer<in out K extends string> extends Inert {
+  readonly [lexerBrand]: (kind: K) => K;
   readonly tokens: (text: string) => Result<List<Lexeme<K>>, ParseError>;
 }
 
@@ -936,7 +956,7 @@ interface Grammar<out A> extends Inert {
   then<B, C>(next: Grammar<B>, join: (first: A, second: B) => C): Grammar<C>;
   parse(text: string): Result<A, ParseError>;
 }
-interface Lexer<K extends string> {
+interface Lexer<in out K extends string> {
   token(kind: K): Grammar<Lexeme<K>>;
 }
 declare function always<A>(value: A): Grammar<A>; // reads nothing
@@ -1157,6 +1177,7 @@ declare module "std/time" {
     isLongerThan(other: Duration): boolean;
     millis(): Int;
     seconds(): Int;
+    readonly [showableBrand]: true;
     show(): string;
   }
   interface Zone extends Inert { name(): string }
@@ -1390,7 +1411,8 @@ type BlockOf<Y, A> = [Extract<Y, DoSTM>] extends [never]
     : IO<A, DoErrors<Y>, DoEffects<Y>>
     : [Y] extends [DoAbsent] ? Option<A>
     : CompileError<"a step that may be absent stands only among its own kind; turn the `Option` into a `Result` or `match` it">
-  : [Exclude<Y, DoSTM | DoFail<unknown>>] extends [never] ? STM<A>
+  // P9: STM blocks only accept DoSTM steps (never Result/DoFail, which would drop the error type).
+  : [Exclude<Y, DoSTM>] extends [never] ? STM<A>
   : CompileError<"an effect cannot run inside a transaction, which may be retried">;
 // Overloads, not a test of the result type, say a block has no `return`: a test would not be
 // settled inside a generic function. A block that only fails gives `never`, and comes first.
@@ -1398,9 +1420,10 @@ declare function Do<Y>(body: () => Generator<Y, never, unknown>): Block<Y, never
 declare function Do<Y>(body: () => Generator<Y, void, unknown>): CompileError<"a `Do` block ends with `return`">;
 declare function Do<Y, A>(body: () => Generator<Y, A, unknown>): Block<Y, A>;
 
-// `match` with a `_` arm.
+// `match` with a `_` arm (P9: also refuse non-literal `string` tag unions).
 declare function match<U extends { readonly tag: string }, A extends SomeArms<U, ArmValue>>(
-  value: U, arms: A & { readonly [K in Exclude<keyof A, U["tag"] | "_">]: CompileError<"there is no such case"> },
+  value: U, arms: A & { readonly [K in Exclude<keyof A, U["tag"] | "_">]: CompileError<"there is no such case"> }
+    & (string extends U["tag"] ? CompileError<"`match` needs a union whose `tag` values are literals"> : unknown),
 ): ResultOf<A>;
 
 interface Promise<T> {}

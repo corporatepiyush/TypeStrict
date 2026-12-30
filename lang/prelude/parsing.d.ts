@@ -19,9 +19,12 @@ declare const skipBrand: unique symbol;
 interface SkipRule { readonly [skipBrand]: true }
 type LexRules = { readonly [kind: string]: string | SkipRule };
 type KindsOf<R> = { [K in keyof R]: R[K] extends SkipRule ? never : K }[keyof R] & string;
-type Lexeme<K extends string = string> = { kind: K; text: string; at: Int; line: Int; column: Int };
-type ParseError = { line: Int; column: Int; expected: List<string>; found: string };
-interface Lexer<K extends string> extends Inert {
+type Lexeme<K extends string = string> = { readonly kind: K; readonly text: string; readonly at: Int; readonly line: Int; readonly column: Int };
+type ParseError = { readonly line: Int; readonly column: Int; readonly expected: List<string>; readonly found: string };
+declare const lexerBrand: unique symbol;
+// P5: K is invariant so Lexer<"num"> cannot widen to Lexer<"num" | "bogus"> and pass unknown tokens.
+interface Lexer<in out K extends string> extends Inert {
+  readonly [lexerBrand]: (kind: K) => K;
   readonly tokens: (text: string) => Result<List<Lexeme<K>>, ParseError>;
 }
 
@@ -39,7 +42,7 @@ interface Grammar<out A> extends Inert {
   then<B, C>(next: Grammar<B>, join: (first: A, second: B) => C): Grammar<C>;
   parse(text: string): Result<A, ParseError>;
 }
-interface Lexer<K extends string> {
+interface Lexer<in out K extends string> {
   token(kind: K): Grammar<Lexeme<K>>;
 }
 declare function always<A>(value: A): Grammar<A>; // reads nothing

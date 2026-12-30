@@ -21,7 +21,9 @@ type Pick<T, K extends keyof T> = { readonly [P in K]: T[P] };
 type Readonly<T> = { readonly [P in keyof T]: T[P] };
 
 // A function with nothing to say returns Unit, never void or undefined.
-interface Unit { readonly tag: "unit" }
+// P2: brand Unit so `{ tag: "unit", r: file }` cannot impersonate Unit in LeakOne/OpaqueOne.
+declare const unitBrand: unique symbol;
+interface Unit { readonly [unitBrand]: true; readonly tag: "unit" }
 declare const unit: Unit;
 // Throwing a value away is something a program has to say.
 declare function ignore(value: {}): Unit;

@@ -492,11 +492,12 @@ func CheckIndex[T any](l List[T], i Int) Option[Int] {
 	return Some(i)
 }
 
-func SameLength[A, B any](a List[A], b List[B]) Option[List[A]] {
+// SameLength checks that `other` has the same length as `a` and returns `Some(other)` (`P6`).
+func SameLength[A, B any](a List[A], b List[B]) Option[List[B]] {
 	if len(a.Items) != len(b.Items) {
-		return None[List[A]]()
+		return None[List[B]]()
 	}
-	return Some(a)
+	return Some(b)
 }
 
 // Quotient is IEEE division.

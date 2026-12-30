@@ -29,7 +29,9 @@ func (e *emitter) lexRules(literal *node) (rules []lexRule, ok bool) {
 			e.fail(p, "each rule is `kind: \"pattern\"` or `kind: skip(\"pattern\")`")
 			return nil, false
 		}
-		rule := lexRule{kind: strings.Trim(p.kids[0].text, `"'`), at: p}
+		// C14.7: `p.kids[0].text` is ALREADY unescaped by the TS AST decoder; do NOT strip
+		// quotes again (which previously turned key `"'"` into `""`, crashing `1 << -1`!).
+		rule := lexRule{kind: p.kids[0].text, at: p}
 		value := p.kids[len(p.kids)-1]
 		if value.kind == kCall && value.kids[0].kind == kIdentifier && value.kids[0].text == "skip" && len(callArgs(value)) == 1 {
 			value, rule.skip = callArgs(value)[0], true
@@ -55,6 +57,9 @@ func (e *emitter) lexer(n *node) (string, *Type) {
 	rules, ok := e.lexRules(args[0])
 	if !ok {
 		return "rt.Lexer{}", t
+	}
+	if len(rules) == 0 { // C14.6: reject empty lexer({}) instead of emitting 0-state panic DFA
+		return e.fail(args[0], "a lexer needs at least one rule")
 	}
 	table := newRxTable()
 	var expressions []*rx

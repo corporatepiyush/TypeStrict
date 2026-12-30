@@ -210,6 +210,8 @@ func (c *ruleChecker) syntax(n *node) {
 		c.fail(n, "`undefined` does not exist; use Option")
 	case n.kind == kVarDeclList && n.flags&2 == 0:
 		c.fail(n, "only `const` exists; values never change")
+	case n.kind == kVarDeclList && len(n.kids) != 1: // C10: disallow `const a = 1, b = 2;` multi-declarators
+		c.fail(n, "declare one constant per `const` statement")
 	case n.kind == kBinding && !plainBinding(c.sourceOf(n), n):
 		c.fail(n, "a pattern names fields: `{ a, b: c }`; there are no defaults and no rest")
 	case n.kind == kVarDecl:

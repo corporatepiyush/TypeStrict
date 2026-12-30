@@ -756,7 +756,10 @@ func (r *registry) intersection(parts []*texpr, scope map[string]*Type) *Type {
 		mark = marked(mark, t.Mark)
 		switch {
 		case t.K == tRecord:
-			fields = append(fields, r.records[t.Name].fields...)
+			// C14.5: guard nil lookup for synthesized/library records in intersections.
+			if rec := r.records[t.Name]; rec != nil {
+				fields = append(fields, rec.fields...)
+			}
 		case t.K != tUnknown && first == nil:
 			first = t
 		}

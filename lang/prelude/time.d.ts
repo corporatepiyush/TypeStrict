@@ -19,6 +19,7 @@ declare module "std/time" {
     isLongerThan(other: Duration): boolean;
     millis(): Int;
     seconds(): Int;
+    readonly [showableBrand]: true;
     show(): string;
   }
   interface Zone extends Inert { name(): string }

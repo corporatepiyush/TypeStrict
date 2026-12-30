@@ -17,8 +17,9 @@ import (
 // program is one loaded project: its source, syntax tree and the checker that answers for it.
 type program struct {
 	*client
-	facts    facts    // gathered while emitting, written into the Go at the end
-	source   []uint16 // positions on the wire count UTF-16 code units
+	facts    facts     // gathered while emitting, written into the Go at the end
+	index    *astIndex // whole-program AST knowledge graph (built once on demand)
+	source   []uint16  // positions on the wire count UTF-16 code units
 	text     string
 	path     string
 	snapshot int

@@ -30,7 +30,7 @@ func (c *ruleChecker) once(n *node) {
 	}
 	switch n.kind {
 	case kObjectLit:
-		if s := c.typeText(n); strings.Contains(s, "Once<") {
+		if s := c.unaliased(c.typeText(n)); strings.Contains(s, "Once<") {
 			c.fail(n, "a `Once` value cannot be stored: this is `%s`", s)
 		}
 	case kArrowFn, kFunctionExpr:
@@ -79,24 +79,39 @@ func (c *ruleChecker) handedOn(n *node) {
 		}
 	case kReturn, kArrowFn:
 		fn := up
-		for fn.kind != kArrowFn {
+		// C14.1: guard fn != nil so a `return` inside `Do(function* () { ... })` never SIGSEGVs!
+		for fn != nil && fn.kind != kArrowFn && fn.kind != kFunctionExpr {
 			fn = fn.parent
 		}
-		if result := parts(fn).result; result != nil && strings.HasPrefix(c.sourceOf(result), "Once<") {
-			return
+		if fn != nil && fn.kind == kArrowFn {
+			if result := parts(fn).result; result != nil && strings.HasPrefix(c.unaliased(strings.TrimSpace(c.sourceOf(result))), "Once<") {
+				return
+			}
 		}
 	case kCall:
 		callee := up.kids[0]
 		position := slices.Index(callArgs(up), at)
-		for _, s := range c.tree.root.kids {
-			if s.kind != kVarStmt || callee.kind != kIdentifier || position < 0 {
-				continue
+		// C10: ensure callee is NOT shadowed by a local parameter/variable before matching a top-level Once-taking fn!
+		shadowed := false
+		if callee.kind == kIdentifier {
+			for anc := up.parent; anc != nil; anc = anc.parent {
+				if isFunction(anc) && binds(anc, callee.text) {
+					shadowed = true
+					break
+				}
 			}
-			d := s.child(kVarDeclList).child(kVarDecl)
-			if fn := d.kids[len(d.kids)-1]; d.kids[0].text == callee.text && fn.kind == kArrowFn {
-				params := parts(fn).params
-				if position < len(params) && strings.HasPrefix(c.sourceOf(params[position].kids[len(params[position].kids)-1]), "Once<") {
-					return
+		}
+		if !shadowed {
+			for _, s := range c.tree.root.kids {
+				if s.kind != kVarStmt || callee.kind != kIdentifier || position < 0 {
+					continue
+				}
+				d := s.child(kVarDeclList).child(kVarDecl)
+				if fn := d.kids[len(d.kids)-1]; d.kids[0].text == callee.text && fn.kind == kArrowFn {
+					params := parts(fn).params
+					if position < len(params) && strings.HasPrefix(c.unaliased(strings.TrimSpace(c.sourceOf(params[position].kids[len(params[position].kids)-1]))), "Once<") {
+						return
+					}
 				}
 			}
 		}
@@ -106,9 +121,20 @@ func (c *ruleChecker) handedOn(n *node) {
 
 // exactlyOnce enforces `Once<T>`: a value such as a handle that must be used once on every path.
 func (c *ruleChecker) exactlyOnce(name *node, scope []*node) {
+	// C10: a `Once` value live across a `yield*` in a `Do`-block may be dropped (on none/err)
+	// or consumed multiple times (in listMonad), so forbid any `yield*` between binding and use.
+	seenYield := false
 	total := 0
 	for _, s := range scope {
-		total += c.uses(s, name.text)
+		u := c.uses(s, name.text)
+		if seenYield && u > 0 {
+			c.fail(name, "`%s` is a `Once` value and cannot cross a `yield*` step", name.text)
+			return
+		}
+		total += u
+		if hasStep(s) {
+			seenYield = true
+		}
 	}
 	if total != 1 {
 		c.fail(name, "`%s` must be used exactly once, and is used %d times", name.text, total)
@@ -153,7 +179,17 @@ func (c *ruleChecker) uses(n *node, name string) int {
 			var bodies []*node
 			for _, arm := range args[1].kids {
 				fn := arm.kids[len(arm.kids)-1]
-				bodies = append(bodies, fn.kids[len(fn.kids)-1])
+				// C14.2: guard named handler functions (which have no kids); C10: skip arm body if
+				// the arm parameter shadows the outer `Once` variable `name`!
+				if fn.kind == kArrowFn && len(fn.kids) > 0 {
+					if binds(fn, name) {
+						bodies = append(bodies, &node{kind: kBlock}) // shadowed: 0 uses of outer `name`
+					} else {
+						bodies = append(bodies, fn.kids[len(fn.kids)-1])
+					}
+				} else {
+					bodies = append(bodies, fn)
+				}
 			}
 			return c.uses(args[0], name) + agree(n, bodies)
 		}
@@ -194,13 +230,15 @@ func (c *ruleChecker) totals() {
 		fn := d.kids[len(d.kids)-1]
 		if fn.kind != kArrowFn {
 			t.constants[d.kids[0].text] = d
-			if d.kids[0].text != "main" && strings.HasPrefix(c.typeText(d.kids[0]), "Once<") {
+			if d.kids[0].text != "main" && strings.HasPrefix(c.unaliased(c.typeText(d.kids[0])), "Once<") {
 				c.fail(d, "a `Once` value cannot be a top-level constant: every function could use it")
 			}
 			continue
 		}
 		t.functions[d.kids[0].text] = fn
-		if result := parts(fn).result; result != nil && strings.HasPrefix(c.sourceOf(result), "Total<") {
+		// C10: inspect the decoded AST kTypeRef identifier (`Total`) instead of raw sourceOf
+		// so Unicode escapes like `\u0054otal<Int>` can never bypass termination checking!
+		if result := parts(fn).result; result != nil && result.kind == kTypeRef && len(result.kids) > 0 && result.kids[0].kind == kIdentifier && result.kids[0].text == "Total" {
 			t.total[d.kids[0].text] = true
 		}
 	}
@@ -210,9 +248,8 @@ func (c *ruleChecker) totals() {
 }
 
 // holdsDictionary is a type a value of which runs functions that no other rule looks into: a
-// dictionary's fields are declared in the library. A function held any other way is refused
-// where it is used.
-var holdsDictionary = regexp.MustCompile(`\b(Monad|Functor)<`)
+// dictionary's fields are declared in the library. (`C10`: includes Eq, Ord, Show dictionaries too!)
+var holdsDictionary = regexp.MustCompile(`\b(Monad|Functor|Eq|Ord|Show)<`)
 
 // calls lists the top-level functions a body refers to, those a dictionary it names holds
 // among them: they run when a step of its monad does.
@@ -445,16 +482,31 @@ func sortedKeys(m map[string]*node) (out []string) {
 	return out
 }
 
-// opaque refuses a call, from a function that promises to finish, to a computed function.
+// opaque refuses a call, from a function that promises to finish, to a computed function
+// or a local recursive arrow function (`C10`). Uses the whole-program `astIndex` receiver-type
+// lookup instead of scanning the entire AST by bare property name (`O(N^2)` over-rejection fix).
 func (t *termination) opaque(n *node, promised string) {
 	if slices.Contains(typeNodes, n.kind) {
 		return
 	}
-	if n.kind == kCall && n.kids[0].kind == kPropAccess && t.computed(n.kids[0].kids[1].text) {
-		t.fail(n, "`%s` promises to finish, but the field `%s` holds a function that cannot be checked", promised, n.kids[0].kids[1].text)
+	// C10: reject locally defined recursive arrow functions inside a `Total<R>` function.
+	if n.kind == kVarDecl && len(n.kids) >= 2 && n.kids[0].kind == kIdentifier {
+		if rhs := n.kids[len(n.kids)-1]; rhs.kind == kArrowFn && n.parent != nil && n.parent.parent != nil && n.parent.parent.parent != t.tree.root {
+			localName := n.kids[0].text
+			if t.mentions(parts(rhs).body, localName) {
+				t.fail(n, "`%s` promises to finish, but local function `%s` is recursive and not checked", promised, localName)
+			}
+		}
+	}
+	if n.kind == kCall && n.kids[0].kind == kPropAccess {
+		recvType := t.typeText(n.kids[0].kids[0])
+		field := n.kids[0].kids[1].text
+		if t.ensureIndex().hasFuncField(recvType, field) {
+			t.fail(n, "`%s` promises to finish, but the field `%s` holds a function that cannot be checked", promised, field)
+		}
 	}
 	if n.kind == kIdentifier && isReference(n) && t.functions[n.text] == nil && t.constants[n.text] != nil &&
-		strings.Contains(t.typeText(n), "=>") {
+		strings.Contains(t.unaliased(t.typeText(n)), "=>") {
 		t.fail(n, "`%s` promises to finish, but `%s` is a computed function that cannot be checked", promised, n.text)
 	}
 	for _, k := range n.kids {
@@ -490,45 +542,8 @@ func (t *termination) field(fn *node, name string, whole_ int) int {
 	return whole_
 }
 
-// unaliased gives what a type's name stands for, when the program wrote `type Ticket = ...`:
-// the rules below look at how a type is written.
+// unaliased expands type aliases (including generic aliases `Box<T> = Once<T>` and nested
+// container aliases `List<Ticket>`) using the whole-program `astIndex` (`C10`, `C12`).
 func (c *ruleChecker) unaliased(written string) string {
-	if c.aliases == nil {
-		c.aliases = map[string]string{}
-		for _, s := range c.tree.root.kids {
-			if s.kind != kTypeAlias {
-				continue
-			}
-			if name := s.child(kIdentifier); name != nil {
-				c.aliases[name.text] = strings.TrimSpace(c.sourceOf(s.kids[len(s.kids)-1]))
-			}
-		}
-	}
-	for range 8 {
-		body, ok := c.aliases[written]
-		if !ok {
-			break
-		}
-		written = body
-	}
-	return written
-}
-
-// computed reports that some record of the program has a field of this name holding a function.
-func (c *ruleChecker) computed(field string) bool {
-	var found func(n *node) bool
-	found = func(n *node) bool {
-		if n.kind == kPropertySig {
-			if name := n.child(kIdentifier); name != nil && name.text == field && c.unaliasedFunction(n.kids[len(n.kids)-1]) {
-				return true
-			}
-		}
-		return slices.ContainsFunc(n.kids, found)
-	}
-	return found(c.tree.root)
-}
-
-// unaliasedFunction reports a written type that is a function type, directly or by name.
-func (c *ruleChecker) unaliasedFunction(written *node) bool {
-	return written.kind == kFunctionType || written.kind == kTypeRef && strings.Contains(c.unaliased(strings.TrimSpace(c.sourceOf(written))), "=>")
+	return c.ensureIndex().expandAlias(written)
 }

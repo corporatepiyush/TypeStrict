@@ -29,6 +29,10 @@ func (r *registry) boxRecords() {
 			if t.Name == goal {
 				return true
 			}
+			// C16.5: generic records like `Box<Tree>` may carry `goal` inside `t.Args`.
+			if slices.ContainsFunc(t.Args, func(a *Type) bool { return reaches(a, goal, seen) }) {
+				return true
+			}
 			rec := r.records[t.Name]
 			if rec == nil || seen[t.Name] {
 				return false

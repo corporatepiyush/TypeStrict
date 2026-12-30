@@ -34,8 +34,8 @@ const program: Step<Int> = Do(stepMonad, function* (bind) {
   const b1 = between<1, 10>(4).orElse(1);
   const b2 = between<1, 10>(6).orElse(1);
   const p1 = once<Permit>({ delta: b1 });
-  const p2 = once<Permit>({ delta: b2 });
   const a = yield* bind(addAcc(consumePermit(true, p1) + weights.nth(2)));
+  const p2 = once<Permit>({ delta: b2 });
   const b = yield* bind(addAcc(consumePermit(false, p2) + lookupVec(1)));
   return a + b + tri(5);
 });

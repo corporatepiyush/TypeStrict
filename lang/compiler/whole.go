@@ -23,33 +23,78 @@ func (e *emitter) checkLiterals(n *node) {
 // whole gives the Go for a literal and its type.
 func (e *emitter) whole(n *node) (string, *Type) {
 	e.judged[n] = true
-	text := strings.ReplaceAll(strings.ReplaceAll(e.sourceOf(n), " ", ""), "_", "")
+	text := strings.TrimSpace(strings.ReplaceAll(strings.ReplaceAll(e.sourceOf(n), " ", ""), "_", ""))
 	if text == "" {
 		text = "0" // the zero that `-x` is taken from: nothing was written for it
 	}
 	id := e.typeOf(n).ID
 	said := e.typeString(id)
 	// a name may stand for a type with a condition: the conditions show once it is written out
-	full := said + " " + e.expanded(id)
+	expanded := e.expanded(id)
+	full := said + " " + expanded
 	t := e.resolve(e.printed(id))
 	negative := strings.HasPrefix(text, "-")
-	// The checker gives a literal whatever type its place asks for, so a place that asks for a
-	// checked value, or states a rule, would be satisfied by saying so. Only numbers may be.
-	// a union that has an integer among its members takes one, under whatever name it goes
+
+	// C9: inspect structured union members rather than unanchored `\bInt\b` regexes so
+	// `Refined<Int, "Port"> | string` or `Abstract<Int, "Id"> | string` can never accept
+	// an unchecked numeric literal!
+	parts := e.members(e.typeOf(n))
 	offers := false
-	if parts := e.members(e.typeOf(n)); len(parts) > 1 {
-		offers = slices.ContainsFunc(parts, func(m tsType) bool { return offersInt.MatchString(e.typeString(m.ID) + " " + e.expanded(m.ID)) })
+	hasUnboundedInt := false
+	var unionRanges [][2]string
+	var literalNums []string
+	if len(parts) > 1 {
+		for _, m := range parts {
+			ms, me := e.typeString(m.ID), e.expanded(m.ID)
+			if isUnwrappedIntMember(ms, me) {
+				offers = true
+				msR := ranged.FindAllStringSubmatch(ms+" "+me, -1)
+				if len(msR) == 0 {
+					hasUnboundedInt = true
+				} else {
+					for _, rm := range msR {
+						unionRanges = append(unionRanges, [2]string{rm[1], rm[2]})
+					}
+				}
+			} else if numericLiteralRE.MatchString(strings.TrimSpace(ms)) {
+				literalNums = append(literalNums, strings.TrimSpace(ms))
+			}
+		}
 	}
-	// `NoInfer<V>` hides the members of V: what the alias was written as says them
+	// `NoInfer<V>` hides the members of V: inspect top-level union arms of the alias.
 	if m := hidden.FindStringSubmatch(said); m != nil {
-		offers = offers || offersInt.MatchString(e.reg.aliases[m[1]]) && strings.Contains(e.reg.aliases[m[1]], "|")
+		if body, ok := e.reg.aliases[m[1]]; ok && strings.Contains(body, "|") {
+			for _, arm := range splitTopLevel(body, '|') {
+				arm = strings.TrimSpace(arm)
+				if isUnwrappedIntMember(arm, arm) {
+					offers = true
+					hasUnboundedInt = true
+				}
+			}
+		}
 	}
-	if why := notANumber(said, e.expanded(id)); why != "" && !offers {
+	if why := notANumber(said, expanded); why != "" && !offers && len(literalNums) == 0 {
 		return e.fail(n, "%s", why)
+	}
+	// C9.5: if a union offers ONLY numeric literals (no general Int/number member), verify
+	// the literal actually matches one of those numeric literal members.
+	if len(parts) > 1 && !offers && len(literalNums) > 0 && !slices.Contains(strings.Split(said, " | "), "number") && !slices.Contains(strings.Split(said, " | "), "Showable") {
+		if val, err := strconv.ParseInt(text, 0, 64); err == nil {
+			matched := false
+			for _, lit := range literalNums {
+				if lv, lerr := strconv.ParseInt(lit, 0, 64); lerr == nil && lv == val {
+					matched = true
+					break
+				}
+			}
+			if !matched {
+				return e.fail(n, "%s is not one of `%s`", text, said)
+			}
+		}
 	}
 	kind := t.K
 	// held as `any`, as `Int | string` is: a whole number among what is offered is one
-	if kind != tInt && kind != tFloat && slices.ContainsFunc(strings.Split(e.expanded(id), " | "), func(part string) bool { return part == `Integer<"i64">` || part == "Int" }) {
+	if kind != tInt && kind != tFloat && slices.ContainsFunc(strings.Split(expanded, " | "), func(part string) bool { return part == `Integer<"i64">` || part == "Int" }) {
 		kind, t = tInt, intType
 	}
 	// what may be printed takes an integer as readily as a float: the number is as written
@@ -61,7 +106,7 @@ func (e *emitter) whole(n *node) (string, *Type) {
 		kind, t = tFloat, simple(tFloat)
 	}
 	// a union of unlike literals, `1 | "a"`, is held as `any`: the number is as it was written
-	if kind == tAny || offers && kind != tInt && kind != tFloat {
+	if kind == tAny || (offers || len(literalNums) > 0) && kind != tInt && kind != tFloat {
 		if strings.Contains(text, ".") {
 			kind, t = tFloat, simple(tFloat)
 		} else {
@@ -97,29 +142,59 @@ func (e *emitter) whole(n *node) (string, *Type) {
 			return e.fail(n, "%s is negative, and `%s` has no negative numbers", text, name)
 		case err != nil:
 			return e.fail(n, "%s does not fit in `%s`", text, name)
-		case zero && (strings.Contains(full, "nonZeroBrand") || strings.Contains(full, "NonZero") || strings.Contains(full, "Positive")):
+		case zero && nonZeroMarkerRE.MatchString(full):
 			return e.fail(n, "zero is not allowed here")
-		case negative && (strings.Contains(full, "naturalBrand") || strings.Contains(full, "Natural") || strings.Contains(full, "Positive")):
+		case negative && naturalMarkerRE.MatchString(full):
 			return e.fail(n, "a natural number cannot be negative")
 		}
-		if low, high, ok := strings.Cut(t.Range, ".."); ok {
-			value, _ := strconv.ParseInt(text, 0, 64)
+		// C9.4: fail CLOSED if either bound overflows int64!
+		checkRange := func(low, high string) (ok bool, badBounds bool) {
+			value, vErr := strconv.ParseInt(text, 0, 64)
 			from, errFrom := strconv.ParseInt(low, 10, 64)
 			to, errTo := strconv.ParseInt(high, 10, 64)
-			if errFrom == nil && errTo == nil && (value < from || value > to) {
+			if vErr != nil || errFrom != nil || errTo != nil {
+				return false, true
+			}
+			return value >= from && value <= to, false
+		}
+		if low, high, ok := strings.Cut(t.Range, ".."); ok {
+			inRange, bad := checkRange(low, high)
+			if bad {
+				return e.fail(n, "range bounds %s to %s do not fit in `Int`", low, high)
+			}
+			if !inRange {
 				return e.fail(n, "%s is outside %s to %s", text, low, high)
 			}
 		}
 		// written out, a range shows wherever the type stands: `ref<Between<1, 10>>(n)` asks for
-		// it inside an intersection, where the resolved type does not say the bounds
+		// it inside an intersection, where the resolved type does not say the bounds.
 		if t.Range == "" && !strings.Contains(full, " | ") {
-			value, _ := strconv.ParseInt(text, 0, 64)
 			for _, m := range ranged.FindAllStringSubmatch(full, -1) {
-				from, errFrom := strconv.ParseInt(m[1], 10, 64)
-				to, errTo := strconv.ParseInt(m[2], 10, 64)
-				if errFrom == nil && errTo == nil && (value < from || value > to) {
+				inRange, bad := checkRange(m[1], m[2])
+				if bad {
+					return e.fail(n, "range bounds %s to %s do not fit in `Int`", m[1], m[2])
+				}
+				if !inRange {
 					return e.fail(n, "%s is outside %s to %s", text, m[1], m[2])
 				}
+			}
+		}
+		// C9.3: enforce Between bounds inside unions (e.g. `Between<1, 10> | string`) when no
+		// unbounded Int member is present in the union!
+		if t.Range == "" && !hasUnboundedInt && len(unionRanges) > 0 {
+			satisfied := false
+			for _, rg := range unionRanges {
+				inRange, bad := checkRange(rg[0], rg[1])
+				if bad {
+					return e.fail(n, "range bounds %s to %s do not fit in `Int`", rg[0], rg[1])
+				}
+				if inRange {
+					satisfied = true
+					break
+				}
+			}
+			if !satisfied {
+				return e.fail(n, "%s is outside %s to %s", text, unionRanges[0][0], unionRanges[0][1])
 			}
 		}
 		goName := t.Name
@@ -133,9 +208,44 @@ func (e *emitter) whole(n *node) (string, *Type) {
 	return e.fail(n, "a number where `%s` is needed", said)
 }
 
+var (
+	numericLiteralRE = regexp.MustCompile(`^-?\d+$`)
+	nonZeroMarkerRE  = regexp.MustCompile(`\b(nonZeroBrand|NonZero|Positive)\b`)
+	naturalMarkerRE  = regexp.MustCompile(`\b(naturalBrand|Natural|Positive)\b`)
+)
+
+// isUnwrappedIntMember reports whether a single union member is a plain/ranged/marked
+// integer type itself (NEVER `Refined<Int, ...>`, `Abstract<Int, ...>`, `Secret<Int>`,
+// `Option<Int>`, or `{ a: Int }`) (`C9.1`).
+func isUnwrappedIntMember(said, expanded string) bool {
+	for _, form := range []string{said, expanded} {
+		form = strings.TrimSpace(form)
+		if form == "" {
+			continue
+		}
+		if strings.Contains(form, "Refined<") || strings.Contains(form, "Abstract<") || strings.Contains(form, "Secret<") {
+			return false
+		}
+	}
+	// Check every `&` component of the expanded member is a plain integer/brand/range part.
+	parts := splitTopLevel(strings.TrimSpace(expanded), '&')
+	hasInt := false
+	for _, p := range parts {
+		p = strings.Trim(strings.TrimSpace(p), "()")
+		if p == "Int" || strings.HasPrefix(p, "Integer<") {
+			hasInt = true
+			continue
+		}
+		if !plainNumber.MatchString(p) {
+			return false
+		}
+	}
+	return hasInt
+}
+
 // plainNumber matches the parts a literal's type may be made of: a size, what is known of the
-// sign or range, and nothing anyone has to check or grant.
-var plainNumber = regexp.MustCompile(`^(-?\d+|Int|number|boolean|Integer<"[iu](8|16|32|64)">|InRange<-?\d+, -?\d+>|\{ readonly \[(naturalBrand|nonZeroBrand|finiteBrand)\]: true; \})$`)
+// sign or range, and nothing anyone has to check or grant. (`C9.2`: `boolean` removed!)
+var plainNumber = regexp.MustCompile(`^(-?\d+|Int|number|Integer<"[iu](8|16|32|64)">|InRange<-?\d+, -?\d+>|\{ readonly \[(naturalBrand|nonZeroBrand|finiteBrand)\]: true; \})$`)
 
 var inferredElsewhere = regexp.MustCompile(`NoInfer<(Int|Integer<"[iu](?:8|16|32|64)">)>`)
 
@@ -156,18 +266,18 @@ func notANumber(said, full string) string {
 	}
 	// `NoInfer<Int>` says where the type is not to be worked out from: it is still `Int`
 	full = inferredElsewhere.ReplaceAllString(full, "$1")
-	// a union that offers a number is satisfied by one: `1 | 2 | 3`, `Int | string`
+	// a union that offers a genuine numeric member is satisfied by one: `1 | 2 | 3`, `Int | string`, `number | boolean`
 	offered := strings.Split(full, " | ")
-	if len(offered) > 1 && slices.ContainsFunc(offered, func(part string) bool { return plainNumber.MatchString(strings.Trim(part, "()")) }) {
+	if len(offered) > 1 && slices.ContainsFunc(offered, func(part string) bool {
+		return plainNumber.MatchString(strings.Trim(strings.TrimSpace(part), "()"))
+	}) {
 		return ""
 	}
+	// Single-type or non-numeric union: require every intersection component to be numeric
+	// (rejecting `string | boolean` cleanly under C9.2!).
 	for alternative := range strings.SplitSeq(full, " | ") {
 		for part := range strings.SplitSeq(alternative, " & ") {
-			if !plainNumber.MatchString(strings.Trim(part, "()")) {
-				// `number | boolean` is what `text` takes, and `string` is judged by the rules below
-				if part == "string" || part == "boolean" {
-					continue
-				}
+			if !plainNumber.MatchString(strings.Trim(strings.TrimSpace(part), "()")) {
 				return "a number cannot stand for `" + said + "`: build one the way that type is built"
 			}
 		}

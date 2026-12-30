@@ -197,7 +197,8 @@ func (b *bundler) rewrite(m *module) string {
 				return
 			}
 			for _, el := range pattern.kids {
-				if el.kind == kBinding {
+				// C14.4: guard len(el.kids) > 0 for omitted tuple destructuring `const [, y] = p`.
+				if el.kind == kBinding && len(el.kids) > 0 {
 					bound(el.kids[len(el.kids)-1])
 				}
 			}

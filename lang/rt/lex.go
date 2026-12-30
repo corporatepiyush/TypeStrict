@@ -52,6 +52,9 @@ func (t *lexTable) search(c rune) int32 {
 // passed through are remembered, so that no later scan walks them again (Reps, 1998): the
 // whole text is read in time linear in its length.
 func (t *lexTable) scan(text string, emit func(rule int, from, to int)) (stopped int, ok bool) {
+	if len(t.accept) == 0 || len(t.bounds) == 0 {
+		return 0, len(text) == 0
+	}
 	classes := len(t.bounds)
 	var failed map[uint64]bool
 	var trail []uint64

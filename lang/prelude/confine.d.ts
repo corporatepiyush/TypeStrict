@@ -8,10 +8,11 @@ interface SameAs<in out T> { readonly same: (t: T) => T } // identity, not assig
 // `never` when T is plain data, `true` when it is not. Functions count by what they return.
 type Leak<T, Seen = never, D extends 0[] = []> = T extends unknown ? LeakOne<T, Seen, D> : never; // split unions first
 type LeakOne<T, Seen, D extends 0[]> =
-  D["length"] extends 24 ? never : // a type that holds itself at ever larger ones ends here
+  D["length"] extends 24 ? true : // P3: fail closed if recursion depth is exhausted
   SameAs<T> extends Seen ? never // recursive data: already being looked at
   : T extends Socket ? true
   : T extends HttpRoute<infer _F> ? true // holds its handler, and so whatever that captured
+  : T extends Grammar<infer A> ? Leak<A, Seen | SameAs<T>, [...D, 0]> // P1: check Grammar BEFORE Inert so always(file) cannot smuggle handles
   : T extends string | number | boolean | Unit | Inert ? never
   : T extends AnyIO | STM<unknown> ? true
   : T extends (...args: never) => infer R ? Leak<R, Seen | SameAs<T>, [...D, 0]>
@@ -33,8 +34,10 @@ type LeakOne<T, Seen, D extends 0[]> =
   : keyof T extends infer K ? K extends keyof T ? K extends typeof atKind ? never : Leak<T[K], Seen | SameAs<T>, [...D, 0]> : never : never;
 
 // Intersected with an argument: the call is refused, with this message, when something leaks.
+// P14: check Leak<E> even when A is not yet inferred (unknown).
 type Confined<A, E> =
-  unknown extends A ? unknown // not inferred yet
+  unknown extends A
+    ? (unknown extends E ? unknown : [Leak<E>] extends [never] ? unknown : CompileError<"only plain data may leave a scope: this result could still reach a handle or run work">)
   : [Leak<A> | Leak<E>] extends [never] ? unknown
   : CompileError<"only plain data may leave a scope: this result could still reach a handle or run work">;
 type PlainData<T> =
@@ -43,7 +46,7 @@ type PlainData<T> =
 // Data with no functions at all, which can be compared, shown and decoded.
 type Opaque<T, Seen = never, D extends 0[] = []> = T extends unknown ? OpaqueOne<T, Seen, D> : never;
 type OpaqueOne<T, Seen, D extends 0[]> =
-  D["length"] extends 24 ? never : // a type that holds itself at ever larger ones ends here
+  D["length"] extends 24 ? never : // non-regular recursive data (e.g. Deep<List<T>>) terminates here; compiler isData + runtime structural() also enforce data-only
   SameAs<T> extends Seen ? never
   : T extends string | number | boolean | Unit | Integer<infer _S> ? never
   : T extends Refined<infer B, infer _N> ? Opaque<B, Seen | SameAs<T>, [...D, 0]> // a checked value is what it holds

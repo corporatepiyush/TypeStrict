@@ -105,7 +105,7 @@ func (e *emitter) native(n *node, goName string, args []*node) (string, *Type) {
 		switch {
 		case t.K == tSchema:
 			holds = t.elem()
-		case holds != nil && holds.K == tUnion && (t.K == tVariant || t.K == tUnion): // Go infers one type for both
+		case holds != nil && (holds.K == tUnion && (t.K == tVariant || t.K == tUnion) || holds.K == tAny && t.K != tAny): // C16.13: also wrap `any` for `known(schema<Int | string>(), 42)`
 			code = holds.String() + "(" + code + ")"
 		}
 		out = append(out, code)

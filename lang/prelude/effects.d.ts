@@ -32,7 +32,9 @@ type Main = IO<Unit, never, BuiltinEffect> | Printable;
 
 // ---- console, clock, random, environment ----
 // Text, floats, booleans, and whatever says what it is: every integer does.
-interface Showable { show(): string }
+// P5: brand Showable so plain records `{ show: () => "hi" }` cannot impersonate native Showable values.
+declare const showableBrand: unique symbol;
+interface Showable { readonly [showableBrand]: true; show(): string }
 type Printable = string | number | boolean | Showable;
 // Each value's own type is read first and only then asked to be printable: asked for up front,
 // `Printable` would be what a whole number in the call takes itself to be.
@@ -146,11 +148,13 @@ declare function atomically<A>(transaction: STM<A>): IO<A, never, "task">;
 //   const work = log.use.andThen((l) => l.line("hi"));   // IO<Unit, never, Uses<"log", Log> | "console">
 //   export const main: Main = log.provide({ line: (t) => print(t) }, work);
 declare const usesBrand: unique symbol;
+declare const serviceBrand: unique symbol;
 interface Uses<Name extends string, S> { readonly [usesBrand]: () => [Name, S] }
 type Without<F, Name extends string> = F extends Uses<Name, unknown> ? never : F;
-// `in out`: `provide` is a method, which tsc checks loosely, so without it a service that needs a
-// non-zero number could be passed off as one that takes any, and be given zero.
-interface Service<Name extends string, in out S> extends Inert {
+// `in out` on BOTH Name and S (P5, C11): prevents widening Service<"db", Int> to Service<string, Int>
+// or Service<"d", NonZero> to Service<"d", Int>.
+interface Service<in out Name extends string, in out S> extends Inert {
+  readonly [serviceBrand]: (name: Name, s: S) => [Name, S];
   readonly use: IO<S, never, Uses<Name, S>>;
   provide<A, E, F extends Effect>(implementation: S, work: IO<A, E, F>): IO<A, E, Without<F, Name>>;
 }

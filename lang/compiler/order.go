@@ -37,6 +37,11 @@ func (e *emitter) comparer(t *Type, building map[string]bool) (string, bool) {
 		return "rt.CompareData[" + t.String() + "]", true
 	case tUnion:
 		return e.unionComparer(t, building)
+	case tVariant: // C16.6: concrete union variant narrowed by match
+		if !e.isData(t, map[string]bool{}) {
+			return "", false
+		}
+		return "rt.CompareData[" + t.String() + "]", true
 	case tRecord:
 		if rec := e.recordByName(t.Name); rec != nil && e.reg.boxed[rec.name] { // holds itself
 			if !e.isData(t, map[string]bool{}) {
@@ -57,10 +62,14 @@ func (e *emitter) comparer(t *Type, building map[string]bool) (string, bool) {
 		}
 		building[t.String()] = true
 		defer delete(building, t.String())
+		// C16.7: buffer e.decls so a mid-way failure never leaves dangling helper decls/once vars.
+		savedDecls := e.decls.String()
 		var steps []string
 		for _, f := range record.fields {
 			each, ok := e.comparer(substitute(f.typ, record.params, t.Args), building)
 			if !ok {
+				e.decls.Reset()
+				e.decls.WriteString(savedDecls)
 				e.comparers[name] = false
 				return "", false
 			}
@@ -79,9 +88,6 @@ func (e *emitter) isData(t *Type, seen map[string]bool) bool {
 	if t == nil {
 		return true
 	}
-	all := func(fields []field) bool {
-		return !slices.ContainsFunc(fields, func(f field) bool { return !e.isData(f.typ, seen) })
-	}
 	part := func(x *Type) bool { return e.isData(x, seen) }
 	switch t.K {
 	case tBool, tFloat, tString, tInt, tUnit, tAny, tUnknown, tNever, tParam:
@@ -95,17 +101,44 @@ func (e *emitter) isData(t *Type, seen map[string]bool) bool {
 	case tRecord:
 		if rec := e.recordByName(t.Name); rec != nil && !seen[t.String()] {
 			seen[t.String()] = true
-			return all(rec.fields)
+			// C16.6: substitute generic type arguments so `Box<Secret<string>>` or `Box<Fn>` is rejected!
+			return !slices.ContainsFunc(rec.fields, func(f field) bool {
+				return !e.isData(substitute(f.typ, rec.params, t.Args), seen)
+			})
 		}
 		return true
 	case tUnion:
 		if u := e.unionByName(t.Name); u != nil && !seen[t.String()] {
 			seen[t.String()] = true
-			return !slices.ContainsFunc(u.variants, func(v *variant) bool { return !all(v.fields) })
+			return !slices.ContainsFunc(u.variants, func(v *variant) bool {
+				return slices.ContainsFunc(v.fields, func(f field) bool {
+					return !e.isData(substitute(f.typ, u.params, t.Args), seen)
+				})
+			})
+		}
+		return true
+	case tVariant: // C16.6: support concrete union variants in isData
+		if u, v := e.variantByGoName(t.Name); v != nil && !seen[t.String()] {
+			seen[t.String()] = true
+			return !slices.ContainsFunc(v.fields, func(f field) bool {
+				return !e.isData(substitute(f.typ, u.params, t.Args), seen)
+			})
 		}
 		return true
 	}
 	return false
+}
+
+// variantByGoName finds the union and variant matching a concrete Go variant struct name.
+func (e *emitter) variantByGoName(goName string) (*union, *variant) {
+	for _, u := range e.reg.unions {
+		for _, v := range u.variants {
+			if v.goName == goName {
+				return u, v
+			}
+		}
+	}
+	return nil, nil
 }
 
 // holdsItself reports a record or union some value of which contains another of its own type.
@@ -200,6 +233,8 @@ func (e *emitter) shower(t *Type) (string, bool) {
 		key, one := e.shower(t.Args[0])
 		value, two := e.shower(t.Args[1])
 		return "rt.ShowDict(" + key + ", " + value + ")", one && two
+	case tVariant: // C16.6: narrowed union variant can be shown directly
+		return "rt.Shown[" + t.String() + "]", e.isData(t, map[string]bool{})
 	case tRecord, tUnion:
 		// one that holds itself is written into one growing buffer, by its shape: a function
 		// building a string at each level would copy a deep value again and again
@@ -324,7 +359,7 @@ func (e *emitter) flat(t *Type, seen map[string]bool) bool {
 // unionComparer orders by variant first, as declared, and then by the variant's fields. A
 // union may hold itself, so the function may be asked for while it is being written.
 func (e *emitter) unionComparer(t *Type, building map[string]bool) (string, bool) {
-	u := e.reg.unions[t.Name]
+	u := e.unionByName(t.Name) // C16.7: use unionByName rather than bare e.reg.unions[t.Name]
 	if u == nil || u.builtin || len(u.params) > 0 || len(t.Args) > 0 {
 		return "", false
 	}
@@ -337,6 +372,7 @@ func (e *emitter) unionComparer(t *Type, building map[string]bool) (string, bool
 	}
 	building[t.Name] = true
 	defer delete(building, t.Name)
+	savedDecls := e.decls.String()
 	var ranks, cases strings.Builder
 	uses := false // whether any case reads the values it matched
 	for rank, v := range u.variants {
@@ -345,6 +381,8 @@ func (e *emitter) unionComparer(t *Type, building map[string]bool) (string, bool
 		for _, f := range v.fields {
 			each, ok := e.comparer(f.typ, building)
 			if !ok {
+				e.decls.Reset()
+				e.decls.WriteString(savedDecls)
 				e.comparers[name] = false
 				return "", false
 			}

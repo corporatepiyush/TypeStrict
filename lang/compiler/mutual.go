@@ -124,6 +124,15 @@ func (e *emitter) group(functions []*node) {
 	for state, d := range functions {
 		name := names[state]
 		a, sig := parts(d.kids[len(d.kids)-1]), e.env[name]
+		// C13: bind each mutual cycle member's OWN erased type parameters rather than only functions[0]'s.
+		savedTParam := e.tparam
+		memberTParam := e.parameters(generic)
+		for _, p := range a.typeParams {
+			if !slices.Contains(generic, p) {
+				memberTParam[p] = simple(tAny)
+			}
+		}
+		e.tparam = memberTParam
 		e.scope(func() {
 			var body strings.Builder
 			for i, p := range a.params {
@@ -150,6 +159,7 @@ func (e *emitter) group(functions []*node) {
 			e.self, e.opt.stmt = outer, statements
 			fmt.Fprintf(&cases, "case %d:\n%s", state, body.String())
 		})
+		e.tparam = savedTParam
 	}
 	turns := "switch state__s {\n" + cases.String() + "}\n"
 	if looping {

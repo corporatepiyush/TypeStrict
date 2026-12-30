@@ -33,22 +33,60 @@ func (e *emitter) kindParams(fn *node) (out []string) {
 }
 
 // onlySizes reports a number parameter that is nothing but a length or a side, as in
-// `Vec<Int, N>`: no value has that type, so the function needs no copy for it.
+// `Vec<Option<Int>, N>` or `Fin<N>`: no value has that type, so the function needs no copy for it (`C16.14`).
 func (e *emitter) onlySizes(fn, param *node) bool {
 	if e.sourceOf(param.kids[1]) != "number" {
 		return false
 	}
 	name := regexp.MustCompile(`\b` + regexp.QuoteMeta(param.kids[0].text) + `\b`)
 	for _, p := range fn.kids {
-		if p.kind == kParameter && len(p.kids) > 1 && name.MatchString(sizedBy.ReplaceAllString(e.sourceOf(p.kids[len(p.kids)-1]), "")) {
+		if p.kind == kParameter && len(p.kids) > 1 && name.MatchString(stripSizedTypes(e.sourceOf(p.kids[len(p.kids)-1]))) {
 			return false
 		}
 	}
 	return true
 }
 
-// sizedBy is a type whose arguments are sizes.
-var sizedBy = regexp.MustCompile(`Vec<[^<>]*>|Grid<[^<>]*>`)
+// stripSizedTypes removes balanced `Vec<...>`, `Grid<...>`, and `Fin<...>` substrings
+// (handling nested angle brackets like `Vec<Option<Int>, N>` cleanly, `C16.14`).
+func stripSizedTypes(s string) string {
+	var out strings.Builder
+	prefixes := []string{"Vec<", "Grid<", "Fin<"}
+	for i := 0; i < len(s); {
+		matched := ""
+		for _, pref := range prefixes {
+			if strings.HasPrefix(s[i:], pref) && (i == 0 || !isIdentChar(s[i-1])) {
+				matched = pref
+				break
+			}
+		}
+		if matched == "" {
+			out.WriteByte(s[i])
+			i++
+			continue
+		}
+		i += len(matched)
+		depth := 1
+		for i < len(s) && depth > 0 {
+			switch s[i] {
+			case '<':
+				depth++
+			case '>':
+				if i > 0 && s[i-1] == '=' {
+					i++
+					continue
+				}
+				depth--
+			}
+			i++
+		}
+	}
+	return out.String()
+}
+
+func isIdentChar(b byte) bool {
+	return (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9') || b == '_' || b == '$'
+}
 
 // specialise compiles a call to a kind-generic function, writing the copy it needs once.
 func (e *emitter) specialise(n *node, name string, args []*node, want *Type) (string, *Type) {
@@ -66,14 +104,31 @@ func (e *emitter) specialise(n *node, name string, args []*node, want *Type) (st
 		case i < len(explicit):
 			k = e.annotation(explicit[i])
 		case kind:
-			// a dictionary handed in says which kind it is for: `Monad<OptionKind>`
-			for _, a := range args {
+			// C16.14: match each kind parameter `p` to the argument whose declared parameter
+			// mentions `p` (so 2-kind generics `<F extends Kind, G extends Kind>(mf, mg)` do
+			// NOT bind both `F` and `G` to `args[0]`!).
+			fnParams := parts(generic.fn).params
+			pat := regexp.MustCompile(`\b` + regexp.QuoteMeta(p) + `\b`)
+			for ai, a := range args {
+				if ai < len(fnParams) && len(fnParams[ai].kids) > 1 && !pat.MatchString(e.sourceOf(fnParams[ai].kids[len(fnParams[ai].kids)-1])) {
+					continue
+				}
 				if found := e.kindNamed().FindString(e.typeString(e.typeOf(a).ID)); found != "" && k == nil {
 					k = e.resolve(found)
 				}
+				if k == nil && a.kind == kIdentifier {
+					k = e.dictionaryKind(e.env[a.text])
+				}
 			}
-			// or one handed on inside a generic function, where the kind is already fixed: the
-			// printed type still says `F`, and the type it has here says which
+			// Fallback to any dictionary argument when parameter annotations don't directly name `p`.
+			for _, a := range args {
+				if k != nil {
+					break
+				}
+				if found := e.kindNamed().FindString(e.typeString(e.typeOf(a).ID)); found != "" {
+					k = e.resolve(found)
+				}
+			}
 			for _, a := range args {
 				if k == nil && a.kind == kIdentifier {
 					k = e.dictionaryKind(e.env[a.text])

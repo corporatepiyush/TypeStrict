@@ -743,8 +743,12 @@ func (e *emitter) parameters(names []string) map[string]*Type {
 
 // tcoParam returns the loop-carried Go parameter name for a tail-recursive function's
 // parameter. A TypeScript parameter named `ctx` would otherwise become `ctx__` and
-// collide with the implicit `ctx__ rt.Env` cancellation/context parameter.
-func tcoParam(p string) string {
+// collide with the implicit `ctx__ rt.Env` cancellation/context parameter; a blank `_`
+// parameter gets a unique `skip<idx>__` slot so multiple `_` params never collide (`C16.9`).
+func tcoParam(p string, idx int) string {
+	if p == "_" {
+		return fmt.Sprintf("skip%d__", idx)
+	}
 	if p == "ctx" {
 		return "ctx__p"
 	}
@@ -790,8 +794,8 @@ func (e *emitter) function(name string, fn *node) {
 		looping := sig.Ret.K == tIO && bindsThrough(a.body, []string{name}, false)
 		var turns string
 		if looping {
-			for _, p := range self.params {
-				self.state = append(self.state, p+"__l")
+			for i, p := range self.params {
+				self.state = append(self.state, tcoParam(p, i)+"l")
 			}
 			e.self, e.opt.stmt = self, true
 			turns = e.capture(func() { e.step(a.body, dest{io: sig.Ret.elem()}) })
@@ -806,21 +810,29 @@ func (e *emitter) function(name string, fn *node) {
 			var from []string
 			var copies strings.Builder
 			for i, p := range self.params {
-				tp := tcoParam(p)
+				tp := tcoParam(p, i)
 				params[i] = tp + " " + sig.Args[i].String()
 				from = append(from, tp)
-				fmt.Fprintf(&copies, "%s := %s\n_ = %s\n", p, self.state[i], p)
+				if p == "_" {
+					fmt.Fprintf(&copies, "_ = %s\n", self.state[i])
+				} else {
+					fmt.Fprintf(&copies, "%s := %s\n_ = %s\n", p, self.state[i], p)
+				}
 			}
 			body = e.loopBody(sig.Ret.elem(), self.state, from, copies.String()+unpack.String()+turns)
 		case self.used:
 			// The parameters become the loop's state; each round gets fresh copies,
 			// so a closure made in one round keeps that round's values.
 			for i := range params {
-				params[i] = tcoParam(self.params[i]) + " " + sig.Args[i].String()
+				params[i] = tcoParam(self.params[i], i) + " " + sig.Args[i].String()
 			}
 			var copies strings.Builder
-			for _, p := range self.params {
-				fmt.Fprintf(&copies, "%s := %s\n_ = %s\n", p, tcoParam(p), p)
+			for i, p := range self.params {
+				if p == "_" {
+					fmt.Fprintf(&copies, "_ = %s\n", tcoParam(p, i))
+				} else {
+					fmt.Fprintf(&copies, "%s := %s\n_ = %s\n", p, tcoParam(p, i), p)
+				}
 			}
 			body = "for {\nrt.Check(ctx__)\n" + copies.String() + body + "}\n"
 		}
@@ -1029,7 +1041,9 @@ func (e *emitter) into(n *node, want *Type, d dest) {
 			e.chooseArms(value, arms, func(p arrow) { e.into(p.body, want, d) })
 			return
 		}
-		if e.self != nil && d.ret && callee.kind == kIdentifier && e.self.has(callee.text) {
+		// C13: require e.isTop(callee.text) so calling a shadowed parameter `g(n)` never
+		// jumps into a mutual/single tail-call loop for top-level `g`!
+		if e.self != nil && d.ret && callee.kind == kIdentifier && e.self.has(callee.text) && e.isTop(callee.text) {
 			e.tailCall(n)
 			return
 		}
@@ -1117,7 +1131,7 @@ func (e *emitter) tailCall(n *node) {
 		} else if e.self.state != nil {
 			names = append(names, e.self.state[i])
 		} else {
-			names = append(names, tcoParam(e.self.params[i]))
+			names = append(names, tcoParam(e.self.params[i], i))
 		}
 		values = append(values, e.coerce(code, got, sig.Args[i]))
 	}
@@ -1344,8 +1358,10 @@ func (e *emitter) match(call *node, want *Type, d dest) {
 		e.arm(a, name, bound, want, d)
 	}
 	if wild {
+		// C16.11: pass bound switch variable `name` (already has type `t` in default:)
+		// instead of re-evaluating raw `scrutinee` AST!
 		e.line("default:\n_ = %s", name)
-		e.arm(rest, scrutinee, t, want, d)
+		e.arm(rest, name, t, want, d)
 	} else {
 		e.line("default:\n_ = %s\nrt.Unreachable()", name)
 		if d.ret {
@@ -1441,15 +1457,10 @@ func emit(p *program, opt options) (code string, errors []string) {
 		}
 	}
 	e.reg.boxRecords()
-	// A schema reads the check of a newtype from its constant, and data may be decoded by a
-	// constant declared before it: the checks, which need nothing, are made first.
-	checks := func(d *node) int {
-		if v := d.kids[len(d.kids)-1]; v.kind == kCall && v.kids[0].kind == kIdentifier && v.kids[0].text == "newtype" {
-			return 0
-		}
-		return 1
-	}
-	slices.SortStableFunc(values, func(a, b *node) int { return checks(a) - checks(b) })
+	// C16.3: topologically order top-level constants using the whole-program `astIndex` DAG
+	// so `newtype` declarations run as early as their dependencies allow without jumping
+	// ahead of constants (like `regex(...)`) that their validator predicates reference!
+	values = p.ensureIndex().orderTopDecls(values)
 	// Function signatures first: they may call each other in any order.
 	circles := e.circles(values)
 	for _, d := range values {
@@ -1487,7 +1498,9 @@ func emit(p *program, opt options) (code string, errors []string) {
 		if len(d.kids) == 3 && name != "main" {
 			want = e.annotation(d.kids[1])
 		}
-		if name == "main" && e.checked(value).K == tIO {
+		// C16.4: guard len(d.kids) == 3 so unannotated `export const main = ...` does not
+		// pass the RHS expression to e.annotation()!
+		if name == "main" && len(d.kids) == 3 && e.checked(value).K == tIO {
 			want = e.annotation(d.kids[1])
 		}
 		var code string
@@ -1499,9 +1512,11 @@ func emit(p *program, opt options) (code string, errors []string) {
 			}
 		})
 		// a test is run where the named file exports it by itself: one of an imported file is
-		// that file's to run, and one inside another value would be passed over in silence
-		if strings.Contains(t.String(), "TestCase") && d.parent.parent.child(kExport) != nil && !imported.MatchString(name) {
-			if t.K == tOpaque {
+		// that file's to run, and one inside another value would be passed over in silence.
+		// C19: match exact opaque `TestCase` type rather than substring `"TestCase"` (so user
+		// `type MyTestCase = ...` is never misidentified).
+		if hasOpaque(t, "TestCase") && d.parent.parent.child(kExport) != nil && !imported.MatchString(name) {
+			if t.K == tOpaque && t.Name == "TestCase" {
 				tests = append(tests, ident(name))
 			} else {
 				e.errors = append(e.errors, fmt.Sprintf("%s error: `%s` holds tests and they would not be run: export each test under a name of its own", e.where(d.pos), name))
@@ -1624,6 +1639,17 @@ func tailCalls(n *node, name string) bool {
 	return false
 }
 
+// hasOpaque reports whether t is or directly contains the built-in opaque type `name` (`C19`).
+func hasOpaque(t *Type, name string) bool {
+	if t == nil {
+		return false
+	}
+	if t.K == tOpaque && t.Name == name {
+		return true
+	}
+	return slices.ContainsFunc(t.Args, func(a *Type) bool { return hasOpaque(a, name) }) || hasOpaque(t.Ret, name)
+}
+
 // vague reports a type that fell back to `any` somewhere inside.
 func vague(t *Type) bool {
 	return t != nil && (t.K == tAny || t.K == tUnknown || slices.ContainsFunc(t.Args, vague) || vague(t.Ret))
@@ -1634,6 +1660,9 @@ func vague(t *Type) bool {
 // branch hands on is then not held back by a computation it never wanted, and may be updated
 // where it is. choice is nil when there is nothing to move.
 func sunk(statements []*node) (keep, then, other []*node, choice *node) {
+	if len(statements) == 0 { // C20: guard empty block
+		return nil, nil, nil, nil
+	}
 	last := statements[len(statements)-1]
 	if last.kind != kReturn || len(last.kids) != 1 || unparen(last.kids[0]).kind != kConditional {
 		return nil, nil, nil, nil

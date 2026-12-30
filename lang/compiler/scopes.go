@@ -22,6 +22,15 @@ func (c *ruleChecker) typeArgument(n *node, name string, i int) (*texpr, string)
 // leave a scope, or be stored, is checked by tsc: see prelude/confine.d.ts.
 func (c *ruleChecker) scopes(n *node, refinements map[string]bool) {
 	if n.kind == kCall && n.kids[0].kind == kIdentifier && (n.kids[0].text == "newtype" || n.kids[0].text == "service") {
+		// C11: require `newtype(...)` and `service(...)` to be direct top-level `const`
+		// initializers so function-scoped factories cannot mint colliding runtime keys/brands.
+		atTop := n.parent != nil && n.parent.kind == kVarDecl &&
+			n.parent.parent != nil && n.parent.parent.kind == kVarDeclList &&
+			n.parent.parent.parent != nil && n.parent.parent.parent.kind == kVarStmt &&
+			n.parent.parent.parent.parent == c.tree.root
+		if !atTop {
+			c.fail(n, "`%s(...)` must be a top-level `const` declaration", n.kids[0].text)
+		}
 		wrapper := map[string]string{"newtype": "Newtype", "service": "Service"}[n.kids[0].text]
 		if wrapper == "Newtype" && len(callArgs(n)) == 2 {
 			wrapper = "Refinement"
@@ -77,9 +86,34 @@ func (c *ruleChecker) forkOnly(n *node) {
 			return
 		}
 		callee := call.kids[0]
-		if callee.kind == kIdentifier && callee.text != "scoped" && callee.text != "forEach" && callee.text != "parallel" {
-			c.fail(n, "`%s.fork` cannot be used inside `%s`; open a `scoped` there instead", n.text, callee.text)
+		// C11: allow only `IO`/`Option`/`Result` combinator methods (`.andThen`, `.map`,
+		// `.recover`, `.mapError`) and `match().case/.when/.else` chains; reject arbitrary
+		// method-wrapper escapes (`opener.open((file) => s.fork(...))`), and verify that
+		// `scoped`/`forEach`/`parallel` are NOT shadowed by local bindings!
+		if callee.kind == kPropAccess {
+			m := callee.kids[1].text
+			if m == "andThen" || m == "map" || m == "recover" || m == "mapError" || m == "case" || m == "when" || m == "else" {
+				recvType := c.typeString(c.typeOf(callee.kids[0]).ID)
+				if strings.HasPrefix(recvType, "IO<") || strings.HasPrefix(recvType, "Option<") || strings.HasPrefix(recvType, "Result<") || m == "case" || m == "when" || m == "else" {
+					continue
+				}
+			}
+			c.fail(n, "`%s.fork` cannot be used inside a method callback; open a `scoped` there instead", n.text)
 			return
+		}
+		if callee.kind != kIdentifier || (callee.text != "scoped" && callee.text != "forEach" && callee.text != "parallel") {
+			name := ""
+			if callee.kind == kIdentifier {
+				name = callee.text
+			}
+			c.fail(n, "`%s.fork` cannot be used inside `%s`; open a `scoped` there instead", n.text, name)
+			return
+		}
+		for anc := call.parent; anc != nil; anc = anc.parent {
+			if isFunction(anc) && binds(anc, callee.text) {
+				c.fail(n, "`%s.fork` cannot be used inside local `%s`; open a `scoped` there instead", n.text, callee.text)
+				return
+			}
 		}
 	}
 }

@@ -14,7 +14,7 @@ type Ordering = { readonly tag: "less" } | { readonly tag: "equal" } | { readonl
 type Main = IO<Unit, never, BuiltinEffect> | Printable;
 type Option<T> = SomeCase<T> | NoneCase<T>;
 type Result<T, E> = OkCase<T, E> | ErrCase<T, E>;
-interface Unit { readonly tag: "unit" }
+interface Unit { readonly [unitBrand]: true; readonly tag: "unit" }
 type Natural<S extends Size = "i64"> = Integer<S> & { readonly [naturalBrand]: true };
 type NonZero<S extends Size = "i64"> = Integer<S> & { readonly [nonZeroBrand]: true };
 type Positive = Natural<"i64"> & NonZero<"i64">;
@@ -39,8 +39,8 @@ type SocketError =
   | { readonly tag: "failed"; readonly reason: string };
 interface Request { readonly method: string; readonly path: string; readonly body: Untrusted }
 interface Response { readonly status: Int; readonly body: string }
-type ParseError = { line: Int; column: Int; expected: List<string>; found: string };
-type Lexeme<K extends string = string> = { kind: K; text: string; at: Int; line: Int; column: Int };
+type ParseError = { readonly line: Int; readonly column: Int; readonly expected: List<string>; readonly found: string };
+type Lexeme<K extends string = string> = { readonly kind: K; readonly text: string; readonly at: Int; readonly line: Int; readonly column: Int };
 ```
 
 ## Bytes
@@ -808,6 +808,7 @@ interface Duration extends Inert {
   isLongerThan(other: Duration): boolean;
   millis(): Int;
   seconds(): Int;
+  readonly [showableBrand]: true;
   show(): string;
 }
 interface Zone extends Inert { name(): string }

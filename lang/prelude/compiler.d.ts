@@ -63,6 +63,7 @@ interface Integer<S extends Size> extends Inert {
   positive(): Option<Integer<S> & NonZero<S> & Natural<S>>; // at least one: a `Positive`
   widen(): Converted<S, "i8" | "i16" | "i32" | "i64" | "u8" | "u16" | "u32", Int>; // the same as `toInt`
   toFloat(): number;
+  readonly [showableBrand]: true;
   show(): string;
 }
 type NonZero<S extends Size = "i64"> = Integer<S> & { readonly [nonZeroBrand]: true };

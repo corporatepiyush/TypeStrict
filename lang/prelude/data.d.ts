@@ -80,8 +80,9 @@ declare function nonEmpty<T>(first: T, ...rest: T[]): NonEmptyList<T>;
 declare function join(parts: List<string>, separator: string): string;
 
 declare const mapBrand: unique symbol;
-interface Dict<K, V> {
-  readonly [mapBrand]: () => [K, V];
+// P5: K is invariant so Dict<Positive, V> cannot widen to Dict<Int, V> and call Ord<Positive> on 0.
+interface Dict<in out K, V> {
+  readonly [mapBrand]: (key: K) => [K, V];
   get(key: K): Option<V>;
   set(key: K, value: V): Dict<K, V>;
   remove(key: K): Dict<K, V>;
