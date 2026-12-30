@@ -138,8 +138,24 @@ func (r *refiner) readThrough(x *types.Var, literal *ast.CompositeLit, rest *ast
 					root = sel.X
 				}
 			}
+		case *ast.IncDecStmt: // R12: source++ mutates source
+			if o := r.rootObj(n.X); o != nil {
+				changed[o] = true
+			}
+		case *ast.SelectorExpr: // R12: pointer-receiver method call mutates source
+			if r.isPtrMethodCall(n) {
+				if o := r.rootObj(n.X); o != nil {
+					changed[o] = true
+				}
+			}
 		case *ast.Ident:
 			if r.info.Uses[n] != x {
+				return
+			}
+			// R12: never read-through a record field inside a closure, where `source` may be
+			// mutated in an enclosing loop after the closure is constructed.
+			if inside[*ast.FuncLit](parents) {
+				whole = true
 				return
 			}
 			switch p := parents[len(parents)-1].(type) {
@@ -177,7 +193,7 @@ func (r *refiner) readThrough(x *types.Var, literal *ast.CompositeLit, rest *ast
 		replace := func(e ast.Expr) ast.Expr {
 			if sel, ok := e.(*ast.SelectorExpr); ok && sel.Sel.Name == key.Name && r.object(sel.X) == x {
 				replaced++
-				return element.Value
+				return clonePathExpr(element.Value)
 			}
 			return e
 		}
@@ -246,6 +262,19 @@ func rewriteExprs(root ast.Node, f func(ast.Expr) ast.Expr) {
 		}
 		return true
 	})
+}
+
+// clonePathExpr creates a fresh AST copy of a variable/field selector chain so multiple
+// substituted call sites never alias the same mutable AST node (R12).
+func clonePathExpr(e ast.Expr) ast.Expr {
+	switch x := e.(type) {
+	case *ast.Ident:
+		return ast.NewIdent(x.Name)
+	case *ast.SelectorExpr:
+		return &ast.SelectorExpr{X: clonePathExpr(x.X), Sel: ast.NewIdent(x.Sel.Name)}
+	default:
+		return e
+	}
 }
 
 // hidden reports that something declared under a node has the name of a variable the

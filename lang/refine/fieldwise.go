@@ -124,16 +124,18 @@ func (r *refiner) byField(f *ast.FuncDecl, block *ast.BlockStmt, j int, call ast
 	}
 	// the elements read before: `x := list.At(k)`, with nothing but such reads touching the list
 	type read struct {
-		index ast.Expr
-		call  *ast.CallExpr
+		name   string
+		index  ast.Expr
+		call   *ast.CallExpr
+		atStmt int
 	}
 	reads := map[types.Object]read{}
-	for _, s := range block.List[:j] {
+	for idxStmt, s := range block.List[:j] {
 		if a, ok := s.(*ast.AssignStmt); ok && a.Tok == token.DEFINE && len(a.Lhs) == 1 && len(a.Rhs) == 1 {
 			if _, name, c := r.method(a.Rhs[0]); name == "At" && len(c.Args) == 1 {
 				if from, ok := c.Fun.(*ast.SelectorExpr).X.(*ast.Ident); ok && r.object(from) == of && steady(c.Args[0]) {
 					if x, ok := a.Lhs[0].(*ast.Ident); ok {
-						reads[r.object(x)] = read{c.Args[0], c}
+						reads[r.object(x)] = read{x.Name, c.Args[0], c, idxStmt}
 						continue
 					}
 				}
@@ -141,6 +143,57 @@ func (r *refiner) byField(f *ast.FuncDecl, block *ast.BlockStmt, j int, call ast
 		}
 		if mentions(s, of) > 0 && len(reads) > 0 {
 			return nil, nil, false
+		}
+	}
+	// R4 / R15: verify no index variable `k` used by a read was reassigned, incremented,
+	// or addressed between `x := list.At(k)` and statement `j`.
+	indexMutated := func(idx ast.Expr, fromStmt int) bool {
+		var vars []types.Object
+		ast.Inspect(idx, func(n ast.Node) bool {
+			if id, ok := n.(*ast.Ident); ok {
+				if obj := r.object(id); obj != nil {
+					if _, isVar := obj.(*types.Var); isVar {
+						vars = append(vars, obj)
+					}
+				}
+			}
+			return true
+		})
+		if len(vars) == 0 {
+			return false
+		}
+		mut := false
+		for _, s := range block.List[fromStmt+1 : j] {
+			ast.Inspect(s, func(n ast.Node) bool {
+				if mut {
+					return false
+				}
+				switch x := n.(type) {
+				case *ast.AssignStmt:
+					if x.Tok != token.DEFINE {
+						for _, l := range x.Lhs {
+							if slices.Contains(vars, r.object(l)) {
+								mut = true
+							}
+						}
+					}
+				case *ast.IncDecStmt:
+					if slices.Contains(vars, r.object(x.X)) {
+						mut = true
+					}
+				case *ast.UnaryExpr:
+					if x.Op == token.AND && slices.Contains(vars, r.object(x.X)) {
+						mut = true
+					}
+				}
+				return !mut
+			})
+		}
+		return mut
+	}
+	for x, rd := range reads {
+		if indexMutated(rd.index, rd.atStmt) {
+			delete(reads, x)
 		}
 	}
 	var links []link
@@ -176,39 +229,75 @@ func (r *refiner) byField(f *ast.FuncDecl, block *ast.BlockStmt, j int, call ast
 			}
 		}
 	}
-	// an element read is used by its fields alone, and not after the writes
-	after := block.List[j].End()
+	// R3 & R4: an element read turned into a live `*T` pointer (`Ref`) must be used ONLY by
+	// field selections, NEVER captured by a closure (`FuncLit`), NEVER read after the update
+	// slot, and NEVER read in a sibling RHS of a multi-assignment statement!
+	slotNode := calls[len(calls)-1]
+	stmtPos, stmtEnd := block.List[j].Pos(), block.List[j].End()
+	slotPos, slotEnd := slotNode.Pos(), slotNode.End()
 	for x := range reads {
-		uses, fields := mentions(f.Body, x)-1, 0 // less the definition
-		late := false
-		ast.Inspect(f.Body, func(n ast.Node) bool {
-			if sel, ok := n.(*ast.SelectorExpr); ok {
-				if id, ok := sel.X.(*ast.Ident); ok && r.object(id) == x {
-					fields++
-					late = late || id.Pos() > after
-				}
+		uses, fields, blanks := mentions(f.Body, x)-1, 0, 0 // less the definition
+		bad := false
+		walk(f.Body, func(n ast.Node, parents []ast.Node) {
+			if bad {
+				return
 			}
-			return true
-		})
-		blanks := 0
-		ast.Inspect(f.Body, func(n ast.Node) bool {
-			if a, ok := n.(*ast.AssignStmt); ok && len(a.Lhs) == 1 && types.ExprString(a.Lhs[0]) == "_" {
-				if id, ok := a.Rhs[0].(*ast.Ident); ok && r.object(id) == x {
-					blanks++
-				}
+			id, ok := n.(*ast.Ident)
+			if !ok || r.info.Uses[id] != x {
+				return
 			}
-			return true
+			if inside[*ast.FuncLit](parents) {
+				bad = true // R3: closure would capture live mutable *T pointer
+				return
+			}
+			if id.Pos() > stmtEnd {
+				bad = true // read after writes
+				return
+			}
+			// R4: if inside statement j, must be inside the SetOwned chain itself (not a sibling RHS).
+			if id.Pos() >= stmtPos && (id.Pos() < slotPos || id.End() > slotEnd) {
+				bad = true
+				return
+			}
+			parent := parents[len(parents)-1]
+			if sel, ok := parent.(*ast.SelectorExpr); ok && sel.X == id {
+				fields++
+				return
+			}
+			if a, ok := parent.(*ast.AssignStmt); ok && len(a.Lhs) == 1 && len(a.Rhs) == 1 && types.ExprString(a.Lhs[0]) == "_" && a.Rhs[0] == id {
+				blanks++
+				return
+			}
+			bad = true
 		})
-		if uses != fields+blanks || late {
+		if bad || uses != fields+blanks {
 			return nil, nil, false
 		}
 	}
 	for _, got := range reads {
 		got.call.Fun.(*ast.SelectorExpr).Sel = ident("Ref")
 	}
+	// OPT-C4: when an element was already fetched via `x := list.Ref(k)` for the exact same
+	// unmodified index `l.at`, write `x.Field = v` directly instead of calling `list.Slot(k)`
+	// a second time! (`Ref(k)` already bounds-checked and trapped if OOB, so `x != nil`.)
 	var values, writes []ast.Stmt
 	for _, l := range links {
 		if len(l.changed) == 0 {
+			continue
+		}
+		refName := ""
+		for _, got := range reads {
+			if r.same(got.index, l.at) {
+				refName = got.name
+				break
+			}
+		}
+		if refName != "" {
+			for _, kv := range l.changed {
+				v := r.temp("v")
+				values = append(values, define(v, kv.Value))
+				writes = append(writes, storeAt(&ast.SelectorExpr{X: ident(refName), Sel: ident(types.ExprString(kv.Key))}, ident(v)))
+			}
 			continue
 		}
 		at := r.temp("at")
@@ -238,7 +327,9 @@ func (r *refiner) updateByField(list *ast.Ident, call *ast.CallExpr, shape *type
 				literal, _ = s.Results[0].(*ast.CompositeLit)
 			}
 		case *ast.AssignStmt:
-			if types.ExprString(s.Lhs[0]) != "_" {
+			// R15: only allow pure `_ = param` discard, never side-effecting `_, a = f()` or `_ = sideEffect()`.
+			if s.Tok != token.ASSIGN || len(s.Lhs) != 1 || len(s.Rhs) != 1 ||
+				types.ExprString(s.Lhs[0]) != "_" || r.object(s.Rhs[0]) != r.object(param) {
 				return nil, nil, false
 			}
 		default:
@@ -258,7 +349,7 @@ func (r *refiner) updateByField(list *ast.Ident, call *ast.CallExpr, shape *type
 				selected[id] = true
 			}
 		case *ast.Ident:
-			bare = bare || r.object(x) == r.object(param) && !selected[x] || r.object(x) == r.object(list)
+			bare = bare || (r.object(param) != nil && r.object(x) == r.object(param) && !selected[x]) || r.object(x) == r.object(list)
 		case *ast.FuncLit:
 			bare = true
 		}
@@ -266,6 +357,27 @@ func (r *refiner) updateByField(list *ast.Ident, call *ast.CallExpr, shape *type
 	})
 	if bare {
 		return nil, nil, false
+	}
+	// R15: synthesize a valid variable name when the lambda parameter is `_`.
+	slotName := param.Name
+	if slotName == "_" {
+		slotName = r.temp("at")
+	}
+	// R15: preserve the exact struct field type on temp declarations so untyped constants
+	// (e.g. `Rec{A: 7}` where `A` is `rt.Int`) never infer `int` and fail typecheck.
+	fieldTypes := map[string]types.Type{}
+	for field := range shape.Fields() {
+		fieldTypes[field.Name()] = field.Type()
+	}
+	defineTyped := func(name, fieldName string, val ast.Expr) ast.Stmt {
+		if ft := fieldTypes[fieldName]; ft != nil {
+			return &ast.DeclStmt{Decl: &ast.GenDecl{Tok: token.VAR, Specs: []ast.Spec{&ast.ValueSpec{
+				Names:  []*ast.Ident{ident(name)},
+				Type:   typeExpr(ft),
+				Values: []ast.Expr{val},
+			}}}}
+		}
+		return define(name, val)
 	}
 	var values, writes []ast.Stmt
 	for _, e := range literal.Elts {
@@ -275,18 +387,18 @@ func (r *refiner) updateByField(list *ast.Ident, call *ast.CallExpr, shape *type
 		}
 		name := types.ExprString(kv.Key)
 		if sel, ok := kv.Value.(*ast.SelectorExpr); ok && sel.Sel.Name == name {
-			if x, ok := sel.X.(*ast.Ident); ok && r.object(x) == r.object(param) {
+			if x, ok := sel.X.(*ast.Ident); ok && r.object(param) != nil && r.object(x) == r.object(param) {
 				continue
 			}
 		}
 		v := r.temp("v")
-		values = append(values, define(v, kv.Value))
-		writes = append(writes, storeAt(&ast.SelectorExpr{X: ident(param.Name), Sel: ident(name)}, ident(v)))
+		values = append(values, defineTyped(v, name, kv.Value))
+		writes = append(writes, storeAt(&ast.SelectorExpr{X: ident(slotName), Sel: ident(name)}, ident(v)))
 	}
 	if len(writes) == 0 {
 		return nil, ident(list.Name), true
 	}
-	return []ast.Stmt{slotted(list.Name, param.Name, call.Args[0], append(values, writes...))}, ident(list.Name), true
+	return []ast.Stmt{slotted(list.Name, slotName, call.Args[0], append(values, writes...))}, ident(list.Name), true
 }
 
 // temp is a name no program can write.

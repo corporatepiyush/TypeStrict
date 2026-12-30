@@ -234,9 +234,13 @@ var consumers = map[string]bool{"map": true, "filter": true, "fold": true, "len"
 	"find": true, "any": true, "all": true, "flatMap": true, "takeWhile": true, "take": true, "drop": true,
 	"maximum": true, "minimum": true, "partition": true, "zip": true, "enumerate": true}
 
+// earlyConsumers may stop before visiting every element of their input list, so inlining
+// an eager `const tmp = xs.map(f)` into them would suppress traps in later elements (C15).
+var earlyConsumers = map[string]bool{"find": true, "any": true, "all": true, "take": true, "takeWhile": true}
+
 // soleRead puts value in place of name where the statement is bound to read it exactly once:
-// not inside a function, an arm of a conditional or the right of `&&`, and not after a step
-// of the statement's own.
+// not inside a function, an arm of a conditional, the right of `&&`/`||`, or `.orElse(...)`
+// fallback, and not into an early-stopping consumer if `value` could trap (C15).
 func soleRead(statement *node, name string, value *node) bool {
 	// the statement itself may be a step: what it runs is worked out first
 	outer := statement
@@ -254,6 +258,7 @@ func soleRead(statement *node, name string, value *node) bool {
 	if outer.kind == kYield && len(outer.kids) > 0 {
 		outer = outer.kids[len(outer.kids)-1]
 	}
+	valueTrapFree := exprTrapFree(value)
 	var found func(n *node) bool
 	found = func(n *node) bool {
 		switch n.kind {
@@ -262,6 +267,9 @@ func soleRead(statement *node, name string, value *node) bool {
 		}
 		if n.kind == kPropAccess && n.kids[0].kind == kIdentifier && n.kids[0].text == name &&
 			consumers[n.kids[1].text] && n.parent.kind == kCall {
+			if earlyConsumers[n.kids[1].text] && !valueTrapFree {
+				return false // C15: preserve eager traps before early-stopping consumer
+			}
 			value.parent = n
 			n.kids[0] = value
 			return true
@@ -269,6 +277,12 @@ func soleRead(statement *node, name string, value *node) bool {
 		for i, k := range n.kids {
 			if n.kind == kConditional && i > 0 || n.kind == kBinary && i == 2 && (n.kids[1].kind == kAndAnd || n.kids[1].kind == kOrOr) {
 				continue
+			}
+			// C15: .orElse(fallback) evaluates fallback lazily; do not sink an eager step into it.
+			if n.kind == kCall && i > 0 {
+				if _, _, args, ok := isCall(n, "orElse"); ok && len(args) == 1 && args[0] == k {
+					continue
+				}
 			}
 			if found(k) {
 				return true
@@ -280,6 +294,60 @@ func soleRead(statement *node, name string, value *node) bool {
 		return false
 	}
 	return found(outer)
+}
+
+// exprTrapFree conservatively reports whether evaluating n cannot trigger a runtime trap
+// (integer overflow, division by zero, out-of-bounds `.at()`, or arbitrary user call) (C15).
+func exprTrapFree(n *node) bool {
+	if n == nil {
+		return true
+	}
+	switch n.kind {
+	case kNumber, kString, kPlainText, kTrue, kFalse, kIdentifier:
+		return true
+	case kParen:
+		return exprTrapFree(n.kids[0])
+	case kPropAccess:
+		return exprTrapFree(n.kids[0])
+	case kObjectLit:
+		for _, k := range n.kids {
+			if k.kind == kPropAssign && !exprTrapFree(k.kids[len(k.kids)-1]) {
+				return false
+			}
+		}
+		return true
+	case kPrefixUnary:
+		return n.op == kNot && exprTrapFree(n.kids[0])
+	case kBinary:
+		switch n.kids[1].kind {
+		case kEquals3, kNotEq3, kLess, kGreater, kLessEq, kGreaterEq, kAndAnd, kOrOr:
+			return exprTrapFree(n.kids[0]) && exprTrapFree(n.kids[2])
+		}
+		return false // +, -, *, /, % on integers can overflow or divide by zero
+	case kConditional:
+		return exprTrapFree(n.kids[0]) && exprTrapFree(n.kids[2]) && exprTrapFree(n.kids[4])
+	case kArrowFn:
+		return true // constructing a closure value itself never traps
+	case kCall:
+		// Pure non-trapping list/dict/option/result operations whose arguments/callbacks are trap-free.
+		if recv, _, args, ok := isCall(n, "len", "size", "get", "contains", "set", "append", "swap", "reverse", "take", "drop", "filter", "map", "orElse"); ok {
+			if !exprTrapFree(recv) {
+				return false
+			}
+			for _, a := range args {
+				if a.kind == kArrowFn {
+					if !exprTrapFree(parts(a).body) {
+						return false
+					}
+				} else if !exprTrapFree(a) {
+					return false
+				}
+			}
+			return true
+		}
+		return false
+	}
+	return false
 }
 
 // hasStep reports a `yield*` in the expression itself, which fusion must not move.

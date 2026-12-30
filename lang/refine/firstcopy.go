@@ -48,13 +48,40 @@ func (r *refiner) firstCopy(file *ast.File) {
 // copyOnce rewrites one parameter's updates, if every use of it is one this can follow.
 func (r *refiner) copyOnce(fn *ast.FuncDecl, name string, p types.Object, allowedOps []string, isDict bool) {
 	// the parameter, and the name each turn of the loop gives it: `q := p`
+	// Only accept immutable per-turn aliases (never reassigned, incremented, or addressed) (R1).
 	names := map[types.Object]bool{p: true}
+	reassigned := map[types.Object]bool{}
+	ast.Inspect(fn.Body, func(n ast.Node) bool {
+		switch x := n.(type) {
+		case *ast.AssignStmt:
+			if x.Tok != token.DEFINE {
+				for _, l := range x.Lhs {
+					if o := r.object(l); o != nil && o != p {
+						reassigned[o] = true
+					}
+				}
+			}
+		case *ast.IncDecStmt:
+			if o := r.object(x.X); o != nil {
+				reassigned[o] = true
+			}
+		case *ast.UnaryExpr:
+			if x.Op == token.AND {
+				if o := r.object(x.X); o != nil {
+					reassigned[o] = true
+				}
+			}
+		}
+		return true
+	})
 	ast.Inspect(fn.Body, func(n ast.Node) bool {
 		if a, ok := n.(*ast.AssignStmt); ok && a.Tok == token.DEFINE && len(a.Lhs) == 1 && len(a.Rhs) == 1 {
 			left, named := a.Lhs[0].(*ast.Ident)
 			right, ok := a.Rhs[0].(*ast.Ident)
 			if named && ok && r.info.Uses[right] == p {
-				names[r.info.Defs[left]] = true
+				if def := r.info.Defs[left]; def != nil && !reassigned[def] {
+					names[def] = true
+				}
 			}
 		}
 		return true
@@ -162,9 +189,12 @@ func (r *refiner) copyOnce(fn *ast.FuncDecl, name string, p types.Object, allowe
 						continue
 					}
 					receiver, ok := is(sel.X)
-					// Go evaluates left to right: a value beside this one would be read after the write
+					// Go evaluates left to right: a value beside this one would be read after the write.
+					// Also reject duplicate updates to p in the same AssignStmt (R1).
 					beside := slices.ContainsFunc(x.Rhs, func(e ast.Expr) bool { return e != x.Rhs[i] && mentions(e) })
-					if ok && !beside {
+					if _, dup := updates[x]; dup {
+						held = true
+					} else if ok && !beside {
 						followed[left], followed[receiver] = true, true
 						updates[x] = sel
 						looped = looped || inLoop

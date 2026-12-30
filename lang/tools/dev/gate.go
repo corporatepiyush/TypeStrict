@@ -204,7 +204,7 @@ func verify(root string, args []string) error {
 		if err != nil || strings.TrimSpace(out) != "" {
 			return fmt.Errorf("not gofmt'ed: %s", out)
 		}
-		return show(root, "go", "vet", "./compiler", "./rt", "./refine", "./tools/...")
+		return show(root, "go", "vet", "./compiler", "./rt", "./refine/...", "./tools/...")
 	}); err != nil {
 		return err
 	}
@@ -212,7 +212,7 @@ func verify(root string, args []string) error {
 		var said string
 		var failed error
 		var wg sync.WaitGroup
-		every := []string{"test", "./compiler", "./rt"} // Go keeps the result of what did not change
+		every := []string{"test", "./compiler", "./rt", "./refine/...", "./tools/..."} // Go keeps the result of what did not change
 		if len(all) > 0 {
 			every = append(every, "-count=1")
 		}

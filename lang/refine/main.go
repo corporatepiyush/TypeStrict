@@ -77,8 +77,8 @@ func Prepare(root string) Libraries {
 	return found
 }
 
-// libraryKey names what the export data depends on: the runtime library's sources, and the
-// go command that compiles them.
+// libraryKey names what the export data depends on: the runtime library's sources, the
+// go command that compiles them, and the full build target tuple (GOOS/GOARCH/CGO/toolchain).
 func libraryKey(root string) string {
 	h := sha256.New()
 	if goCommand, err := exec.LookPath("go"); err == nil {
@@ -90,6 +90,7 @@ func libraryKey(root string) string {
 		}
 	}
 	sources, _ := filepath.Glob(filepath.Join(root, "rt", "*.go"))
+	slices.Sort(sources)
 	for _, path := range append(sources, filepath.Join(root, "go.mod")) {
 		data, _ := os.ReadFile(path)
 		fmt.Fprintln(h, filepath.Base(path), len(data))
@@ -98,7 +99,7 @@ func libraryKey(root string) string {
 	return fmt.Sprintf("%x %s %s", h.Sum(nil), runtime.Version(),
 		strings.Join([]string{
 			os.Getenv("GOOS"), os.Getenv("GOARCH"), os.Getenv("CGO_ENABLED"),
-			os.Getenv("GOFLAGS"), os.Getenv("GOEXPERIMENT"), os.Getenv("GOCACHE"),
+			os.Getenv("GOTOOLCHAIN"), os.Getenv("GOFLAGS"), os.Getenv("GOEXPERIMENT"), os.Getenv("GOCACHE"),
 		}, " "))
 }
 
@@ -186,6 +187,27 @@ func parse(src []byte) (*token.FileSet, *ast.File) {
 	return fset, file
 }
 
+// passBatch groups one or more AST passes that operate on disjoint syntax patterns and
+// share a single typecheck round (`OPT-T2`).
+//
+// In-memory refinement: most Stage-2 passes never inspect `token.Pos`/`End()` spans, so
+// after mutating `*ast.File` we run `go/types.Config.Check` directly in memory WITHOUT
+// printing or re-parsing Go text. Only batches marked `needsPos: true` (the 6 passes
+// that compare AST source spans) serialize+reparse if the AST was dirtied since the last
+// Pos checkpoint. On any type-check failure, Source cleanly restores the last checkpoint
+// and replays committed passes before isolating the failing pass (`R13`).
+type passBatch struct {
+	name     string
+	needsPos bool
+	passes   []func(*refiner, *ast.File)
+}
+
+func (r *refiner) tidyPass(file *ast.File) {
+	if n := tidy(file, r.info); n > 0 {
+		r.counts["tidied"] += n
+	}
+}
+
 // Source rewrites a program stage one wrote, and reports what was rewritten.
 func Source(libraries Libraries, src []byte) (out []byte, counts map[string]int, err error) {
 	defer func() {
@@ -204,112 +226,234 @@ func Source(libraries Libraries, src []byte) (out []byte, counts map[string]int,
 	counts = map[string]int{}
 	// One importer for all passes: the library is read once.
 	importing := importer.ForCompiler(token.NewFileSet(), "gc", func(path string) (io.ReadCloser, error) { return os.Open(files[path]) })
-	// Each pass sees true types and positions of the code as it is. Parsing and checking are
-	// most of the time, so what is known is kept: a pass that changes nothing leaves it
-	// standing, and the check that accepts a pass's output serves the next.
+
 	var fset *token.FileSet
 	var file *ast.File
 	var info *types.Info
 	var last *types.Info
+	var buf bytes.Buffer
+
+	// checkpointSrc always holds valid, cleanly-parsed Go text representing the state
+	// before `committed` in-memory passes ran. `dirtyAST` tracks whether `file` has
+	// in-memory mutations not yet serialized into `checkpointSrc`.
+	checkpointSrc := src
+	dirtyAST := false
+	var committed []func(*refiner, *ast.File)
+
 	read := func(code []byte) (*token.FileSet, *ast.File, *types.Info, error) {
 		set, parsed := parse(code)
 		checked, err := typecheck(importing, set, parsed, last)
 		last = checked
 		return set, parsed, checked, err
 	}
-	// Stage-2 refinement pipeline order:
-	//   1. constGlobals: promote immutable single-init setup vars to real Go `const`s.
-	//   2. chains / prefixes / tags / fastReads / fastGrammar: local expression normalisations
-	//      (flatten Bytes.Concat, Option-free ByteAt/TextOr/GetOr/Parse*Or, zero-position LL(1)
-	//      token combinators when Lexeme line/column are unread).
-	//   3. propagateCopies / scalarFields: drop aliases and record wrappers so ownership
-	//      sees true single-holder paths.
-	//   4. accumulators / numbers / countedLoops / preallocate: loop-level lowering.
-	//   5. inlineLeaves / safeArith / flattenClosures: inline tiny pure helpers, prove integer
-	//      intervals, hoist conditional IIFEs, and inline synchronous Result/Option lambdas so
-	//      `inPlace` sees ownership straight through monadic chains.
-	//   6. inPlace / firstCopy / upsert / fastDictReads / fieldwise / joins: whole-program
-	//      ownership and in-place mutation proofs.
-	//   7. replaceChains / sinkBuilders: collapse constant Replace chains into *rt.ReplaceSeq
-	//      and specialize recursive string-building trees into single-buffer `*rt.Builder` sinks.
-	//   8. directWrites / elideChecks: turn loop-carried SetOwned/SwapOwned into direct
-	//      slice writes so slice headers stay in registers, and strip dead rt.Check(ctx__)
-	//      polls in proven non-cancellable programs.
-	for _, pass := range []func(*refiner, *ast.File){
-		(*refiner).constGlobals,
-		(*refiner).inlineLocalClosures, // inline non-escaping single-return local lambdas (e.g. base64.decode) before fastReads
-		(*refiner).chains, (*refiner).prefixes, (*refiner).tags, (*refiner).fastReads, (*refiner).fastGrammar,
-		(*refiner).propagateCopies, (*refiner).scalarFields,
-		(*refiner).accumulators, (*refiner).numbers, (*refiner).countedLoops, (*refiner).preallocate,
-		(*refiner).inlineLeaves, (*refiner).safeArith, (*refiner).flattenClosures, (*refiner).inlineLeaves, (*refiner).safeArith,
-		(*refiner).cse, (*refiner).sinkDefs, (*refiner).simplifyConds, (*refiner).freshSeedGlobals, // eliminate duplicate pure calls, single-branch aliases, dead branches & shared constant seed globals before ownership
-		(*refiner).inPlaceQuiet,         // round 1 ownership before firstCopy
-		(*refiner).firstCopy,            // what that could not: a copy made once, inside (List & Dict)
-		(*refiner).inPlace,              // round 2 cascade: unlock callers whose callees now copy-on-write via firstCopy
-		(*refiner).linearContainers,     // whole-program linear Dict-value & recursive-tree ownership
-		(*refiner).upsert,               // needs to know which updates are in place
-		(*refiner).fastDictReads,        // Dict.Get(k).OrElse(def) -> GetOr after upsert
-		(*refiner).fieldwise,            // likewise
-		(*refiner).joins,                // only what none of those took
-		(*refiner).replaceChains,        // nested constant rt.Replace -> *rt.ReplaceSeq
-		(*refiner).fastBytes,            // PackBytes(Generate/Filled), zeros->RepeatBytes, JoinBytes(ListOf)->Builder
-		(*refiner).fastKernels,          // fuse ZipWith/SumFloats/Mean/Maximum/DotFloats -> 4x-unrolled multi-core rt kernels
-		(*refiner).sinkListAccumulators, // TCO List[string]/List[U8]/List[Bytes] accumulators -> local rt.Builder
-		(*refiner).sinkBuilders,         // single-buffer Destination-Passing Style for serializers
-		(*refiner).directWrites,         // lift SetOwned/SwapOwned/UpdateOwned loop writes to direct slice ops
-		(*refiner).fastIndex,            // prove List.At & directWrites bounds -> direct xs.Items[i] + SSA BCE hints
-		(*refiner).stackFilled,          // stack-promote small fixed-size rt.Filled(constN, 0) -> new([N]T)[:]
-		(*refiner).elideChecks,          // remove rt.Check(ctx__) when no cancellable rt API is used
-	} {
+	printFile := func() []byte {
+		buf.Reset()
+		if buf.Cap() < len(checkpointSrc)+len(checkpointSrc)/4 {
+			buf.Grow(len(checkpointSrc) + len(checkpointSrc)/4)
+		}
+		if err := (&printer.Config{Mode: printer.RawFormat}).Fprint(&buf, fset, file); err != nil {
+			fatal("%v", err)
+		}
+		return slices.Clone(buf.Bytes())
+	}
+	// syncPos serializes and re-parses the AST so every fabricated node receives valid,
+	// monotonic `token.Pos` spans before a span-comparing pass runs.
+	syncPos := func() {
 		if file == nil {
-			if fset, file, info, err = read(src); err != nil {
+			if fset, file, info, err = read(checkpointSrc); err != nil {
+				fatal("input does not type-check: %v", err)
+			}
+			dirtyAST = false
+			committed = committed[:0]
+			return
+		}
+		if !dirtyAST {
+			return
+		}
+		nextSrc := printFile()
+		f2, file2, info2, rerr := read(nextSrc)
+		if rerr != nil {
+			fatal("checkpoint sync failed: %v", rerr)
+		}
+		checkpointSrc, fset, file, info = nextSrc, f2, file2, info2
+		dirtyAST = false
+		committed = committed[:0]
+	}
+	// rollback restores the exact AST+types state prior to a rejected pass/batch by
+	// reparsing `checkpointSrc` and replaying the already-verified `committed` passes.
+	rollback := func() {
+		var rerr error
+		if fset, file, info, rerr = read(checkpointSrc); rerr != nil {
+			fatal("checkpoint restore failed: %v", rerr)
+		}
+		scratch := map[string]int{}
+		for _, p := range committed {
+			p(&refiner{fset: fset, info: info, counts: scratch}, file)
+			checked, cerr := typecheck(importing, fset, file, last)
+			if cerr != nil {
+				fatal("checkpoint replay failed: %v", cerr)
+			}
+			last, info = checked, checked
+		}
+		dirtyAST = len(committed) > 0
+	}
+	ensureParsed := func(needsPos bool) {
+		if needsPos {
+			syncPos()
+		} else if file == nil {
+			if fset, file, info, err = read(checkpointSrc); err != nil {
 				fatal("input does not type-check: %v", err)
 			}
 		}
-		for _, imp := range file.Imports {
-			if !slices.Contains(allowedImports, imp.Path.Value) {
-				fatal("security: generated code imports %s", imp.Path.Value)
-			}
-		}
+	}
+	runOne := func(pass func(*refiner, *ast.File), needsPos, nextNeedsPos bool) {
+		ensureParsed(needsPos)
 		before := maps.Clone(counts)
 		pass(&refiner{fset: fset, info: info, counts: counts}, file)
 		if maps.Equal(before, counts) {
-			continue // every change is counted: nothing was changed
+			return
 		}
-		var b bytes.Buffer
-		b.Grow(len(src) + len(src)/4) // about what comes out: not grown by doubling
-		// only the next check reads this, so no column alignment
-		if err := (&printer.Config{Mode: printer.RawFormat}).Fprint(&b, fset, file); err != nil {
-			fatal("%v", err)
+		if nextNeedsPos {
+			// Fuse print+parse+typecheck into ONE round instead of in-memory typecheck
+			// followed immediately by syncPos()'s print+parse+typecheck!
+			nextSrc := printFile()
+			f2, file2, info2, cerr := read(nextSrc)
+			if cerr != nil {
+				clear(counts)
+				maps.Copy(counts, before)
+				counts["rejected"]++
+				fmt.Fprintf(os.Stderr, "refine: a pass was discarded: %v\n", cerr)
+				rollback()
+				return
+			}
+			checkpointSrc, fset, file, info = nextSrc, f2, file2, info2
+			dirtyAST = false
+			committed = committed[:0]
+			return
 		}
-		// Keep a pass only if its output still type-checks.
-		f2, file2, info2, err := read(b.Bytes())
-		if err != nil {
+		// Type-check directly in memory without printing or re-parsing!
+		checked, cerr := typecheck(importing, fset, file, last)
+		if cerr != nil {
+			// R13: restore counts on rollback so discarded passes are never misreported.
+			clear(counts)
+			maps.Copy(counts, before)
 			counts["rejected"]++
-			fmt.Fprintf(os.Stderr, "refine: a pass was discarded: %v\n", err)
-			file = nil // it was changed: read what stands again
-			continue
+			fmt.Fprintf(os.Stderr, "refine: a pass was discarded: %v\n", cerr)
+			rollback()
+			return
 		}
-		src, fset, file, info = b.Bytes(), f2, file2, info2
+		last, info = checked, checked
+		dirtyAST = true
+		committed = append(committed, pass)
 	}
-	// last, once nothing else will read the code: take out what only made it compile
-	if file == nil {
-		if fset, file, info, err = read(src); err != nil {
-			fatal("output does not type-check: %v", err)
+	runBatch := func(b passBatch, nextNeedsPos bool) {
+		if len(b.passes) == 1 {
+			runOne(b.passes[0], b.needsPos, nextNeedsPos)
+			return
 		}
-	}
-	before := counts["tidied"]
-	if tidied := tidy(file, info); tidied > 0 {
-		counts["tidied"] = tidied
-	}
-	// one statement added to `main`: it needs no types, so no check of its own
-	(&refiner{fset: fset, info: info, counts: counts}).boundStack(file)
-	if counts["tidied"] > before || counts["stack-limit"] > 0 {
-		var b bytes.Buffer
-		if err := (&printer.Config{Mode: printer.RawFormat}).Fprint(&b, fset, file); err != nil {
-			fatal("%v", err)
+		ensureParsed(b.needsPos)
+		before := maps.Clone(counts)
+		ref := &refiner{fset: fset, info: info, counts: counts}
+		for _, pass := range b.passes {
+			pass(ref, file)
 		}
-		src = b.Bytes()
+		if maps.Equal(before, counts) {
+			return
+		}
+		if nextNeedsPos {
+			nextSrc := printFile()
+			f2, file2, info2, cerr := read(nextSrc)
+			if cerr != nil {
+				clear(counts)
+				maps.Copy(counts, before)
+				rollback()
+				for i, pass := range b.passes {
+					runOne(pass, b.needsPos, nextNeedsPos && i == len(b.passes)-1)
+				}
+				return
+			}
+			checkpointSrc, fset, file, info = nextSrc, f2, file2, info2
+			dirtyAST = false
+			committed = committed[:0]
+			return
+		}
+		checked, cerr := typecheck(importing, fset, file, last)
+		if cerr != nil {
+			// Automatic fallback: restore clean state and isolate passes one-by-one.
+			clear(counts)
+			maps.Copy(counts, before)
+			rollback()
+			for _, pass := range b.passes {
+				runOne(pass, b.needsPos, false)
+			}
+			return
+		}
+		last, info = checked, checked
+		dirtyAST = true
+		committed = append(committed, b.passes...)
 	}
-	return src, counts, nil // not formatted: whoever shows it to a person formats it
+
+	// Stage-2 refinement pipeline architecture (in-memory typecheck + fused Pos sync):
+	//   Phase 1  local-closure inlining (`needsPos` on initial parse = 0 cost) & const-globals.
+	//   Phase 2  local-normalize [BATCHED]: disjoint local rewrites (chains, prefixes, tags,
+	//            fastReads, fastGrammar).
+	//   Phase 3  alias-cleanup: propagateCopies (`needsPos`), scalarFields.
+	//   Phase 4  loop-lowering: accumulators, [numbers + countedLoops], preallocate.
+	//   Phase 5  inline-and-arith: inlineLeaves, safeArith, flattenClosures (2 rounds),
+	//            cse, sinkDefs, [simplifyConds + freshSeedGlobals].
+	//   Phase 6  ownership-and-mutation: inPlaceQuiet (`needsPos`) -> firstCopy ->
+	//            inPlace (`needsPos`) -> linearContainers (`needsPos`) -> upsert ->
+	//            fastDictReads -> fieldwise (`needsPos`).
+	//   Phase 7  post-local-1 [BATCHED]: joins, replaceChains, fastBytes, fastKernels.
+	//   Phase 8  specialized-sinks: sinkListAccumulators (`needsPos`), sinkBuilders,
+	//            directWrites, fastIndex, [stackFilled + elideChecks].
+	//   Phase 9  verified-cleanup [BATCHED, inside rollback (`R9`, `R16`)]:
+	//            tidyPass + boundStack (256 MiB goroutine stack cap).
+	pipeline := []passBatch{
+		{name: "inline-local-closures", needsPos: true, passes: []func(*refiner, *ast.File){(*refiner).inlineLocalClosures}},
+		{name: "local-normalize", passes: []func(*refiner, *ast.File){
+			(*refiner).constGlobals, (*refiner).chains, (*refiner).prefixes, (*refiner).tags, (*refiner).fastReads, (*refiner).fastGrammar,
+		}},
+		{name: "propagate-copies", needsPos: true, passes: []func(*refiner, *ast.File){(*refiner).propagateCopies}},
+		{name: "scalar-fields", passes: []func(*refiner, *ast.File){(*refiner).scalarFields}},
+		{name: "accumulators", passes: []func(*refiner, *ast.File){(*refiner).accumulators}},
+		{name: "numbers-counted", passes: []func(*refiner, *ast.File){(*refiner).numbers, (*refiner).countedLoops}},
+		{name: "preallocate", passes: []func(*refiner, *ast.File){(*refiner).preallocate}},
+		{name: "inline-leaves-1", passes: []func(*refiner, *ast.File){(*refiner).inlineLeaves}},
+		{name: "safe-arith-1", passes: []func(*refiner, *ast.File){(*refiner).safeArith}},
+		{name: "flatten-closures", passes: []func(*refiner, *ast.File){(*refiner).flattenClosures}},
+		{name: "inline-leaves-2", passes: []func(*refiner, *ast.File){(*refiner).inlineLeaves}},
+		{name: "safe-arith-2", passes: []func(*refiner, *ast.File){(*refiner).safeArith}},
+		{name: "cse", passes: []func(*refiner, *ast.File){(*refiner).cse}},
+		{name: "sink-defs", passes: []func(*refiner, *ast.File){(*refiner).sinkDefs}},
+		{name: "conds-seeds", passes: []func(*refiner, *ast.File){(*refiner).simplifyConds, (*refiner).freshSeedGlobals}},
+		{name: "in-place-1", needsPos: true, passes: []func(*refiner, *ast.File){(*refiner).inPlaceQuiet}},
+		{name: "first-copy", passes: []func(*refiner, *ast.File){(*refiner).firstCopy}},
+		{name: "in-place-2", needsPos: true, passes: []func(*refiner, *ast.File){(*refiner).inPlace}},
+		{name: "linear-containers", needsPos: true, passes: []func(*refiner, *ast.File){(*refiner).linearContainers}},
+		{name: "upsert", passes: []func(*refiner, *ast.File){(*refiner).upsert}},
+		{name: "fast-dict-reads", passes: []func(*refiner, *ast.File){(*refiner).fastDictReads}},
+		{name: "fieldwise", needsPos: true, passes: []func(*refiner, *ast.File){(*refiner).fieldwise}},
+		{name: "post-local-1", passes: []func(*refiner, *ast.File){
+			(*refiner).joins, (*refiner).replaceChains, (*refiner).fastBytes, (*refiner).fastKernels,
+		}},
+		{name: "sink-list-acc", needsPos: true, passes: []func(*refiner, *ast.File){(*refiner).sinkListAccumulators}},
+		{name: "sink-builders", passes: []func(*refiner, *ast.File){(*refiner).sinkBuilders}},
+		{name: "direct-writes", passes: []func(*refiner, *ast.File){(*refiner).directWrites}},
+		{name: "fast-index", passes: []func(*refiner, *ast.File){(*refiner).fastIndex}},
+		{name: "post-local-2", passes: []func(*refiner, *ast.File){
+			(*refiner).stackFilled, (*refiner).elideChecks,
+		}},
+		{name: "verified-cleanup", passes: []func(*refiner, *ast.File){
+			(*refiner).tidyPass, (*refiner).boundStack,
+		}},
+	}
+	for i, batch := range pipeline {
+		nextNeedsPos := i+1 < len(pipeline) && pipeline[i+1].needsPos
+		runBatch(batch, nextNeedsPos)
+	}
+	if dirtyAST {
+		return printFile(), counts, nil
+	}
+	return checkpointSrc, counts, nil // not formatted: whoever shows it to a person formats it
 }

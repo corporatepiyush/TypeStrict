@@ -291,13 +291,23 @@ func (r *refiner) chains(file *ast.File) {
 
 // tags asks which case a union's value is by its type, where the program asked by the tag's text.
 func (r *refiner) tags(file *ast.File) {
-	// cases holds, for each union, the case types behind each tag: from their `Tag__` methods
+	// cases holds, for each union, the unique case type behind each tag (R17: skip blank
+	// type specs and mark ambiguous duplicate tags so `tags` never mis-rewrites shared tags).
 	cases := map[*types.Interface]map[string]*types.Named{}
+	ambiguous := map[*types.Interface]map[string]bool{}
 	var unions []*types.Interface
 	for _, d := range file.Decls {
 		if g, ok := d.(*ast.GenDecl); ok && g.Tok == token.TYPE {
 			for _, s := range g.Specs {
-				if i, ok := r.info.Defs[s.(*ast.TypeSpec).Name].Type().Underlying().(*types.Interface); ok {
+				ts := s.(*ast.TypeSpec)
+				if ts.Name.Name == "_" {
+					continue
+				}
+				def := r.info.Defs[ts.Name]
+				if def == nil {
+					continue
+				}
+				if i, ok := def.Type().Underlying().(*types.Interface); ok {
 					unions = append(unions, i)
 				}
 			}
@@ -326,7 +336,14 @@ func (r *refiner) tags(file *ast.File) {
 				if cases[u] == nil {
 					cases[u] = map[string]*types.Named{}
 				}
-				cases[u][lit.Value] = named
+				if prev, exists := cases[u][lit.Value]; exists && prev != named {
+					if ambiguous[u] == nil {
+						ambiguous[u] = map[string]bool{}
+					}
+					ambiguous[u][lit.Value] = true
+				} else {
+					cases[u][lit.Value] = named
+				}
 			}
 		}
 	}
@@ -349,7 +366,7 @@ func (r *refiner) tags(file *ast.File) {
 			return e
 		}
 		u, ok := t.Underlying().(*types.Interface)
-		if !ok || cases[u] == nil || cases[u][lit.Value] == nil {
+		if !ok || cases[u] == nil || cases[u][lit.Value] == nil || ambiguous[u][lit.Value] {
 			return e
 		}
 		r.counts["tags"]++

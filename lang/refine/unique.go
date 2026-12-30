@@ -422,12 +422,21 @@ func (f *flow) eval(e ast.Expr, kind useKind, live liveSet) {
 			of = borrowed // one item is copied out
 		}
 		f.eval(x.X, of, live)
-	case *ast.SliceExpr:
+	case *ast.IndexListExpr: // R7: generic instantiations with multiple type args
+		for _, idx := range slices.Backward(x.Indices) {
+			f.eval(idx, borrowed, live)
+		}
+		f.eval(x.X, kept, live)
+	case *ast.SliceExpr: // R7: evaluate Low/High/Max bounds expressions
+		f.eval(x.Max, borrowed, live)
+		f.eval(x.High, borrowed, live)
+		f.eval(x.Low, borrowed, live)
 		f.eval(x.X, kept, live)
 	case *ast.TypeAssertExpr:
 		f.eval(x.X, kept, live)
-	case *ast.KeyValueExpr:
+	case *ast.KeyValueExpr: // R7: evaluate Key as well as Value (e.g. map literals)
 		f.eval(x.Value, kind, live)
+		f.eval(x.Key, kept, live)
 	case *ast.CompositeLit:
 		f.operands(len(x.Elts), func(i int) ast.Expr { return x.Elts[i] }, func(i int) { f.eval(x.Elts[i], kept, live) })
 	case *ast.FuncLit:
@@ -896,42 +905,80 @@ func (f *flow) stmt(s ast.Stmt, live liveSet) {
 	case *ast.LabeledStmt:
 		f.label = x.Label.Name
 		f.stmt(x.Stmt, live)
-	case *ast.IncDecStmt, *ast.EmptyStmt:
-	case *ast.GoStmt:
-		f.eval(x.Call, kept, live)
-	case *ast.DeferStmt:
-		f.eval(x.Call, kept, live)
-	case *ast.SendStmt:
+	case *ast.IncDecStmt: // R7: evaluate index/base subexpressions of x.X
+		f.eval(x.X, borrowed, live)
+	case *ast.EmptyStmt:
+	case *ast.GoStmt: // R7: concurrent call runs asynchronously; every referenced path escapes
+		f.escapeCall(x.Call, live)
+	case *ast.DeferStmt: // R7: deferred call runs at function exit; every referenced path stays live/shared
+		f.escapeCall(x.Call, live)
+	case *ast.SendStmt: // R7: evaluate channel expression too
 		f.eval(x.Value, kept, live)
+		f.eval(x.Chan, borrowed, live)
 	default:
 		o.giveUp = true
 	}
 }
 
-// cases follows each arm of a switch and merges what any of them still needs.
-// When a `default:` arm is present, execution cannot bypass the switch without taking
-// one of its arms, so variables live after the switch only stay live along arms that
-// actually exit normally or `break` (seeded via `after`), not unconditionally.
+// escapeCall records a `go` or `defer` call: every path referenced anywhere in call
+// must be treated as kept and shared so later statements cannot mutate it in place (R7).
+func (f *flow) escapeCall(call *ast.CallExpr, live liveSet) {
+	o := f.o
+	ast.Inspect(call, func(n ast.Node) bool {
+		if expr, ok := n.(ast.Expr); ok {
+			for _, p := range o.pathsOf(expr) {
+				f.read(call, p, kept, nil, live, true)
+				o.note(p, "passed to a deferred or concurrent call")
+				o.shared[p] = true
+			}
+			if _, _, ok := o.chain(expr); ok {
+				return false
+			}
+		}
+		return true
+	})
+	f.eval(call, kept, live)
+}
+
+// cases follows each arm of a switch and merges what any of them still needs (R6).
+// Non-default `case` expressions are evaluated top-to-bottom until one matches, and if none
+// match execution enters `default:` (or falls past the switch if no `default:` exists).
+// Walking clauses backwards with `later` guarantees reads in later `case` expressions, later
+// bodies, or `default:` are live while earlier `case` expressions execute.
 func (f *flow) cases(body *ast.BlockStmt, live liveSet) {
 	after := live.clone()
-	for _, c := range body.List {
-		if len(c.(*ast.CaseClause).List) == 0 {
-			clear(live)
-			break
-		}
-	}
+	later := after.clone()
+	var nonDefault []*ast.CaseClause
 	for _, c := range body.List {
 		clause := c.(*ast.CaseClause)
+		if len(clause.List) == 0 {
+			// `default:` arm: if no `case` matches, execution takes this arm (cannot bypass switch).
+			defLive := after.clone()
+			saved := f.onBreak
+			f.onBreak = after
+			f.stmts(clause.Body, defLive)
+			f.onBreak = saved
+			later = defLive
+			continue
+		}
+		nonDefault = append(nonDefault, clause)
+	}
+	for _, clause := range slices.Backward(nonDefault) {
 		branch := after.clone()
 		saved := f.onBreak
 		f.onBreak = after
 		f.stmts(clause.Body, branch)
 		f.onBreak = saved
-		for _, e := range clause.List {
+		// While evaluating `case e1, e2:`, if an expression doesn't match, execution proceeds
+		// to the next expression / next case / default (`later`).
+		for _, e := range slices.Backward(clause.List) {
+			branch.add(later)
 			f.eval(e, borrowed, branch)
+			later = branch.clone()
 		}
-		live.add(branch)
 	}
+	clear(live)
+	live.add(later)
 }
 
 // loop finds what is live at the head of a loop by going round until nothing is added.
@@ -999,8 +1046,17 @@ func (o *ownership) collect(file *ast.File) {
 				}
 			}
 			if _, name, ok := o.listMethod(x); ok && runs[name] {
-				for _, arg := range x.Args {
-					if lit, ok := ast.Unparen(arg).(*ast.FuncLit); ok {
+				// R2: ONLY the callback argument is lent — NEVER `Fold`'s Args[0] initial
+				// accumulator value, which is returned and escapes!
+				var cbArg ast.Expr
+				switch {
+				case (name == "Fold" || name == "Update") && len(x.Args) == 2:
+					cbArg = x.Args[1]
+				case name != "Fold" && name != "Update" && len(x.Args) == 1:
+					cbArg = x.Args[0]
+				}
+				if cbArg != nil {
+					if lit, ok := ast.Unparen(cbArg).(*ast.FuncLit); ok {
 						o.lent[lit] = true
 					}
 				}
@@ -1619,8 +1675,8 @@ func (r *refiner) inPlaceRun(file *ast.File, explain bool) {
 	o.graph()
 	o.classify()
 	if o.giveUp {
-		r.counts["in-place-gave-up"]++
-		// said aloud, and caught by the tests: every update of the program stays a copy
+		// R13: do not mutate r.counts here — nothing in the AST changed, so incrementing
+		// r.counts would trigger a wasted print/parse/typecheck round.
 		fmt.Fprintln(os.Stderr, "refine: a pass was discarded: ownership does not follow this program's code, so no update is made in place")
 		return
 	}
@@ -1644,9 +1700,18 @@ func (r *refiner) inPlaceRun(file *ast.File, explain bool) {
 		}
 		// a receiver that is itself new, as in `x.Set(..).Set(..)`, is seen by nobody
 		if allowed[call] || o.pathsOf(recv) == nil && o.fresh(recv, "") {
-			sel := ast.Unparen(call.Fun).(*ast.SelectorExpr)
-			sel.Sel = ident(ownedForm[name])
-			r.counts["in-place"]++
+			// R10: unwrap generic *ast.IndexExpr / *ast.IndexListExpr (e.g. rt.SortedNumbers[rt.Int](xs)).
+			fun := ast.Unparen(call.Fun)
+			switch idx := fun.(type) {
+			case *ast.IndexExpr:
+				fun = ast.Unparen(idx.X)
+			case *ast.IndexListExpr:
+				fun = ast.Unparen(idx.X)
+			}
+			if sel, ok := fun.(*ast.SelectorExpr); ok {
+				sel.Sel = ident(ownedForm[name])
+				r.counts["in-place"]++
+			}
 		}
 		return true
 	})

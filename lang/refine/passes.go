@@ -3,6 +3,7 @@ package refine
 
 import (
 	"go/ast"
+	"go/parser"
 	"go/token"
 	"go/types"
 	"slices"
@@ -61,6 +62,37 @@ func inside[T ast.Node](parents []ast.Node) bool {
 
 // ---- copy propagation: `x := y` where x can simply be y ----
 
+// rootObj peels parentheses, field selectors, and index expressions to find the underlying variable.
+func (r *refiner) rootObj(e ast.Expr) types.Object {
+	for {
+		switch x := ast.Unparen(e).(type) {
+		case *ast.Ident:
+			return r.object(x)
+		case *ast.SelectorExpr:
+			e = x.X
+		case *ast.IndexExpr:
+			e = x.X
+		default:
+			return nil
+		}
+	}
+}
+
+// isPtrMethodCall reports whether sel is a method call whose receiver is a pointer (`*T`),
+// which implicitly takes `&sel.X` and can mutate `sel.X` in place (R11, R12).
+func (r *refiner) isPtrMethodCall(sel *ast.SelectorExpr) bool {
+	s := r.info.Selections[sel]
+	if s == nil || s.Kind() != types.MethodVal {
+		return false
+	}
+	sig, ok := s.Obj().Type().(*types.Signature)
+	if !ok || sig.Recv() == nil {
+		return false
+	}
+	_, isPtr := sig.Recv().Type().(*types.Pointer)
+	return isPtr
+}
+
 // propagateCopies removes `x := y` aliases that fused pipelines leave behind, which would look like sharing.
 func (r *refiner) propagateCopies(file *ast.File) {
 	eachList(file, func(list []ast.Stmt) []ast.Stmt {
@@ -87,19 +119,39 @@ func (r *refiner) propagateCopies(file *ast.File) {
 				switch n := n.(type) {
 				case *ast.AssignStmt:
 					for _, l := range n.Lhs {
-						if r.object(l) == x {
+						root := r.rootObj(l)
+						if root == x {
 							safe = false
 						}
-						if r.object(l) == y {
+						if root == y {
+							// R11: partial field/index write `y.F = ...` or `y[i] = ...` mutates y in place.
+							if r.object(l) != y {
+								safe = false
+							}
 							writes = append(writes, writeInfo{n, slices.Clone(parents)})
 							if inside[*ast.ForStmt](parents) || inside[*ast.RangeStmt](parents) || inside[*ast.FuncLit](parents) {
 								safe = false
 							}
 						}
 					}
-				case *ast.UnaryExpr:
-					if n.Op == token.AND && (r.object(n.X) == x || r.object(n.X) == y) {
+				case *ast.IncDecStmt: // R11: y++ / x++ mutates in place
+					root := r.rootObj(n.X)
+					if root == x || root == y {
 						safe = false
+					}
+				case *ast.UnaryExpr: // R11: &x, &y, &y.F, &y[i]
+					if n.Op == token.AND {
+						root := r.rootObj(n.X)
+						if root == x || root == y {
+							safe = false
+						}
+					}
+				case *ast.SelectorExpr: // R11: pointer-receiver method call implicitly takes &x / &y
+					if r.isPtrMethodCall(n) {
+						root := r.rootObj(n.X)
+						if root == x || root == y {
+							safe = false
+						}
 					}
 				case *ast.Ident:
 					if r.info.Uses[n] == x && inside[*ast.FuncLit](parents) {
@@ -289,8 +341,39 @@ func (r *refiner) uses(n ast.Node, o types.Object) (found bool) {
 // onlyExtends proves that inside loop, acc is written only by extending it, is read only
 // through calls that keep no reference to it, and is never captured.
 func (r *refiner) onlyExtends(loop ast.Stmt, acc types.Object, kind string) bool {
+	// R8: for string accumulators (where `acc = b.String()` runs AFTER the loop),
+	// reject loops that can exit via `return` or labeled `break`/`continue` to an outer label
+	// (which would bypass `acc = b.String()` and silently discard accumulated text).
+	innerLabels := map[string]bool{}
+	if kind == "string" {
+		ast.Inspect(loop, func(n ast.Node) bool {
+			if lbl, ok := n.(*ast.LabeledStmt); ok {
+				innerLabels[lbl.Label.Name] = true
+			}
+			return true
+		})
+	}
 	ok, extended := true, 0
 	walk(loop, func(n ast.Node, parents []ast.Node) {
+		if !ok {
+			return
+		}
+		if kind == "string" && !inside[*ast.FuncLit](parents) {
+			switch x := n.(type) {
+			case *ast.ReturnStmt:
+				ok = false
+				return
+			case *ast.BranchStmt:
+				if x.Label != nil && !innerLabels[x.Label.Name] {
+					ok = false
+					return
+				}
+			}
+		}
+		if u, isUnary := n.(*ast.UnaryExpr); isUnary && u.Op == token.AND && r.rootObj(u.X) == acc {
+			ok = false // R8: address taken
+			return
+		}
 		id, isIdent := n.(*ast.Ident)
 		if !isIdent || r.info.Uses[id] != acc {
 			return
@@ -300,21 +383,39 @@ func (r *refiner) onlyExtends(loop ast.Stmt, acc types.Object, kind string) bool
 			return
 		}
 		parent := parents[len(parents)-1]
-		// a read such as acc.Get(k)
+		// a read such as acc.Get(k) (must be an actual call, not a method value)
 		if sel, is := parent.(*ast.SelectorExpr); is && kind != "string" && reads[sel.Sel.Name] {
-			if call, is := parents[len(parents)-2].(*ast.CallExpr); is && call.Fun == sel {
-				return
+			if len(parents) >= 2 {
+				if call, is := parents[len(parents)-2].(*ast.CallExpr); is && call.Fun == sel {
+					return
+				}
 			}
+			ok = false
+			return
 		}
 		if a, is := parent.(*ast.AssignStmt); is && r.discards(a, acc) {
 			return // `_ = acc` does nothing
 		}
-		// otherwise it must belong to a statement `acc = <extension of acc>`
+		// otherwise it must belong to a statement `acc = <extension of acc>` directly inside a BlockStmt/CaseClause (R8)
 		var assign *ast.AssignStmt
+		assignIdx := -1
 		for i := len(parents) - 1; i >= 0 && assign == nil; i-- {
-			assign, _ = parents[i].(*ast.AssignStmt)
+			if a, isA := parents[i].(*ast.AssignStmt); isA {
+				assign, assignIdx = a, i
+			}
 		}
 		if assign == nil || assign.Tok != token.ASSIGN || len(assign.Lhs) != 1 || r.object(assign.Lhs[0]) != acc {
+			ok = false
+			return
+		}
+		// R8: reject writes in `ForStmt.Post` or `IfStmt.Init` (which `rewrite` does not rewrite).
+		if assignIdx == 0 {
+			ok = false
+			return
+		}
+		switch parents[assignIdx-1].(type) {
+		case *ast.BlockStmt, *ast.CaseClause:
+		default:
 			ok = false
 			return
 		}
@@ -355,6 +456,21 @@ func (r *refiner) onlyExtends(loop ast.Stmt, acc types.Object, kind string) bool
 
 // ident makes a name node for generated code.
 func ident(name string) *ast.Ident { return ast.NewIdent(name) }
+
+// typeExpr parses a Go type into proper AST syntax nodes (`*ast.SelectorExpr`, `*ast.IndexExpr`,
+// etc.) so in-memory `go/types.Config.Check` validates it directly without a print/reparse round.
+func typeExpr(t types.Type) ast.Expr {
+	s := types.TypeString(t, func(p *types.Package) string {
+		if p.Path() == "main" {
+			return ""
+		}
+		return p.Name()
+	})
+	if expr, err := parser.ParseExpr(s); err == nil {
+		return expr
+	}
+	return ident(s)
+}
 
 // call makes `recv.method(args)` for generated code.
 func call(recv, method string, args ...ast.Expr) *ast.CallExpr {
@@ -615,7 +731,9 @@ func (r *refiner) countedLoops(file *ast.File) {
 				}
 				switch p := parents[len(parents)-2].(type) {
 				case *ast.RangeStmt:
-					ok = ok && p.X == sel && p.Value != nil
+					// R16: rs.Value must be a non-blank identifier so `for x := lo; x < hi; x++` is valid Go.
+					valId, isId := p.Value.(*ast.Ident)
+					ok = ok && p.X == sel && isId && valId.Name != "_"
 					loops++
 				case *ast.CallExpr:
 					f, _ := p.Fun.(*ast.Ident)
@@ -698,13 +816,32 @@ func (r *refiner) preallocate(file *ast.File) {
 			var size ast.Expr
 			switch loop := list[i+1].(type) {
 			case *ast.RangeStmt:
-				if _, simple := ast.Unparen(loop.X).(*ast.SelectorExpr); simple {
+				// R16: only preallocate from a pure variable/field selector chain (never `f().Items`),
+				// so `len(loop.X)` cannot double-evaluate a call.
+				if sel, simple := ast.Unparen(loop.X).(*ast.SelectorExpr); simple && r.rootObj(sel.X) != nil {
 					size = &ast.CallExpr{Fun: ident("len"), Args: []ast.Expr{loop.X}}
 				}
 			case *ast.ForStmt:
 				size = countedSize(loop)
 			}
 			if size == nil {
+				continue
+			}
+			// R16: `make([]T, 0, cap)` is non-nil unlike `var s []T`; skip if `s` is compared to `nil`.
+			sliceObj := r.info.Defs[spec.Names[0]]
+			nilChecked := false
+			if sliceObj != nil {
+				ast.Inspect(&ast.BlockStmt{List: list[i+1:]}, func(n ast.Node) bool {
+					if b, ok := n.(*ast.BinaryExpr); ok && (b.Op == token.EQL || b.Op == token.NEQ) {
+						isNil := func(e ast.Expr) bool { id, ok := ast.Unparen(e).(*ast.Ident); return ok && id.Name == "nil" }
+						if (r.object(b.X) == sliceObj && isNil(b.Y)) || (r.object(b.Y) == sliceObj && isNil(b.X)) {
+							nilChecked = true
+						}
+					}
+					return !nilChecked
+				})
+			}
+			if nilChecked {
 				continue
 			}
 			list[i] = &ast.AssignStmt{Lhs: []ast.Expr{ident(spec.Names[0].Name)}, Tok: token.DEFINE, Rhs: []ast.Expr{
@@ -757,6 +894,23 @@ func (r *refiner) reserve(before, after ast.Stmt) ast.Stmt {
 			}
 		}
 	}
+	// R16: do not hoist `Reserve(rt.Span(lo, hi))` if the loop body can exit early
+	// (`return`, `break`, or `continue`) before executing `Push`, which could trigger a
+	// spurious `rt.Span` trap or huge allocation for a loop that stops after 1 turn.
+	earlyExit := false
+	ast.Inspect(loop.Body, func(n ast.Node) bool {
+		switch n.(type) {
+		case *ast.FuncLit:
+			return false
+		case *ast.ReturnStmt, *ast.BranchStmt:
+			earlyExit = true
+			return false
+		}
+		return !earlyExit
+	})
+	if earlyExit {
+		return nil
+	}
 	reached(loop.Body.List)
 	if !pushed || uses != 1 {
 		return nil
@@ -806,12 +960,22 @@ func (r *refiner) numbers(file *ast.File) {
 				if name, block, set := heldText(list[i], list[i+1]); name != "" {
 					if s, ok := list[i+2].(*ast.ExprStmt); ok {
 						if c, ok := s.X.(*ast.CallExpr); ok && len(c.Args) == 2 {
+							sel, isSel := c.Fun.(*ast.SelectorExpr)
 							_, plain := c.Args[0].(*ast.Ident)
 							last, is := c.Args[1].(*ast.Ident)
-							if n := shown(set); plain && is && last.Name == name && write(c, n) {
-								block.List[len(block.List)-1] = s
-								list = slices.Replace(list, i, i+3, ast.Stmt(block))
-								continue
+							// R12: ensure neither receiver `b` nor separator `s` is shadowed inside `block`,
+							// and that `t` is not read after statement i+2.
+							readLater := false
+							if obj := r.object(last); obj != nil {
+								readLater = r.uses(&ast.BlockStmt{List: list[i+3:]}, obj)
+							}
+							if isSel && plain && is && last.Name == name && !readLater &&
+								!r.hidden(sel.X, block) && !r.hidden(c.Args[0], block) {
+								if n := shown(set); write(c, n) {
+									block.List[len(block.List)-1] = s
+									list = slices.Replace(list, i, i+3, ast.Stmt(block))
+									continue
+								}
 							}
 						}
 					}

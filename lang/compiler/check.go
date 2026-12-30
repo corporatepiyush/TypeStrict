@@ -529,6 +529,10 @@ func doStep(n *node) bool {
 			return false
 		case up.kind == kBinary && up.kids[0] != x && (up.kids[1].kind == kAndAnd || up.kids[1].kind == kOrOr):
 			return false
+		case up.kind == kCall && up.kids[0] != x: // C15: .orElse(arg) evaluates arg lazily, so yield* cannot stand inside it
+			if _, _, args, ok := isCall(up, "orElse"); ok && len(args) == 1 && args[0] == x {
+				return false
+			}
 		}
 	}
 	return false

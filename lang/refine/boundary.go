@@ -41,10 +41,15 @@ func (o *ownership) graph() {
 	g := &callGraph{calls: map[*ownFunc][]*ownFunc{}, spans: map[*ownFunc][2]token.Pos{}, sites: map[*ownFunc][]site{},
 		turns: map[*ast.CallExpr]bool{}, loops: map[*ownFunc]bool{}, cached: map[[2]*ownFunc]bool{}}
 	for _, f := range o.funcs {
+		if f.body == nil {
+			continue
+		}
+		// R14: record spans for BOTH named functions and function literals so calls inside
+		// closures are attributed to the closure (not an outer once-only function like `main`).
+		g.spans[f] = [2]token.Pos{f.body.Pos(), f.body.End()}
 		if f.name == nil {
 			continue
 		}
-		g.spans[f] = [2]token.Pos{f.body.Pos(), f.body.End()}
 		walk(f.body, func(n ast.Node, parents []ast.Node) {
 			switch x := n.(type) {
 			case *ast.CallExpr:
@@ -89,10 +94,14 @@ func (g *callGraph) reaches(from, to *ownFunc) bool {
 	return found
 }
 
-// repeats reports a function that may run any number of times: it recurses, or some call of
-// it stands in a loop or in a function that repeats. That the function has a loop of its own
-// says nothing about how often it is run.
-func (g *callGraph) repeats(f *ownFunc, seen map[*ownFunc]bool) bool {
+// repeats reports a function that may run any number of times: it recurses, is a closure
+// or value-passed callback (whose call count is unknown, R14), or some call of it stands in
+// a loop or in a function that repeats.
+func (o *ownership) repeats(f *ownFunc, seen map[*ownFunc]bool) bool {
+	if f.name == nil || o.asValue[f.name] {
+		return true
+	}
+	g := o.calling
 	if g.reaches(f, f) {
 		return true
 	}
@@ -100,7 +109,7 @@ func (g *callGraph) repeats(f *ownFunc, seen map[*ownFunc]bool) bool {
 		return false
 	}
 	seen[f] = true
-	return slices.ContainsFunc(g.sites[f], func(s site) bool { return s.inLoop || g.repeats(s.from, seen) })
+	return slices.ContainsFunc(g.sites[f], func(s site) bool { return s.inLoop || o.repeats(s.from, seen) })
 }
 
 // mayCopyAt reports that a copy of argument at of this call is worth making if the caller
@@ -114,15 +123,18 @@ func (o *ownership) mayCopyAt(call *ast.CallExpr, target *ownFunc, at int) bool 
 	if !g.loops[target] && !g.reaches(target, target) {
 		return false
 	}
-	// the innermost function holding the call: a named function may stand inside another, and
-	// it is how often that one runs that says how often the call does
+	// the innermost function (named or closure) holding the call; skip immediate IIFEs
+	// (`o.inline`) since they execute at most once inline with their enclosing function.
 	var holder *ownFunc
 	for f, span := range g.spans {
+		if f.literal != nil && o.inline[f.literal] != nil {
+			continue
+		}
 		if span[0] <= call.Pos() && call.End() <= span[1] && (holder == nil || span[0] > g.spans[holder][0]) {
 			holder = f
 		}
 	}
-	return holder != nil && !g.turns[call] && !g.repeats(holder, map[*ownFunc]bool{})
+	return holder != nil && !g.turns[call] && !o.repeats(holder, map[*ownFunc]bool{})
 }
 
 // spread carries "is updated" back along the ways a list gets to where it is updated.
@@ -187,8 +199,9 @@ func (o *ownership) copyOf(t types.Type, value ast.Expr) ast.Expr {
 		return clone(value)
 	}
 	// func(c__ T) T { c__.a.b = c__.a.b.Clone(); return c__ }(value)
+	// R14: emit proper qualified type AST (e.g. `rt.List[rt.Int]`, `rt.Result[T]`).
 	name := ident("c__")
-	typ := ident(types.TypeString(t, func(*types.Package) string { return "" }))
+	typ := typeExpr(t)
 	var body []ast.Stmt
 	for _, field := range o.fields(t) {
 		var at ast.Expr = name

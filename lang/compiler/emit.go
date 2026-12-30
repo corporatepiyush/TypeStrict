@@ -1651,7 +1651,8 @@ func sunk(statements []*node) (keep, then, other []*node, choice *node) {
 		inThen := pattern.kind == kIdentifier && (reads(pattern.text, then) || reads(pattern.text, []*node{c.kids[2]}))
 		inOther := pattern.kind == kIdentifier && (reads(pattern.text, other) || reads(pattern.text, []*node{c.kids[4]}))
 		// never past a later step that uses what this one reads: that step may be an update,
-		// which could then not be done in place
+		// which could then not be done in place. (Sinking a definition read by only one branch
+		// of `?:` is intentional language semantics at every optimization level; see 212_branch_definitions.ts.)
 		value := s.child(kVarDeclList).child(kVarDecl)
 		crosses := slices.ContainsFunc(identifiers(value.kids[len(value.kids)-1]), func(name string) bool { return reads(name, keep) })
 		switch {
