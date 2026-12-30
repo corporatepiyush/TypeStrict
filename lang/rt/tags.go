@@ -1,9 +1,17 @@
 package rt
 
-// TagOf reads the tag of one of the library's own unions.
+import "reflect"
+
+// TagOf reads the tag of one of the library's own unions, or a tagged record
+// widened to `any` (`RT8`).
 func TagOf(value any) string {
 	if tag, ok := tagName(value); ok {
 		return tag
+	}
+	if v := reflect.ValueOf(value); v.IsValid() && v.Kind() == reflect.Struct {
+		if f := v.FieldByName("Tag"); f.IsValid() && f.Kind() == reflect.String {
+			return f.String()
+		}
 	}
 	Unreachable()
 	return ""
@@ -12,6 +20,8 @@ func TagOf(value any) string {
 // tagName is the tag of a value of any union, the library's or a program's, if it is one.
 func tagName(value any) (string, bool) {
 	switch value.(type) {
+	case Unit:
+		return "unit", true
 	case Less:
 		return "less", true
 	case Equal:

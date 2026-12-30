@@ -309,8 +309,12 @@ func readTerm(d *jsontext.Decoder) Term {
 	return Term{atom(raw)}
 }
 
-// write spells a term as JSON; false if part of it is still unknown.
+// write spells a term as JSON with a size budget to prevent exponential DAG blowup (`RT22`);
+// false if part of it is still unknown.
 func (b *bindings) write(out []byte, t Term) ([]byte, bool) {
+	if len(out) > maxInput {
+		Trap("logic: solved term exceeds maximum size")
+	}
 	switch x := b.walk(t).v.(type) {
 	case atom:
 		return append(out, x...), true
@@ -319,6 +323,9 @@ func (b *bindings) write(out []byte, t Term) ([]byte, bool) {
 	case cons:
 		out = append(out, '[')
 		for first := true; ; first = false {
+			if len(out) > maxInput {
+				Trap("logic: solved term exceeds maximum size")
+			}
 			if !first {
 				out = append(out, ',')
 			}
@@ -338,10 +345,17 @@ func (b *bindings) write(out []byte, t Term) ([]byte, bool) {
 	case termObject:
 		out = append(out, '{')
 		for i, k := range x.keys {
+			if len(out) > maxInput {
+				Trap("logic: solved term exceeds maximum size")
+			}
 			if i > 0 {
 				out = append(out, ',')
 			}
-			out, _ = jsontext.AppendQuote(out, k)
+			var err error
+			out, err = jsontext.AppendQuote(out, k)
+			if err != nil {
+				Trap("logic: invalid field key")
+			}
 			out = append(out, ':')
 			var ok bool
 			if out, ok = b.write(out, x.values[i]); !ok {

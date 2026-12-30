@@ -1,9 +1,5 @@
 package rt
 
-import (
-	"time"
-)
-
 // ReadBytes reads a file as bytes.
 func (h File) ReadBytes() IO[Bytes] {
 	return func(env Env) (Bytes, any) {
@@ -70,6 +66,6 @@ func ModifiedAt(path string) IO[Instant] {
 		if err != nil {
 			return Instant{}, fileError(err)
 		}
-		return Instant{info.ModTime().Round(0).In(time.UTC)}, nil
+		return instant(info.ModTime()), nil
 	}
 }

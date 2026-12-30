@@ -818,17 +818,27 @@ func MulInts(a, b List[Int]) List[Int] {
 	return List[Int]{Items: out}
 }
 
-// Histogram counts values into equal bins.
+// Histogram counts values into equal bins, guarding subnormal width underflow (`RT12`).
 func Histogram(l List[float64], low, high float64, bins Int) List[Int] {
-	if !(low < high) || bins > 1<<20 {
+	if !(low < high) || math.IsInf(low, 0) || math.IsInf(high, 0) || bins <= 0 || bins > 1<<20 {
 		Trap("a histogram needs low < high and at most 1,048,576 bins")
 	}
 	v := l.Items
 	width := (high - low) / float64(bins)
-	at := func(x float64) int { return min(int((x-low)/width), int(bins)-1) }
+	at := func(x float64) int {
+		if width == 0 {
+			return 0
+		}
+		return max(0, min(int((x-low)/width), int(bins)-1))
+	}
 	if math.IsInf(high-low, 1) { // divide first: the difference itself does not fit
 		width = high/float64(bins) - low/float64(bins)
-		at = func(x float64) int { return max(0, min(int(x/width-low/width), int(bins)-1)) }
+		at = func(x float64) int {
+			if width == 0 {
+				return 0
+			}
+			return max(0, min(int(x/width-low/width), int(bins)-1))
+		}
 	}
 	// one array of counts for each worker, not for each piece
 	var lock sync.Mutex

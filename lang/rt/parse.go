@@ -60,11 +60,44 @@ func (s Schema[T]) Decode(input Untrusted) Result[T] {
 		}
 		return Err[T](SyntaxError{})
 	}
+	// RT1: trim outer JSON whitespace (SP/HTAB/CR/LF) after IsValid so top-level `"  123  "`
+	// or `"  \"hi\"  "` never corrupts scalar/string decoding.
+	raw = bytes.Trim(raw, " \t\r\n")
 	v, e := s.read(raw, "")
 	if e != nil {
 		return Err[T](e)
 	}
 	return Ok(v)
+}
+
+// prependField builds nested decode error paths bottom-up in O(D) time without re-parsing
+// the failed JSON subtree (eliminates RT2's O(4^D) exponential CPU DoS on nested errors).
+func prependField(e DecodeError, prefix string) DecodeError {
+	if prefix == "" || e == nil {
+		return e
+	}
+	join := func(inner string) string {
+		if inner == "" {
+			return prefix
+		}
+		if strings.HasPrefix(inner, "[") {
+			return prefix + inner
+		}
+		return prefix + "." + inner
+	}
+	switch x := e.(type) {
+	case Missing:
+		return Missing{join(x.Field)}
+	case Unexpected:
+		return Unexpected{join(x.Field)}
+	case Duplicate:
+		return Duplicate{join(x.Field)}
+	case WrongType:
+		return WrongType{join(x.Field)}
+	case Invalid:
+		return Invalid{join(x.Field)}
+	}
+	return e
 }
 
 // Encode writes JSON with a fixed key order, so equal values give equal text.
@@ -121,8 +154,11 @@ func scalar[T any](kind jsontext.Kind, parse func(jsontext.Value) (T, bool), wri
 
 var TextSchema = scalar('"', func(raw jsontext.Value) (string, bool) {
 	if n := len(raw); n >= 2 && bytes.IndexByte(raw, '\\') < 0 {
-		// nothing to unescape: the text is the bytes where they lie, with no copy made. The
-		// document is then kept for as long as any of its text is
+		// RT16: clone small strings out of large (>64 KiB) Untrusted buffers so retaining a
+		// tiny field never pins a 16 MiB request buffer in memory; zero-copy otherwise.
+		if n <= 4096 && cap(raw) > 65536 {
+			return string(raw[1 : n-1]), true
+		}
 		return unsafe.String(unsafe.SliceData(raw[1:n-1]), n-2), true
 	}
 	decoded, err := jsontext.AppendUnquote(nil, raw)
@@ -190,8 +226,8 @@ func ListSchema[T any](item Schema[T]) Schema[List[T]] {
 			members(raw, func(_, part jsontext.Value) bool {
 				v, e := item.read(part, "")
 				if e != nil {
-					// read it again, now that its path is worth writing
-					_, failed = item.read(part, fmt.Sprintf("%s[%d]", field, len(out)))
+					// RT2: assemble path bottom-up in O(1) per level (never re-parse part!).
+					failed = prependField(e, fmt.Sprintf("%s[%d]", field, len(out)))
 					return false
 				}
 				out = append(out, v)
@@ -429,11 +465,12 @@ func object[R any](by string, bare bool, fields []Member[R]) Schema[R] {
 				for i := range fields {
 					if quoted(name, fields[i].name) {
 						seen[i>>6] |= 1 << (i & 63)
-						failed = fields[i].read(&r, part, fields[i].name)
-						if failed != nil && field != "" { // read it again, now that its path is worth writing
-							failed = fields[i].read(&r, part, field+"."+fields[i].name)
+						// RT2: parse child once with "" and prepend path bottom-up on error (O(D), zero re-parses!).
+						if e := fields[i].read(&r, part, ""); e != nil {
+							failed = prependField(e, within(field, fields[i].name))
+							return false
 						}
-						return failed == nil
+						return true
 					}
 				}
 				if unknown == "" && !(by != "" && quoted(name, by)) {
@@ -508,11 +545,10 @@ func trimmed(b []byte) jsontext.Value {
 
 // quoted reports that a member name, as written, spells name.
 func quoted(written jsontext.Value, name string) bool {
-	if len(written) == len(name)+2 && string(written[1:len(written)-1]) == name {
-		return true
-	}
+	// RT16: check for backslash escapes BEFORE the fast slice comparison so `"a\n"` (decoded
+	// as a+LF) never falsely matches a field literally named `a\n`!
 	if bytes.IndexByte(written, '\\') < 0 {
-		return false
+		return len(written) == len(name)+2 && string(written[1:len(written)-1]) == name
 	}
 	decoded, err := jsontext.AppendUnquote(nil, written)
 	return err == nil && string(decoded) == name

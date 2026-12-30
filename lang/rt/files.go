@@ -5,14 +5,21 @@ import (
 	"errors"
 	"io"
 	"io/fs"
+	"path/filepath"
 	"slices"
 )
 
 // Append adds text at the end of a file.
 func (h File) Append(text string) IO[Unit] {
 	return func(env Env) (Unit, any) {
-		if _, err := h.f.Seek(0, io.SeekEnd); err != nil {
-			return Unit{}, fileError(err)
+		if h.mu != nil {
+			h.mu.Lock()
+			defer h.mu.Unlock()
+		}
+		if !h.appendOnly {
+			if _, err := h.f.Seek(0, io.SeekEnd); err != nil {
+				return Unit{}, fileError(err)
+			}
 		}
 		if _, err := h.f.WriteString(text); err != nil {
 			return Unit{}, fileError(err)
@@ -52,14 +59,16 @@ func Remove(path string) IO[Unit] {
 	}
 }
 
-// ListFiles names a directory's files, sorted.
+// ListFiles names a directory's files, sorted. Normalizes "./sub" and "sub/" consistently
+// with the other sandboxed file operations (`RT15`).
 func ListFiles(directory string) IO[List[string]] {
 	return func(env Env) (List[string], any) {
 		root, err := sandbox()
 		if err != nil {
 			return List[string]{}, fileError(err)
 		}
-		entries, err := fs.ReadDir(root.FS(), directory)
+		clean := filepath.ToSlash(filepath.Clean(directory))
+		entries, err := fs.ReadDir(root.FS(), clean)
 		if err != nil {
 			return List[string]{}, fileError(err)
 		}
@@ -72,7 +81,7 @@ func ListFiles(directory string) IO[List[string]] {
 	}
 }
 
-// FoldLines processes a file line by line in constant memory.
+// FoldLines processes a file line by line in constant memory, respecting cancellation (`RT13`).
 func FoldLines[A any](path string, start A, step func(A, string) A) IO[A] {
 	return func(env Env) (A, any) {
 		var zero A
@@ -88,7 +97,10 @@ func FoldLines[A any](path string, start A, step func(A, string) A) IO[A] {
 		lines := bufio.NewScanner(f)
 		lines.Buffer(nil, maxInput)
 		total := start
-		for lines.Scan() {
+		for n := 0; lines.Scan(); n++ {
+			if n&1023 == 0 {
+				Check(env)
+			}
 			total = step(total, lines.Text())
 		}
 		if err := lines.Err(); err != nil {

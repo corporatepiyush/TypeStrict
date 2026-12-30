@@ -338,7 +338,8 @@ func (s Stream[T]) Find(wanted func(T) bool) Option[T] {
 	}
 }
 
-// ToList collects a finite stream, preallocating when a capacity hint is known.
+// ToList collects a finite stream, preallocating when a capacity hint is known and
+// enforcing maxListed so runaway streams cannot OOM (`RT13`).
 func (s Stream[T]) ToList() List[T] {
 	var out []T
 	if s.hint > 0 {
@@ -349,6 +350,9 @@ func (s Stream[T]) ToList() List[T] {
 		x, ok := next()
 		if !ok {
 			return List[T]{Items: out}
+		}
+		if len(out) >= maxListed {
+			Trap("a list holds at most 134,217,728 items")
 		}
 		out = append(out, x)
 	}

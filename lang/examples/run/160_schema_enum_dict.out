@@ -1,4 +1,4 @@
 {"name":"core","roles":{"ada":"admin","bo":"user"},"version":"v1"} admin
-invalid ada
+invalid roles.ada
 invalid version
 wrong type roles

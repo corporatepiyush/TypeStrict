@@ -177,9 +177,15 @@ func reportElapsed(elapsed time.Duration) {
 var (
 	out   = bufio.NewWriter(os.Stdout)
 	outMu sync.Mutex
-	in    = bufio.NewScanner(os.Stdin)
+	in    = newStdinScanner()
 	inMu  sync.Mutex
 )
+
+func newStdinScanner() *bufio.Scanner {
+	s := bufio.NewScanner(os.Stdin)
+	s.Buffer(make([]byte, 4096), maxInput)
+	return s
+}
 
 // flush sends on what has been printed; the writer keeps the first error of any write.
 func flush() error {
@@ -222,6 +228,7 @@ func Print(values ...any) IO[Unit] {
 // ReadLine reads standard input, as untrusted data.
 func ReadLine() IO[Option[Untrusted]] {
 	return func(env Env) (Option[Untrusted], any) {
+		Check(env)
 		inMu.Lock()
 		defer inMu.Unlock()
 		if !in.Scan() {
@@ -234,8 +241,11 @@ func ReadLine() IO[Option[Untrusted]] {
 // Now, Sleep and RandomBelow keep time and chance visible in types.
 func Now() IO[Int] { return func(env Env) (Int, any) { return Int(time.Now().UnixMilli()), nil } }
 
-// span is a number of milliseconds as a duration, the longest one there is if it does not fit.
+// span is a non-negative number of milliseconds as a duration, clamped to MaxInt64 (`RT20`).
 func span(millis Int) time.Duration {
+	if millis <= 0 {
+		return 0
+	}
 	return time.Duration(min(int64(millis), math.MaxInt64/int64(time.Millisecond))) * time.Millisecond
 }
 
@@ -295,8 +305,13 @@ func fileError(err error) any {
 	return IOFailed{err.Error()}
 }
 
-// File is the handle behind both Reader and Writer.
-type File struct{ f *os.File }
+// File is the handle behind both Reader and Writer, with a mutex so concurrent
+// reads/writes within a scope cannot race on the kernel file offset (`RT15`).
+type File struct {
+	f          *os.File
+	mu         *sync.Mutex
+	appendOnly bool
+}
 
 const maxInput = 16 << 20
 
@@ -307,6 +322,10 @@ var sandbox = sync.OnceValues(func() (*os.Root, error) { return os.OpenRoot(".")
 // Read gives a whole file as untrusted data.
 func (h File) Read() IO[Untrusted] {
 	return func(env Env) (Untrusted, any) {
+		if h.mu != nil {
+			h.mu.Lock()
+			defer h.mu.Unlock()
+		}
 		if _, err := h.f.Seek(0, io.SeekStart); err != nil {
 			return Untrusted{}, fileError(err)
 		}
@@ -332,6 +351,10 @@ func (h File) ReadText() IO[string] {
 // Write adds text at the file's position.
 func (h File) Write(text string) IO[Unit] {
 	return func(env Env) (Unit, any) {
+		if h.mu != nil {
+			h.mu.Lock()
+			defer h.mu.Unlock()
+		}
 		if _, err := h.f.WriteString(text); err != nil {
 			return Unit{}, fileError(err)
 		}
@@ -339,7 +362,7 @@ func (h File) Write(text string) IO[Unit] {
 	}
 }
 
-// withFile opens, uses and always closes, so a handle cannot leak.
+// withFile opens, uses and always closes, checking Close() errors on writable handles (`RT15`).
 func withFile[A any](path string, flag int, use func(File) IO[A]) IO[A] {
 	return func(env Env) (A, any) {
 		var zero A
@@ -351,8 +374,20 @@ func withFile[A any](path string, flag int, use func(File) IO[A]) IO[A] {
 		if err != nil {
 			return zero, fileError(err)
 		}
-		defer f.Close()
-		return use(File{f})(env)
+		closed := false
+		defer func() {
+			if !closed {
+				f.Close()
+			}
+		}()
+		h := File{f: f, mu: &sync.Mutex{}, appendOnly: flag&os.O_APPEND != 0}
+		res, e := use(h)(env)
+		closed = true
+		closeErr := f.Close()
+		if e == nil && flag != os.O_RDONLY && closeErr != nil {
+			return zero, fileError(closeErr)
+		}
+		return res, e
 	}
 }
 

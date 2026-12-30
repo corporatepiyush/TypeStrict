@@ -55,6 +55,12 @@ RUN set -e; from=/usr/local/go; to=/out/go; tools=pkg/tool/linux_$TARGETARCH; \
 	done < /tmp/needed
 
 FROM ubuntu:26.04
+# O1: install root CA certificates for HTTPS fetch() and run as a non-root user
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
+	&& rm -rf /var/lib/apt/lists/* \
+	&& useradd -m -u 10001 typestrict \
+	&& mkdir -p /work /home/typestrict/.cache \
+	&& chown -R typestrict:typestrict /work /home/typestrict
 COPY --from=build /out/go /usr/local/go
 COPY --from=build /out/langc /usr/local/bin/langc
 COPY --from=build /tsc/lib /opt/typestrict/tsc
@@ -72,5 +78,6 @@ RUN set -e; export GOCACHE=/tmp/cache; cd /tmp; \
 	langc profile hello.ts > /dev/null; \
 	rm -rf /tmp/* /opt/typestrict/lang/.build
 
+USER typestrict
 WORKDIR /work
 ENTRYPOINT ["langc"]

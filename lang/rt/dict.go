@@ -302,9 +302,14 @@ func (d *Dict[K, V]) Put(k K, v V) { *d = d.SetOwned(k, v) }
 // shares with older versions are copied the first time they are touched.
 
 // own gives a node d may change: itself, or a copy with room to grow.
+// RT7: check `!d.edit.sealed.Load()` too so snapshots created inside a ChangeOwned
+// callback (`change(old)`) can NEVER be mutated in place after sealing `d.edit`!
 func (d *Dict[K, V]) own(n *dnode[K, V]) *dnode[K, V] {
-	if n.owner == d.edit {
+	if n.owner == d.edit && d.edit != nil && !d.edit.sealed.Load() {
 		return n
+	}
+	if d.edit == nil || d.edit.sealed.Load() {
+		d.edit = new(editor)
 	}
 	out := &dnode[K, V]{owner: d.edit, keys: append(make([]K, 0, len(n.keys)+4), n.keys...)}
 	if n.kids == nil {
@@ -371,6 +376,9 @@ func (d *Dict[K, V]) put(n *dnode[K, V], k K, v V, change func(Option[V]) V) (le
 	divider = n.keys[half-1]
 	n.kids, other.kids = cutAt(n.kids, half)
 	n.keys, other.keys = cutAt(n.keys, half)
+	// RT24: zero the popped divider slot before reslicing so GC can reclaim large keys.
+	var zeroK K
+	n.keys[half-1] = zeroK
 	n.keys = n.keys[:half-1]
 	return n, divider, other, added
 }

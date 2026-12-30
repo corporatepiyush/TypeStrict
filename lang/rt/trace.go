@@ -20,7 +20,13 @@ func trace() string {
 	last, named := "", 0
 	for {
 		frame, more := frames.Next()
-		if _, marked, ok := strings.Cut(frame.File, "/@/"); ok {
+		marked, ok := strings.CutPrefix(frame.File, "@/")
+		if !ok {
+			if idx := strings.LastIndex(frame.File, "/@/"); idx >= 0 {
+				marked, ok = frame.File[idx+3:], true
+			}
+		}
+		if ok {
 			line, file, _ := strings.Cut(marked, "/")
 			at := called(frame.Function) + " (" + file + ":" + line + ")"
 			if at != last && named < traceDepth {

@@ -67,16 +67,18 @@ func (o Ord[T]) cmp(a, b T) int {
 }
 
 // OrdBy is the order of a built-in comparable type.
+// RT21: uses cmp.Compare for Equals and Compare so NaN ordering and equality are consistent
+// across Unique, SortBy, Dict, and Max.
 func OrdBy[T cmp.Ordered]() Ord[T] {
 	return Ord[T]{
 		natural: cmp.Compare[T],
 		find:    slices.BinarySearch[[]T, T],
-		Equals:  func(a, b T) bool { return a == b },
+		Equals:  func(a, b T) bool { return cmp.Compare(a, b) == 0 },
 		Compare: func(a, b T) Ordering {
-			switch {
-			case a < b:
+			switch c := cmp.Compare(a, b); {
+			case c < 0:
 				return Less{}
-			case a > b:
+			case c > 0:
 				return Greater{}
 			}
 			return Equal{}
@@ -240,6 +242,12 @@ func structural(a, b reflect.Value, depth int) int {
 	case reflect.Bool:
 		return cmp.Compare(strconv.FormatBool(a.Bool()), strconv.FormatBool(b.Bool()))
 	case reflect.Struct:
+		// RT3: compare List[T] solely by its exported `Items` slice — NEVER inspect the
+		// private `end *atomic.Int64` field (which caused wrong equality, nil-deref panics,
+		// and concurrent data races when one list had an append cursor and another did not).
+		if a.Type().PkgPath() == "lang/rt" && strings.HasPrefix(a.Type().Name(), "List[") {
+			return structural(a.Field(0), b.Field(0), depth+1)
+		}
 		if a.CanInterface() {
 			if x, ok := a.Interface().(cased); ok { // only what its case holds is looked at
 				i, inA := x.which()
@@ -270,7 +278,16 @@ func structural(a, b reflect.Value, depth int) int {
 				return c
 			}
 		}
-	case reflect.Pointer: // a record that holds itself is what it holds
+	case reflect.Pointer: // a record that holds itself is what it holds (RT3: guard nil pointers)
+		if a.IsNil() || b.IsNil() {
+			if a.IsNil() == b.IsNil() {
+				return 0
+			}
+			if a.IsNil() {
+				return -1
+			}
+			return 1
+		}
 		return structural(a.Elem(), b.Elem(), depth+1)
 	case reflect.Slice:
 		for i := range min(a.Len(), b.Len()) {
@@ -326,21 +343,25 @@ func Query[R any](db Database, sql string, row Schema[R], columns []string, para
 		if err != nil {
 			return fail(err.Error())
 		}
+		if len(b) > maxInput { // RT11: bound database file size
+			return fail("database file too large")
+		}
 		var tables map[string][]map[string]jsontext.Value
 		if err := json.Unmarshal(b, &tables); err != nil {
 			return fail("not a database file")
 		}
-		fields := strings.Fields(strings.ReplaceAll(sql, ",", " "))
+		// RT11: quote-aware SQL tokenizer so string literals with spaces/commas stay intact.
+		fields := splitSQL(sql)
 		from, where := -1, len(fields)
 		for i, f := range fields {
-			if f == "FROM" {
+			if f == "FROM" && from < 0 {
 				from = i
 			}
-			if f == "WHERE" {
+			if f == "WHERE" && where == len(fields) {
 				where = i
 			}
 		}
-		if from < 0 {
+		if from < 0 || from+1 >= len(fields) {
 			return fail("bad query")
 		}
 		var out []R
@@ -354,6 +375,9 @@ func Query[R any](db Database, sql string, row Schema[R], columns []string, para
 			for i := where + 1; i+2 < len(fields); i += 4 {
 				column, op, want := fields[i], fields[i+1], fields[i+2]
 				if want == "?" {
+					if p >= len(params) {
+						return fail("missing query parameter")
+					}
 					enc, err := json.Marshal(params[p])
 					if err != nil {
 						return fail("bad parameter")
@@ -381,6 +405,46 @@ func Query[R any](db Database, sql string, row Schema[R], columns []string, para
 		}
 		return List[R]{Items: out}, nil
 	}
+}
+
+// splitSQL tokenizes a simple SQL query while keeping single- and double-quoted literals
+// (including spaces and commas inside them) intact (`RT11`).
+func splitSQL(sql string) []string {
+	var out []string
+	var cur strings.Builder
+	flush := func() {
+		if cur.Len() > 0 {
+			out = append(out, cur.String())
+			cur.Reset()
+		}
+	}
+	var quote byte
+	for i := 0; i < len(sql); i++ {
+		c := sql[i]
+		if quote != 0 {
+			cur.WriteByte(c)
+			if c == quote {
+				if i+1 < len(sql) && sql[i+1] == quote { // escaped '' inside SQL string
+					cur.WriteByte(sql[i+1])
+					i++
+					continue
+				}
+				quote = 0
+			}
+			continue
+		}
+		switch c {
+		case '\'', '"':
+			quote = c
+			cur.WriteByte(c)
+		case ' ', '\t', '\r', '\n', ',':
+			flush()
+		default:
+			cur.WriteByte(c)
+		}
+	}
+	flush()
+	return out
 }
 
 // satisfies tests one stored field against a query condition.

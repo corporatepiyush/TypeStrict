@@ -34,7 +34,18 @@ type Response struct {
 	Body   string
 }
 
-var client = &http.Client{Timeout: 5 * time.Second}
+var client = &http.Client{
+	Timeout: 5 * time.Second,
+	CheckRedirect: func(req *http.Request, via []*http.Request) error {
+		if len(via) >= 10 {
+			return errors.New("stopped after 10 redirects")
+		}
+		if req.URL.Scheme != "http" && req.URL.Scheme != "https" {
+			return errors.New("disallowed redirect scheme")
+		}
+		return nil
+	},
+}
 
 // fetch does one HTTP request with a size limit and timeout; the body is untrusted.
 func fetch(method, url, body string) IO[Untrusted] {
@@ -57,7 +68,15 @@ func fetch(method, url, body string) IO[Untrusted] {
 			return Untrusted{}, Status{Int(res.StatusCode)}
 		}
 		b, err := io.ReadAll(io.LimitReader(res.Body, maxInput+1))
-		if err != nil || len(b) > maxInput {
+		if err != nil {
+			Check(env)
+			var ne net.Error
+			if errors.As(err, &ne) && ne.Timeout() {
+				return Untrusted{}, Timeout{}
+			}
+			return Untrusted{}, Unreachable_{}
+		}
+		if len(b) > maxInput {
 			return Untrusted{}, Unreachable_{}
 		}
 		return Untrusted{b}, nil
@@ -68,12 +87,26 @@ func fetch(method, url, body string) IO[Untrusted] {
 func Get(url string) IO[Untrusted]        { return fetch(http.MethodGet, url, "") }
 func Post(url, body string) IO[Untrusted] { return fetch(http.MethodPost, url, body) }
 
-// handler serves each request with the services that were provided around the server.
+// handler serves each request with the services that were provided around the server,
+// enforcing body bounds, concurrency cap, per-request context cancellation, and trap isolation (`RT9`, `RT18`).
 func handler(env Env, handle func(Request) IO[Response]) http.Handler {
+	slots := make(chan struct{}, maxConnections)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case slots <- struct{}{}:
+			defer func() { <-slots }()
+		case <-r.Context().Done():
+			w.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
 		body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxInput))
 		if err != nil {
-			w.WriteHeader(http.StatusRequestEntityTooLarge)
+			var maxErr *http.MaxBytesError
+			if errors.As(err, &maxErr) {
+				w.WriteHeader(http.StatusRequestEntityTooLarge)
+			} else {
+				w.WriteHeader(http.StatusBadRequest)
+			}
 			return
 		}
 		// a trap ends this request and no other, as for a connection's task: said on one
@@ -86,24 +119,45 @@ func handler(env Env, handle func(Request) IO[Response]) http.Handler {
 				w.WriteHeader(http.StatusInternalServerError)
 			}
 		}()
-		res, e := handle(Request{r.Method, r.URL.Path, Untrusted{body}})(env)
-		if e != nil || res.Status < 100 || res.Status > 599 {
+		reqEnv := stoppable(env, r.Context())
+		res, e := handle(Request{r.Method, r.URL.Path, Untrusted{body}})(reqEnv)
+		if e != nil || res.Status < 200 || res.Status > 599 {
 			w.WriteHeader(http.StatusInternalServerError)
 			return
 		}
 		w.WriteHeader(int(res.Status))
-		io.WriteString(w, res.Body)
+		if res.Status != http.StatusNoContent && res.Status != http.StatusNotModified {
+			io.WriteString(w, res.Body)
+		}
 	})
 }
 
-// Serve runs until the listener fails.
+func newHTTPServer(addr string, h http.Handler) *http.Server {
+	return &http.Server{
+		Addr:              addr,
+		Handler:           h,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       60 * time.Second,
+		MaxHeaderBytes:    1 << 20,
+	}
+}
+
+// Serve runs until the listener fails, draining active requests gracefully on signal (`RT9`, `RT18`).
 func Serve[A any](port Int, handle func(Request) IO[Response]) IO[A] {
 	return func(env Env) (A, any) {
 		var zero A
 		env, stopSignals := untilSignalled(env)
 		defer stopSignals()
-		s := &http.Server{Addr: net.JoinHostPort(listenHost(), port.Show()), Handler: handler(env, handle), ReadHeaderTimeout: 5 * time.Second}
-		release := context.AfterFunc(contextOf(env), func() { s.Close() })
+		s := newHTTPServer(net.JoinHostPort(listenHost(), port.Show()), handler(env, handle))
+		release := context.AfterFunc(contextOf(env), func() {
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			if s.Shutdown(ctx) != nil {
+				s.Close()
+			}
+		})
 		defer release()
 		if err := s.ListenAndServe(); err != nil {
 			Check(env)
@@ -121,7 +175,7 @@ func WithServer[A any](handle func(Request) IO[Response], use func(string) IO[A]
 			var zero A
 			return zero, Unreachable_{}
 		}
-		s := &http.Server{Handler: handler(env, handle), ReadHeaderTimeout: 5 * time.Second}
+		s := newHTTPServer("", handler(env, handle))
 		go s.Serve(l)
 		defer func() {
 			ctx, cancel := context.WithTimeout(context.Background(), time.Second)

@@ -54,6 +54,33 @@ const queryOf = (text: string): Dict<string, string> =>
   });
 
 // ---- reading a request ----
+// L12: strict RFC 9110 tchar validation, ASCII-only OWS trimming (SP/HTAB), and bare CR/LF rejection
+const isTchar = (c: Int): boolean =>
+  (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122)
+  || c === 33 || c === 35 || c === 36 || c === 37 || c === 38 || c === 39 || c === 42
+  || c === 43 || c === 45 || c === 46 || c === 94 || c === 95 || c === 96 || c === 124 || c === 126;
+const validTokenBytes = (b: Bytes, i: Int): boolean =>
+  b.length() <= i ? true : isTchar(byteAt(b, i)) && validTokenBytes(b, i + 1);
+const validToken = (s: string): boolean => {
+  const b = utf8(s);
+  return b.length() > 0 && validTokenBytes(b, 0);
+};
+const trimStartOWS = (b: Bytes, i: Int): Int => {
+  const c = byteAt(b, i);
+  return i < b.length() && (c === 32 || c === 9) ? trimStartOWS(b, i + 1) : i;
+};
+const trimEndOWS = (b: Bytes, i: Int): Int => {
+  const c = byteAt(b, i - 1);
+  return i > 0 && (c === 32 || c === 9) ? trimEndOWS(b, i - 1) : i;
+};
+const trimOWS = (s: string): string => {
+  const b = utf8(s);
+  const lo = trimStartOWS(b, 0);
+  const hi = trimEndOWS(b, b.length());
+  return hi <= lo ? "" : b.slice(lo, hi).text().orElse("");
+};
+const hasBareCRLF = (s: string): boolean => s.contains("\r") || s.contains("\n");
+
 // The two headers that say where a body ends. One that says it twice, differently, would be
 // read one way here and another by a proxy in front, so such a request is refused (RFC 9112).
 const framing = (name: string): boolean => name === "content-length" || name === "transfer-encoding";
@@ -61,13 +88,13 @@ type Headers = Option<Dict<string, string>>; // none once a line is not a header
 const field_ = (seen: Dict<string, string>, line: string, at: Int): Headers => {
   const written = line.slice(0, at);
   const name = written.toLowerCase();
-  const value = line.slice(at + 1, line.length()).trim();
+  const value = trimOWS(line.slice(at + 1, line.length()));
   const clash = framing(name) && seen.get(name).map((had) => had !== value || name === "transfer-encoding").orElse(false);
-  return written === "" || written !== written.trim() || clash ? none<Dict<string, string>>() : some(seen.set(name, value));
+  return !validToken(written) || hasBareCRLF(line) || clash ? none<Dict<string, string>>() : some(seen.set(name, value));
 };
 const header = (headers: Headers, line: string): Headers => line === "" ? headers : match(headers, {
   none: () => headers,
-  some: (seen) => match(line.indexOf(":"), {
+  some: (seen) => hasBareCRLF(line) ? none<Dict<string, string>>() : match(line.indexOf(":"), {
     some: (at) => field_(seen.value, line, at.value),
     none: () => none<Dict<string, string>>(),
   }),
@@ -75,29 +102,35 @@ const header = (headers: Headers, line: string): Headers => line === "" ? header
 
 type Head = { method: string; path: string; query: Dict<string, string>; headers: Dict<string, string>; keepAlive: boolean };
 
+const hasToken = (csv: string, want: string): boolean =>
+  csv.split(",").any((part) => trimOWS(part).toLowerCase() === want);
+
 const parseHead = (text: string): Result<Head, BadRequest> => {
   const lines = text.split("\r\n");
-  const words = lines.get(0).orElse("").split(" ");
+  const firstLine = lines.get(0).orElse("");
+  const words = firstLine.split(" ");
   const method = words.get(0).orElse("");
   const target = words.get(1).orElse("");
   const version = words.get(2).orElse("");
   const read_ = lines.drop(1).fold(some(dict<string, string>()), header);
   const headers = read_.orElse(dict<string, string>());
-  const connection = headers.get("connection").map((c) => c.toLowerCase()).orElse("");
+  const connection = headers.get("connection").orElse("");
   const mark = target.indexOf("?").orElse(target.length());
   const twice = match(headers.get("content-length"), {
     some: (_) => match(headers.get("transfer-encoding"), { some: (_) => true, none: () => false }),
     none: () => false,
   });
   const headed = match(read_, { some: (_) => true, none: () => false });
-  return method === "" || !target.startsWith("/") || !version.startsWith("HTTP/1.") || !headed || twice
+  const goodVersion = version === "HTTP/1.1" || version === "HTTP/1.0";
+  return words.len() !== 3 || hasBareCRLF(firstLine) || !validToken(method) || !target.startsWith("/") || !goodVersion || !headed || twice
     ? err<BadRequest, Head>(malformed)
     : ok<Head, BadRequest>({
         method: method,
-        path: decoded(target.slice(0, mark), false),
+        // L14: keep raw path segments intact until route splitting decodes each `:param`
+        path: target.slice(0, mark),
         query: queryOf(target.slice(mark + 1, target.length())),
         headers: headers,
-        keepAlive: version === "HTTP/1.1" ? connection !== "close" : connection === "keep-alive",
+        keepAlive: version === "HTTP/1.1" ? !hasToken(connection, "close") : hasToken(connection, "keep-alive"),
       });
 };
 
@@ -107,11 +140,19 @@ const hexNumber = (text: Bytes, i: Int, total: Int): Int => {
 };
 const fail_ = <T>(error: BadRequest): IO<T, BadRequest> => fail(error);
 const hexEnd = (text: Bytes, i: Int): Int => hexDigit(byteAt(text, i)) < 0 ? i : hexEnd(text, i + 1);
-// what may follow the size: the line's end, or an extension after `;`
+const skipOWS = (text: Bytes, i: Int): Int => {
+  const c = byteAt(text, i);
+  return i < text.length() && (c === 32 || c === 9) ? skipOWS(text, i + 1) : i;
+};
+const noCRLFBefore = (text: Bytes, i: Int, limit: Int): boolean =>
+  limit <= i ? true : byteAt(text, i) !== 13 && byteAt(text, i) !== 10 && noCRLFBefore(text, i + 1, limit);
+// L13: strict RFC 9112 chunk-size line: <hex>[OWS][;ext]\r\n with no bare CR/LF or garbage tokens
 const sizeLine = (line: Bytes): boolean => {
+  const n = line.length();
   const end = hexEnd(line, 0);
-  const next = byteAt(line, end);
-  return end > 0 && (next === 13 || next === 59 || next === 32 || next === 9 || line.length() === end);
+  const after = skipOWS(line, end);
+  const hasCRLF = n >= 2 && byteAt(line, n - 2) === 13 && byteAt(line, n - 1) === 10;
+  return end > 0 && hasCRLF && (after === n - 2 || (byteAt(line, after) === 59 && noCRLFBefore(line, after, n - 2)));
 };
 // after the last chunk come header lines, if any, and an empty one; all are read, or the next
 // request on the connection would begin among them
@@ -121,17 +162,18 @@ const trailers = (socket: Socket, left: Int): IO<Unit, Failure, "net"> =>
     : left <= 0 ? fail_<Unit>(tooLarge)
     : trailers(socket, left - 1));
 
+const maxChunks = 4096;
 // each chunk is its length in hexadecimal, its bytes, and a line end; an empty one ends them
-const chunked = (socket: Socket, parts: List<Bytes>, size: Int): IO<Bytes, Failure, "net"> =>
+const chunked = (socket: Socket, parts: List<Bytes>, size: Int, left: Int): IO<Bytes, Failure, "net"> =>
   socket.readUntil(lineEnd, chunkLineLimit).andThen((line) => {
     const length = hexNumber(line, 0, 0);
     return !sizeLine(line) ? fail_<Bytes>(malformed)
-      : bodyLimit < size + length ? fail_<Bytes>(tooLarge)
+      : left <= 0 || bodyLimit < size + length ? fail_<Bytes>(tooLarge)
       : length === 0 ? trailers(socket, 32).map((_) => joinBytes(parts))
       : match(length.natural(), {
           some: (n) => socket.readExactly(n.value).andThen((data) =>
             socket.readExactly(2).andThen((end) => end === lineEnd
-              ? chunked(socket, parts.append(data), size + length)
+              ? chunked(socket, parts.append(data), size + length, left - 1)
               : fail_<Bytes>(malformed))),
           none: () => fail_<Bytes>(malformed),
         });
@@ -150,7 +192,7 @@ const sized = (socket: Socket, head: Head): IO<Bytes, Failure, "net"> =>
 
 const bodyOf = (socket: Socket, head: Head): IO<Bytes, Failure, "net"> =>
   match(head.headers.get("transfer-encoding"), {
-    some: (t) => t.value.toLowerCase() === "chunked" ? chunked(socket, list<Bytes>(), 0) : fail_<Bytes>(bad(501, "Not Implemented")),
+    some: (t) => t.value.toLowerCase() === "chunked" ? chunked(socket, list<Bytes>(), 0, maxChunks) : fail_<Bytes>(bad(501, "Not Implemented")),
     none: () => sized(socket, head),
   });
 
@@ -168,23 +210,38 @@ export const readRequest = (socket: Socket): IO<Request, Failure, "net"> => Do(f
 });
 
 // ---- writing a reply ----
+// L15: strip CR/LF from header fields (no response splitting) and obey RFC 9112 204/304 rules
+const cleanHeader = (s: string): string => s.replace("\r", "").replace("\n", "");
 export const writeReply = (socket: Socket, answer: Reply, keepAlive: boolean, headOnly: boolean): IO<Unit, SocketError, "net"> => {
-  const body = utf8(answer.body);
-  const head = join(list(
-    `HTTP/1.1 ${answer.status.show()} ${answer.reason}`,
-    `Content-Type: ${answer.contentType}`,
-    `Content-Length: ${body.length().show()}`,
-    `Connection: ${keepAlive ? "keep-alive" : "close"}`,
-  ).concat(answer.extra).concat(list("", "")), "\r\n");
-  return socket.write(headOnly ? utf8(head) : utf8(head).concat(body));
+  const noBody = answer.status === 204 || answer.status === 304;
+  const body = noBody ? noBytes : utf8(answer.body);
+  const base = list(
+    `HTTP/1.1 ${answer.status.show()} ${cleanHeader(answer.reason)}`,
+    `Content-Type: ${cleanHeader(answer.contentType)}`,
+  );
+  const framed = noBody ? base : base.append(`Content-Length: ${body.length().show()}`);
+  const head = join(
+    framed
+      .append(`Connection: ${keepAlive ? "keep-alive" : "close"}`)
+      .concat(answer.extra.map(cleanHeader))
+      .concat(list("", "")),
+    "\r\n",
+  );
+  return socket.write(headOnly || noBody ? utf8(head) : utf8(head).concat(body));
 };
 
 // a reply to GET gets a validator, and a client that already has it gets no body
+const tagMatches = (headerVal: string, tag: string): boolean =>
+  headerVal.split(",").any((part) => {
+    const t = trimOWS(part);
+    const bare = t.startsWith("W/") ? t.slice(2, t.length()) : t;
+    return t === "*" || bare === tag;
+  });
 const validated = (request: Request, answer: Reply): Reply => {
   const tag = `"${sha256(utf8(answer.body)).hex().slice(0, 16)}"`;
   const extra = answer.extra.append(`ETag: ${tag}`);
   return !(request.method === "GET" || request.method === "HEAD") || answer.status !== 200 ? answer
-    : request.headers.get("if-none-match").map((had) => had === tag).orElse(false)
+    : request.headers.get("if-none-match").map((had) => tagMatches(had, tag)).orElse(false)
       ? { status: 304, reason: "Not Modified", contentType: answer.contentType, body: "", extra: extra }
       : { status: answer.status, reason: answer.reason, contentType: answer.contentType, body: answer.body, extra: extra };
 };
@@ -197,12 +254,19 @@ export type Route<F extends Effect> = {
   handle: (request: Request, params: Params) => IO<Reply, never, F>;
 };
 
+// L14: decode each `:param` segment AFTER splitting on `/` and reject empty / traversal segments
+const matchParam = (seen: Params, key: string, rawSeg: string): Option<Params> => {
+  const seg = decoded(rawSeg, false);
+  return rawSeg === "" || seg === "" || seg === "." || seg === ".." || seg.contains("/")
+    ? none<Params>()
+    : some(seen.set(key, seg));
+};
 const matched = (pattern: List<string>, parts: List<string>): Option<Params> =>
   pattern.len() !== parts.len() ? none<Params>() : pattern.enumerate().fold(some(dict<string, string>()), (found: Option<Params>, e) => match(found, {
     none: () => found,
-    some: (seen) => e.item.startsWith(":") ? some(seen.value.set(e.item.slice(1, e.item.length()), parts.at(e.index)))
-      : e.item === parts.at(e.index) ? found
-      : none<Params>(),
+    some: (seen) => e.item.startsWith(":")
+      ? matchParam(seen.value, e.item.slice(1, e.item.length()), parts.at(e.index))
+      : e.item === decoded(parts.at(e.index), false) ? found : none<Params>(),
   }));
 
 export const dispatch = <F extends Effect>(routes: List<Route<F>>, request: Request): IO<Reply, never, F> => {
@@ -233,6 +297,7 @@ export const converse_ = <F extends Effect>(socket: Socket, routes: List<Route<F
       .andThen(() => r.value.keepAlive ? converse_(socket, routes) : pure(unit)),
     err: (e) => match(e.error, {
       bad: (b) => writeReply(socket, reply(b.status, b.reason, "application/json", `{"error":"${b.reason}"}`), false, false),
+      tooLong: () => writeReply(socket, reply(431, "Request Header Fields Too Large", "application/json", "{\"error\":\"Request Header Fields Too Large\"}"), false, false),
       _: () => pure(unit),
     }),
   }));

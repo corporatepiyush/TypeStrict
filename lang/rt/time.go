@@ -23,12 +23,14 @@ type CivilDate struct{ t time.Time } // midnight UTC, where every day has 24 hou
 
 var Utc = Zone{time.UTC}
 
-// instant refuses years that cannot be written in four digits.
+// instant converts to UTC BEFORE validating years 0..9999 so timezone offsets cannot
+// sneak year -1 or 10000 past the four-digit RFC 3339 invariant (`RT10`).
 func instant(t time.Time) Instant {
+	t = t.Round(0).UTC()
 	if y := t.Year(); y < 0 || y > 9999 {
 		Trap("a time outside the years 0 to 9999")
 	}
-	return Instant{t.Round(0).UTC()}
+	return Instant{t}
 }
 
 // units scales a count to a duration, stopping instead of overflowing.
@@ -59,14 +61,25 @@ func (d Duration) Seconds() Int                 { return Int(d.d / time.Second) 
 func (d Duration) Show() string                 { return d.d.String() }
 
 // Instant arithmetic and conversions: the difference of two instants is a duration.
-func (i Instant) Plus(d Duration) Instant  { return instant(i.t.Add(d.d)) }
-func (i Instant) Minus(d Duration) Instant { return instant(i.t.Add(-d.d)) }
-func (i Instant) Since(o Instant) Duration { return Duration{i.t.Sub(o.t)} }
-func (i Instant) IsBefore(o Instant) bool  { return i.t.Before(o.t) }
-func (i Instant) Equals(o Instant) bool    { return i.t.Equal(o.t) }
-func (i Instant) EpochMillis() Int         { return Int(i.t.UnixMilli()) }
-func (i Instant) Iso() string              { return i.t.Format(time.RFC3339Nano) }
-func (i Instant) At(z Zone) DateTime       { return DateTime{i.t.In(z.location())} }
+func (i Instant) Plus(d Duration) Instant { return instant(i.t.Add(d.d)) }
+func (i Instant) Minus(d Duration) Instant {
+	if d.d == math.MinInt64 {
+		Trap("a time outside the years 0 to 9999")
+	}
+	return instant(i.t.Add(-d.d))
+}
+func (i Instant) Since(o Instant) Duration {
+	diff := i.t.Sub(o.t)
+	if (diff == math.MaxInt64 || diff == math.MinInt64) && !o.t.Add(diff).Equal(i.t) {
+		Trap("a duration too long to hold")
+	}
+	return Duration{diff}
+}
+func (i Instant) IsBefore(o Instant) bool { return i.t.Before(o.t) }
+func (i Instant) Equals(o Instant) bool   { return i.t.Equal(o.t) }
+func (i Instant) EpochMillis() Int        { return Int(i.t.UnixMilli()) }
+func (i Instant) Iso() string             { return i.t.Format(time.RFC3339Nano) }
+func (i Instant) At(z Zone) DateTime      { return DateTime{i.t.In(z.location())} }
 
 // InstantAt reads milliseconds since 1970, the usual form in data.
 func InstantAt(millis Int) Instant { return instant(time.UnixMilli(int64(millis))) }
@@ -124,7 +137,7 @@ func (d DateTime) Instant() Instant   { return instant(d.t) }
 func (d DateTime) OffsetMinutes() Int { _, s := d.t.Zone(); return Int(s / 60) }
 func (d DateTime) Date() CivilDate {
 	y, m, day := d.t.Date()
-	return CivilDate{time.Date(y, m, day, 0, 0, 0, 0, time.UTC)}
+	return civil(time.Date(y, m, day, 0, 0, 0, 0, time.UTC))
 }
 
 // civil refuses years that cannot be written in four digits.

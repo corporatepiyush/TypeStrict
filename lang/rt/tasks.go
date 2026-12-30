@@ -14,19 +14,25 @@ type Fiber[A any] struct {
 	done    chan struct{}
 	value   A
 	err     any
+	trapped any // non-nil if the forked task trapped (`RT4`)
 	stopped bool
-	joined  atomic.Bool // someone asked for its result, so its error is theirs
+	joined  atomic.Bool // someone received its result, so its error/trap is theirs
 	order   int         // which fork of its scope it was
 }
 
 // Join waits for a task's result.
 func (f *Fiber[A]) Join() IO[A] {
 	return func(env Env) (A, any) {
-		f.joined.Store(true)
 		select {
 		case <-f.done:
 		case <-done(env):
 			panic(cancelled{})
+		}
+		// RT17: mark joined ONLY after receiving f.done so timing out before completion
+		// never suppresses unheard-error reporting on Scope exit.
+		f.joined.Store(true)
+		if f.trapped != nil {
+			panic(f.trapped)
 		}
 		if f.stopped {
 			Check(env) // whoever could stop it has stopped the one joining too
@@ -54,11 +60,20 @@ type forks struct {
 // ending is what a scope asks of a task it kept.
 type ending interface {
 	unheard() any
+	trappedVal() any
 	cut() bool
 	forked() int
+	wasJoined() bool
 }
 
-func (f *Fiber[A]) forked() int { return f.order }
+func (f *Fiber[A]) forked() int     { return f.order }
+func (f *Fiber[A]) wasJoined() bool { return f.joined.Load() }
+func (f *Fiber[A]) trappedVal() any {
+	if f.joined.Load() {
+		return nil
+	}
+	return f.trapped
+}
 
 // unheard is the error of a task that failed and that nobody joined.
 func (f *Fiber[A]) unheard() any {
@@ -82,13 +97,18 @@ func (f *Fiber[A]) cut() bool { return f.stopped }
 
 // say writes each unheard error, as Haskell does for a forked thread's: nothing fails silently.
 // They are said in the order the tasks were forked, not the order they ended.
-func (t *forks) say() {
+// Returns the first unjoined task trap (if any) so Scoped re-panics on its caller (`RT4`).
+func (t *forks) say() (firstTrap any) {
 	slices.SortFunc(t.all, func(a, b ending) int { return a.forked() - b.forked() })
 	for _, f := range t.all {
+		if tr := f.trappedVal(); tr != nil && firstTrap == nil {
+			firstTrap = tr
+		}
 		if err := f.unheard(); err != nil {
 			warn("a forked task failed and nobody joined it: " + showText(err))
 		}
 	}
+	return firstTrap
 }
 
 // Fork starts a task that cannot outlive its scope.
@@ -102,11 +122,17 @@ func (s Scope) Fork[A any](work IO[A]) IO[*Fiber[A]] {
 		inner := stoppable(env, contextOf(s.env))
 		s.wg.Go(func() {
 			defer close(f.done)
-			inTask(func() { f.stopped = guarded(func() { f.value, f.err = work(inner) }) })
-			if f.stopped || f.err != nil {
+			f.trapped = captureTrap(func() { f.stopped = guarded(func() { f.value, f.err = work(inner) }) })
+			if f.trapped != nil || f.stopped || f.err != nil {
 				s.tasks.mu.Lock()
-				defer s.tasks.mu.Unlock()
-				s.tasks.all = append(s.tasks.all, f)
+				// RT17: evict already-joined entries in long-lived scopes to prevent unbounded growth.
+				if len(s.tasks.all) >= 64 {
+					s.tasks.all = slices.DeleteFunc(s.tasks.all, func(e ending) bool { return e.wasJoined() })
+				}
+				if !f.joined.Load() {
+					s.tasks.all = append(s.tasks.all, f)
+				}
+				s.tasks.mu.Unlock()
 			}
 		})
 		return f, nil
@@ -128,7 +154,12 @@ func Scoped[A any](body func(Scope) IO[A]) IO[A] {
 			}
 			wg.Wait()
 			cancel()
-			tasks.say()
+			trapped := tasks.say()
+			// RT4: propagate any unjoined child trap to the caller so server handlers can
+			// recover cleanly instead of os.Exit(2) terminating the entire server.
+			if trapped != nil {
+				panic(trapped)
+			}
 			// stopped from outside while waiting for its tasks: the scope did not finish, however
 			// its body ended, so whoever stopped it is told
 			if finished && contextOf(env).Err() != nil && tasks.stopped() {
@@ -150,6 +181,7 @@ func Both[A, B, R any](first IO[A], second IO[B], pair func(A, B) R) IO[R] {
 			a              A
 			b              B
 			aError, bError any
+			bTrap          any
 		)
 		stop, cancel := context.WithCancel(contextOf(env))
 		// run last first: a trap in this task stops the other branch, then waits for it
@@ -157,13 +189,16 @@ func Both[A, B, R any](first IO[A], second IO[B], pair func(A, B) R) IO[R] {
 		defer cancel()
 		branch := stoppable(env, stop)
 		wg.Go(func() {
-			inTask(func() {
+			if tr := captureTrap(func() {
 				guarded(func() {
 					if b, bError = second(branch); bError != nil {
 						cancel()
 					}
 				})
-			})
+			}); tr != nil {
+				bTrap = tr
+				cancel()
+			}
 		})
 		guarded(func() {
 			if a, aError = first(branch); aError != nil {
@@ -171,6 +206,9 @@ func Both[A, B, R any](first IO[A], second IO[B], pair func(A, B) R) IO[R] {
 			}
 		})
 		wg.Wait()
+		if bTrap != nil {
+			panic(bTrap) // RT4: re-panic on caller goroutine instead of os.Exit(2)
+		}
 		Check(env) // stopped from further out: neither side has a result
 		var zero R
 		if aError != nil {
@@ -190,22 +228,29 @@ func Parallel[T, B any](items List[T], f func(T) IO[B]) IO[List[B]] {
 	return func(env Env) (List[B], any) {
 		out := make([]B, len(items.Items))
 		errs := make([]any, len(items.Items))
+		var firstTrap atomic.Pointer[any]
 		stop, cancel := context.WithCancel(contextOf(env))
 		defer cancel()
 		branch := stoppable(env, stop)
 		var wg sync.WaitGroup
 		for i, x := range items.Items {
 			wg.Go(func() {
-				inTask(func() {
+				if tr := captureTrap(func() {
 					guarded(func() {
 						if out[i], errs[i] = f(x)(branch); errs[i] != nil {
 							cancel()
 						}
 					})
-				})
+				}); tr != nil {
+					firstTrap.CompareAndSwap(nil, &tr)
+					cancel()
+				}
 			})
 		}
 		wg.Wait()
+		if tr := firstTrap.Load(); tr != nil {
+			panic(*tr) // RT4: re-panic on caller goroutine instead of os.Exit(2)
+		}
 		Check(env) // stopped from further out
 		for _, e := range errs {
 			if e != nil {

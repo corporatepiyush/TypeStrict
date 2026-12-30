@@ -225,8 +225,16 @@ func unionBy[U any](by string, bare bool, cases []UnionCase[U]) Schema[U] {
 			if tag == nil {
 				return none, Missing{within(field, by)}
 			}
-			if k := tag.Kind(); bare == (k == '"') || k == '{' || k == '[' || k == 'n' {
+			k := tag.Kind()
+			if bare == (k == '"') || k == '{' || k == '[' || k == 'n' {
 				return none, WrongType{within(field, by)}
+			}
+			if bare && len(cases) > 0 {
+				wantBool := cases[0].tag == "true" || cases[0].tag == "false"
+				gotBool := k == 't' || k == 'f'
+				if wantBool != gotBool {
+					return none, WrongType{within(field, by)}
+				}
 			}
 			for _, c := range cases {
 				if bare && string(tag) == c.tag || !bare && quoted(tag, c.tag) {
@@ -298,7 +306,7 @@ func DictSchema[V any](item Schema[V]) Schema[Dict[string, V]] {
 					failed = SyntaxError{}
 					return false
 				}
-				v, e := item.read(part, string(key))
+				v, e := item.read(part, within(field, string(key)))
 				if e != nil {
 					failed = e
 					return false

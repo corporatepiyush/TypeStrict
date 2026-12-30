@@ -86,16 +86,38 @@ func guarded(work func()) (stopped bool) {
 	return false
 }
 
-// inTask runs the work of a task on its own goroutine. There a trap has no caller to go back
-// to, so it ends the program with its one line, as it would in the main task.
-func inTask(work func()) {
+// taskTrap carries a panic caught inside a child goroutine together with the child's
+// stack trace, so callers (`Both`, `Parallel`, `Scope`, `Fiber.Join`) can re-panic on
+// the parent goroutine instead of calling `os.Exit(2)` and killing an entire server (`RT4`).
+type taskTrap struct{ msg string }
+
+func (t taskTrap) String() string { return t.msg }
+
+// captureTrap runs work inside a task goroutine, returning any non-cancellation panic
+// formatted with the task's stack trace so the parent task/handler can recover or crash cleanly.
+func captureTrap(work func()) (trapped any) {
 	defer func() {
 		if p := recover(); p != nil {
-			warn(fmt.Sprint(p) + trace()) // flushes first, while no other task is printing
-			os.Exit(2)
+			if _, ok := p.(cancelled); ok {
+				return
+			}
+			if tt, ok := p.(taskTrap); ok {
+				trapped = tt
+			} else {
+				trapped = taskTrap{fmt.Sprint(p) + trace()}
+			}
 		}
 	}()
 	guarded(work)
+	return nil
+}
+
+// inTask runs work on a detached goroutine when no parent goroutine can receive a panic.
+func inTask(work func()) {
+	if trapped := captureTrap(work); trapped != nil {
+		warn(fmt.Sprint(trapped))
+		os.Exit(2)
+	}
 }
 
 // Service is the key to one of the services.

@@ -66,11 +66,14 @@ const escape = (data: Bytes, i: Int, parts: List<Bytes>): Result<Text, Bad> => {
 };
 const unicode = (data: Bytes, i: Int, code: Int, parts: List<Bytes>): Result<Text, Bad> => {
   const high = code >= 55296 && code < 56320;
-  const low = high ? hex4(data, i + 8, 0, 0) : 0;
-  const paired = high && low >= 56320 && low < 57344;
+  const loneLow = code >= 56320 && code < 57344;
+  // L9: verify `\u` precedes the low surrogate before decoding so `":` cannot be smuggled past strings
+  const hasLowEsc = high && byte_(data, i + 6) === 92 && byte_(data, i + 7) === 117;
+  const low = hasLowEsc ? hex4(data, i + 8, 0, 0) : -1;
+  const paired = hasLowEsc && low >= 56320 && low < 57344;
   const point = paired ? (code - 55296).shiftLeft(10) + (low - 56320) + 65536 : code;
   const next = i + (paired ? 12 : 6);
-  return code < 0 || (high && !paired) ? bad<Text>(i, "a bad \\u escape")
+  return code < 0 || loneLow || (high && !paired) ? bad<Text>(i, "a bad \\u escape")
     : chars(data, next, next, parts.append(encoded(point)));
 };
 
@@ -173,7 +176,8 @@ export const quoted = (s: string): string => {
 export const write = (j: Json): string => match(j, {
   nul: () => "null",
   bool: (x) => x.value ? "true" : "false",
-  num: (x) => text(x.value),
+  // L10: RFC 8259 forbids NaN/+Inf/-Inf; serialize non-finite numbers as JSON null
+  num: (x) => match(finite(x.value), { some: (f) => text(f.value), none: () => "null" }),
   str: (x) => quoted(x.value),
   arr: (x) => `[${join(x.items.map(write), ",")}]`,
   obj: (x) => `{${join(x.fields.map((f) => `${quoted(f.name)}:${write(f.value)}`), ",")}}`,

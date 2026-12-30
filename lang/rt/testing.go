@@ -227,29 +227,39 @@ func seen(v reflect.Value, depth int) string {
 	case reflect.Func:
 		return "a function"
 	case reflect.Struct:
-		kind, _, _ := strings.Cut(v.Type().Name(), "[")
-		switch {
-		case kind == "List":
-			return list("list(", v.FieldByName("Items"), ")")
-		case kind == "Dict" && v.CanInterface():
-			var parts []string
-			v.Interface().(keyed).eachSeen(func(k, item reflect.Value) {
-				if len(parts) < seenItems {
-					parts = append(parts, seen(k, depth+1)+": "+seen(item, depth+1))
-				}
-			})
-			if n := v.FieldByName("count").Int(); n > seenItems {
-				parts = append(parts, "... "+strconv.FormatInt(n, 10)+" in all")
+		// RT5: NEVER reflect into a Secret[T]'s private value field in test failure messages!
+		if v.CanInterface() {
+			if _, secret := v.Interface().(interface{ sealedSecret() }); secret {
+				return "[secret]"
 			}
-			return "dict { " + strings.Join(parts, ", ") + " }"
-		case kind == "Option" && v.FieldByName("Some").Bool():
-			return "some(" + seen(v.FieldByName("Value"), depth+1) + ")"
-		case kind == "Option":
-			return "none"
-		case kind == "Result" && v.FieldByName("IsErr").Bool():
-			return "err(" + seen(v.FieldByName("Err"), depth+1) + ")"
-		case kind == "Result":
-			return "ok(" + seen(v.FieldByName("Value"), depth+1) + ")"
+		}
+		kind, _, _ := strings.Cut(v.Type().Name(), "[")
+		// RT5: require PkgPath == "lang/rt" so user structs named Option/Result/List/Dict
+		// do not crash FieldByName lookups.
+		if v.Type().PkgPath() == "lang/rt" {
+			switch {
+			case kind == "List":
+				return list("list(", v.FieldByName("Items"), ")")
+			case kind == "Dict" && v.CanInterface():
+				var parts []string
+				v.Interface().(keyed).eachSeen(func(k, item reflect.Value) {
+					if len(parts) < seenItems {
+						parts = append(parts, seen(k, depth+1)+": "+seen(item, depth+1))
+					}
+				})
+				if n := v.FieldByName("count").Int(); n > seenItems {
+					parts = append(parts, "... "+strconv.FormatInt(n, 10)+" in all")
+				}
+				return "dict { " + strings.Join(parts, ", ") + " }"
+			case kind == "Option" && v.FieldByName("Some").Bool():
+				return "some(" + seen(v.FieldByName("Value"), depth+1) + ")"
+			case kind == "Option":
+				return "none"
+			case kind == "Result" && v.FieldByName("IsErr").Bool():
+				return "err(" + seen(v.FieldByName("Err"), depth+1) + ")"
+			case kind == "Result":
+				return "ok(" + seen(v.FieldByName("Value"), depth+1) + ")"
+			}
 		}
 		var parts []string
 		// a case of a sum is held by a type named for both

@@ -19,10 +19,17 @@ func (Secret[T]) GoString() string { return "[secret]" }
 func (s Secret[T]) Reveal(string) T { return s.value }
 
 // Matches compares in constant time, so timing tells an attacker nothing.
+// RT6: supports BOTH `Secret[string]` and `Secret[Bytes]` (previously only `string`).
 func (s Secret[T]) Matches(guess T) bool {
-	a, ok1 := any(s.value).(string)
-	b, ok2 := any(guess).(string)
-	return ok1 && ok2 && subtle.ConstantTimeCompare([]byte(a), []byte(b)) == 1
+	switch a := any(s.value).(type) {
+	case string:
+		b, ok := any(guess).(string)
+		return ok && subtle.ConstantTimeCompare([]byte(a), []byte(b)) == 1
+	case Bytes:
+		b, ok := any(guess).(Bytes)
+		return ok && subtle.ConstantTimeCompare([]byte(a.s), []byte(b.s)) == 1
+	}
+	return false
 }
 
 // Map transforms a secret without revealing it.

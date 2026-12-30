@@ -11,6 +11,7 @@ import (
 	"os/signal"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 )
@@ -30,11 +31,14 @@ func (SocketTimedOut) isSocketError() {}
 func (SocketTooLong) isSocketError()  {}
 func (SocketFailed) isSocketError()   {}
 
-// socketState is a connection, its read buffer and its deadline.
+// socketState is a connection, its read buffer and its per-op deadline,
+// synchronized separately for reads and writes so concurrent tasks cannot race (`RT9`).
 type socketState struct {
-	c     net.Conn
-	r     *bufio.Reader
-	limit time.Duration // for each read and write; zero for none
+	c       net.Conn
+	r       *bufio.Reader
+	limit   atomic.Int64 // nanoseconds for each read and write; zero for none
+	readMu  sync.Mutex
+	writeMu sync.Mutex
 }
 
 // Socket is a TCP connection usable only inside the block that opened it.
@@ -63,15 +67,60 @@ func socketError(env Env, err error) any {
 	return SocketFailed{err.Error()}
 }
 
-// during runs one blocking operation so that cancelling the work interrupts it.
-func (h Socket) during(env Env, op func() error) any {
+// duringRead runs one blocking read with read-side synchronization and cancellation (`RT9`).
+func (h Socket) duringRead(env Env, op func() error) any {
+	h.s.readMu.Lock()
+	defer h.s.readMu.Unlock()
 	var deadline time.Time
-	if h.s.limit > 0 {
-		deadline = time.Now().Add(h.s.limit)
+	if lim := time.Duration(h.s.limit.Load()); lim > 0 {
+		deadline = time.Now().Add(lim)
 	}
-	h.s.c.SetDeadline(deadline)
-	release := context.AfterFunc(contextOf(env), func() { h.s.c.SetDeadline(time.Unix(1, 0)) })
-	defer release()
+	h.s.c.SetReadDeadline(deadline)
+	var doneMu sync.Mutex
+	finished := false
+	release := context.AfterFunc(contextOf(env), func() {
+		doneMu.Lock()
+		if !finished {
+			h.s.c.SetReadDeadline(time.Unix(1, 0))
+		}
+		doneMu.Unlock()
+	})
+	defer func() {
+		doneMu.Lock()
+		finished = true
+		doneMu.Unlock()
+		release()
+	}()
+	if err := op(); err != nil {
+		return socketError(env, err)
+	}
+	return nil
+}
+
+// duringWrite runs one blocking write with write-side synchronization and cancellation (`RT9`).
+func (h Socket) duringWrite(env Env, op func() error) any {
+	h.s.writeMu.Lock()
+	defer h.s.writeMu.Unlock()
+	var deadline time.Time
+	if lim := time.Duration(h.s.limit.Load()); lim > 0 {
+		deadline = time.Now().Add(lim)
+	}
+	h.s.c.SetWriteDeadline(deadline)
+	var doneMu sync.Mutex
+	finished := false
+	release := context.AfterFunc(contextOf(env), func() {
+		doneMu.Lock()
+		if !finished {
+			h.s.c.SetWriteDeadline(time.Unix(1, 0))
+		}
+		doneMu.Unlock()
+	})
+	defer func() {
+		doneMu.Lock()
+		finished = true
+		doneMu.Unlock()
+		release()
+	}()
 	if err := op(); err != nil {
 		return socketError(env, err)
 	}
@@ -81,9 +130,12 @@ func (h Socket) during(env Env, op func() error) any {
 // Read returns up to atMost bytes.
 func (h Socket) Read(atMost Int) IO[Bytes] {
 	return func(env Env) (Bytes, any) {
+		if atMost <= 0 {
+			return NoBytes, nil
+		}
 		out := make([]byte, min(atMost, 1<<20))
 		var n int
-		e := h.during(env, func() (err error) { n, err = h.s.r.Read(out); return })
+		e := h.duringRead(env, func() (err error) { n, err = h.s.r.Read(out); return })
 		if e != nil {
 			return Bytes{}, e
 		}
@@ -94,11 +146,14 @@ func (h Socket) Read(atMost Int) IO[Bytes] {
 // ReadExactly returns that many bytes, as length-prefixed protocols need.
 func (h Socket) ReadExactly(count Int) IO[Bytes] {
 	return func(env Env) (Bytes, any) {
+		if count < 0 {
+			return NoBytes, nil
+		}
 		if count > maxInput {
 			return Bytes{}, SocketTooLong{}
 		}
 		out := make([]byte, count)
-		if e := h.during(env, func() error { _, err := io.ReadFull(h.s.r, out); return err }); e != nil {
+		if e := h.duringRead(env, func() error { _, err := io.ReadFull(h.s.r, out); return err }); e != nil {
 			return Bytes{}, e
 		}
 		return Bytes{string(out)}, nil
@@ -115,7 +170,7 @@ func (h Socket) ReadUntil(delimiter Bytes, limit Int) IO[Bytes] {
 		}
 		var out []byte
 		last := delimiter.s[len(delimiter.s)-1]
-		e := h.during(env, func() error {
+		e := h.duringRead(env, func() error {
 			for {
 				piece, err := h.s.r.ReadSlice(last)
 				out = append(out, piece...)
@@ -143,14 +198,14 @@ func (h Socket) ReadUntil(delimiter Bytes, limit Int) IO[Bytes] {
 // Write sends all the data.
 func (h Socket) Write(data Bytes) IO[Unit] {
 	return func(env Env) (Unit, any) {
-		return Unit{}, h.during(env, func() error { _, err := io.WriteString(h.s.c, data.s); return err })
+		return Unit{}, h.duringWrite(env, func() error { _, err := io.WriteString(h.s.c, data.s); return err })
 	}
 }
 
 // TimeoutAfter bounds how long later reads and writes wait.
 func (h Socket) TimeoutAfter(millis Int) IO[Unit] {
 	return func(env Env) (Unit, any) {
-		h.s.limit = span(millis)
+		h.s.limit.Store(int64(span(millis)))
 		return Unit{}, nil
 	}
 }
@@ -177,15 +232,16 @@ func accept(env Env, l net.Listener, handle func(Socket) IO[Unit]) error {
 	defer cancel()
 	slots := make(chan struct{}, maxConnections)
 	for {
-		c, err := l.Accept()
-		if err != nil {
-			return err
-		}
+		// Acquire a connection slot BEFORE Accept so a full server never holds an idle accepted FD (`RT19`).
 		select {
 		case slots <- struct{}{}:
-		case <-stop.Done(): // full, and told to stop: no slot need come free
-			c.Close()
+		case <-stop.Done():
 			return stop.Err()
+		}
+		c, err := l.Accept()
+		if err != nil {
+			<-slots
+			return err
 		}
 		running.Go(func() {
 			defer func() { <-slots }()

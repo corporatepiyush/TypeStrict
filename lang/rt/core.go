@@ -29,6 +29,14 @@ type Option[T any] struct {
 func Some[T any](v T) Option[T] { return Option[T]{v, true} }
 func None[T any]() Option[T]    { return Option[T]{} }
 
+// Tag__ reports "some" or "none" so rt.TagOf works on Option values widened into any-unions (`RT8`).
+func (o Option[T]) Tag__() string {
+	if o.Some {
+		return "some"
+	}
+	return "none"
+}
+
 // Map and AndThen work on a present value and pass absence along; OrElse supplies a default.
 func (o Option[T]) Map[U any](f func(T) U) Option[U] {
 	if !o.Some {
@@ -61,6 +69,14 @@ type Result[T any] struct {
 // Ok and Err build a Result, the language's replacement for exceptions.
 func Ok[T any](v T) Result[T]    { return Result[T]{Value: v} }
 func Err[T any](e any) Result[T] { return Result[T]{Err: e, IsErr: true} }
+
+// Tag__ reports "ok" or "err" so rt.TagOf works on Result values widened into any-unions (`RT8`).
+func (r Result[T]) Tag__() string {
+	if r.IsErr {
+		return "err"
+	}
+	return "ok"
+}
 
 // Map, AndThen and MapError transform whichever side a Result holds.
 func (r Result[T]) Map[U any](f func(T) U) Result[U] {
@@ -508,12 +524,13 @@ func Quotient(a, b float64) float64 { return a / b }
 // else can see the value while it is being built.
 
 // Clone, Push and PushAll are for stage two's accumulators, on a list only it can see.
+// Clearing `end` ensures no stale shared append counter survives in-place growth (`RT22`).
 func (l List[T]) Clone() List[T]     { return List[T]{Items: slices.Clone(l.Items)} }
-func (l *List[T]) Push(x T)          { l.Items = append(l.Items, x) }
-func (l *List[T]) PushAll(o List[T]) { l.Items = append(l.Items, o.Items...) }
+func (l *List[T]) Push(x T)          { l.Items = append(l.Items, x); l.end = nil }
+func (l *List[T]) PushAll(o List[T]) { l.Items = append(l.Items, o.Items...); l.end = nil }
 
 // Reserve makes room for n more pushes at once, for a loop whose turns are counted.
-func (l *List[T]) Reserve(n int) { l.Items = slices.Grow(l.Items, n) }
+func (l *List[T]) Reserve(n int) { l.Items = slices.Grow(l.Items, n); l.end = nil }
 
 // The dictionaries of the built-in monads carry no data: a call on one is compiled directly.
 type OptionMonad struct{}

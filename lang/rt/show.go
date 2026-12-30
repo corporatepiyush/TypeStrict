@@ -6,6 +6,8 @@ import (
 	"reflect"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 // page is what `show` writes into, and how deep in the value it is.
@@ -139,13 +141,25 @@ func showStruct(b *page, v reflect.Value) {
 	}
 }
 
-// fieldName is a field as the program wrote it.
+// fieldName is a field as the program wrote it, rune-safe for non-ASCII names (`RT21`).
 func fieldName(f reflect.StructField) string {
 	if name, _, _ := strings.Cut(f.Tag.Get("json"), ","); name != "" {
 		return name
 	}
-	return strings.ToLower(f.Name[:1]) + f.Name[1:]
+	if f.Name == "" {
+		return ""
+	}
+	r, size := utf8.DecodeRuneInString(f.Name)
+	return string(unicode.ToLower(r)) + f.Name[size:]
 }
+
+// Unit, temporal types, and Grid implement shown so they never render as "{}" (`RT8`, `RT21`).
+func (Unit) show(b *page)        { b.WriteString("unit") }
+func (i Instant) show(b *page)   { b.WriteString(i.Iso()) }
+func (d DateTime) show(b *page)  { b.WriteString(d.Iso()) }
+func (c CivilDate) show(b *page) { b.WriteString(c.Iso()) }
+func (z Zone) show(b *page)      { b.WriteString(z.Name()) }
+func (g Grid) show(b *page)      { showValue(b, reflect.ValueOf(g.v)) }
 
 // Lists and dictionaries print their contents.
 func (l List[T]) show(b *page) { showValue(b, reflect.ValueOf(l.Items)) }

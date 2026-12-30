@@ -26,7 +26,7 @@ func (r Route) match(method string, got []string) ([]string, bool) {
 	var values []string
 	for i, w := range want {
 		switch {
-		case strings.HasPrefix(w, ":") && got[i] != "":
+		case strings.HasPrefix(w, ":") && got[i] != "" && got[i] != "." && got[i] != "..":
 			values = append(values, got[i])
 		case w != got[i]:
 			return nil, false

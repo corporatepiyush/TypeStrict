@@ -211,9 +211,12 @@ func JoinBytes(parts List[Bytes]) Bytes {
 	return Bytes{out.String()}
 }
 
-// FromBase64 decodes, or none.
+// FromBase64 decodes strictly (rejecting non-canonical padding and embedded CR/LF), or none (`RT21`).
 func FromBase64(text string) Option[Bytes] {
-	b, err := base64.StdEncoding.DecodeString(text)
+	if strings.ContainsAny(text, "\r\n") {
+		return None[Bytes]()
+	}
+	b, err := base64.StdEncoding.Strict().DecodeString(text)
 	if err != nil {
 		return None[Bytes]()
 	}

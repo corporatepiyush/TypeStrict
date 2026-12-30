@@ -1,5 +1,6 @@
 // A notes service: HTTP in, PostgreSQL behind. The database connections are owned by worker
 // tasks that take jobs from one channel, which is how this language keeps a pool.
+import { secret } from "std/secrets";
 import { Reply, Request, readRequest, writeReply } from "./http";
 import { Login, PgError, Row, query, start } from "./postgres";
 
@@ -40,17 +41,20 @@ const serveJobs = (socket: Socket, jobs: Channel<Job>): IO<Unit, SocketError | P
       .andThen(() => serveJobs(socket, jobs)),
   }));
 
-const worker = (port: Refined<Int, "Port">, login: Login, jobs: Channel<Job>): IO<Unit, never, "net" | "task" | "random" | "clock" | "console"> =>
-  connecting("127.0.0.1", port, (socket) => start(socket, login).andThen(() => serveJobs(socket, jobs)))
+const worker = (host: string, port: Refined<Int, "Port">, login: Login, jobs: Channel<Job>): IO<Unit, never, "net" | "task" | "random" | "clock" | "console"> =>
+  // A9: set per-op timeout on DB sockets so a stalled DB never hangs the worker pool indefinitely
+  connecting(host, port, (socket) => socket.timeoutAfter(10000).andThen(() => start(socket, login)).andThen(() => serveJobs(socket, jobs)))
     .recover((e) => print(`database worker: ${describe(e)}; reconnecting`)
       .andThen(() => sleep(200))
-      .andThen(() => worker(port, login, jobs)));
+      .andThen(() => worker(host, port, login, jobs)));
 
+// A9: fail immediately on closed channel instead of deadlocking forever on reply.receive()
 const ask = (jobs: Channel<Job>, sql: string, params: List<string>): IO<Answer, never, "task"> =>
   channel<Answer>(1).andThen((reply) =>
-    jobs.send({ sql: sql, params: params, reply: reply }).recover(() => pure(unit))
-      .andThen(() => reply.receive())
-      .map((answer) => answer.orElse({ tag: "failed", detail: "no answer" })));
+    jobs.send({ sql: sql, params: params, reply: reply }).attempt().andThen((sent) => match(sent, {
+      err: () => pure<Answer>({ tag: "failed", detail: "database pool shutting down" }),
+      ok: () => reply.receive().map((answer) => answer.orElse({ tag: "failed", detail: "no answer" })),
+    })));
 
 // ---- the API ----
 
@@ -83,7 +87,8 @@ const route = (jobs: Channel<Job>, request: Request): IO<Reply, never, "task"> =
   return request.method === "GET" && request.path === "/health" ? pure(json(200, "OK", `{"ok":true}`))
     : root !== "notes" || depth > 3 ? pure(notFound)
     : depth === 2 && request.method === "GET"
-      ? ask(jobs, `${select} order by id`, list<string>()).map((a) => answered(a, (rows) => json(200, "OK", notes.encode(rows.map(toNote)))))
+      // A9: bound GET /notes result size so large tables cannot OOM the server
+      ? ask(jobs, `${select} order by id limit 1000`, list<string>()).map((a) => answered(a, (rows) => json(200, "OK", notes.encode(rows.map(toNote)))))
     : depth === 2 && request.method === "POST"
       ? match(newNote.decode(untrustedOf(request.body)), {
           err: (_) => pure(problem(400, "Bad Request")),
@@ -131,9 +136,9 @@ const setting = (name: string, fallback: string): IO<string, never, "env"> =>
 
 const portOf = (text: string, fallback: Int): Option<Refined<Int, "Port">> => port.parse(text.parseInt().orElse(fallback));
 
-const run = (web: Refined<Int, "Port">, database: Refined<Int, "Port">, login: Login): IO<Unit, SocketError, "net" | "task" | "random" | "clock" | "console"> =>
+const run = (web: Refined<Int, "Port">, host: string, database: Refined<Int, "Port">, login: Login): IO<Unit, SocketError, "net" | "task" | "random" | "clock" | "console"> =>
   channel<Job>(64).andThen((jobs) => scoped((s) => Do(function* () {
-    yield* forEach(range(0, 4), (_) => s.fork(worker(database, login, jobs))).map((_) => unit);
+    yield* forEach(range(0, 4), (_) => s.fork(worker(host, database, login, jobs))).map((_) => unit);
     yield* print(`listening on http://127.0.0.1:${web.unwrap().show()}`);
     yield* listening(web, (socket) => serve_(socket, jobs));
     return unit;
@@ -141,15 +146,16 @@ const run = (web: Refined<Int, "Port">, database: Refined<Int, "Port">, login: L
 
 export const main: Main = Do(function* () {
   const web = yield* setting("PORT", "8080");
+  const host = yield* setting("PGHOST", "127.0.0.1");
   const database = yield* setting("PGPORT", "5432");
   const user = yield* setting("PGUSER", "notes");
-  const password = yield* setting("PGPASSWORD", "");
+  const password = secret(yield* setting("PGPASSWORD", ""));
   const name = yield* setting("PGDATABASE", "notes");
   yield* match(portOf(web, 8080), {
     none: () => print("PORT is not a port"),
     some: (w) => match(portOf(database, 5432), {
       none: () => print("PGPORT is not a port"),
-      some: (d) => run(w.value, d.value, { user: user, password: password, database: name })
+      some: (d) => run(w.value, host, d.value, { user: user, password: password, database: name })
         .recover((e) => print(`cannot serve: ${describe(e)}`)),
     }),
   });
