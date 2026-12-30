@@ -3,6 +3,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -114,6 +115,14 @@ func (e *emitter) expr(n *node, want *Type) (string, *Type) {
 			left, lt = l, rt_
 		}
 		if op == "/" {
+			// Direct native float division when divisor is a finite non-zero literal and
+			// numerator is not a compile-time float64 literal (avoids Go constant-overflow errors
+			// while eliminating rt.Quotient calls in hot numeric code like math_cordic).
+			if n.kids[2].kind == kNumber && !strings.HasPrefix(left, "float64(") {
+				if v, err := strconv.ParseFloat(strings.ReplaceAll(n.kids[2].text, "_", ""), 64); err == nil && v != 0 && !math.IsNaN(v) && !math.IsInf(v, 0) {
+					return "(" + left + " / " + right + ")", lt
+				}
+			}
 			// floating division by zero is a value here, not a Go compile error
 			return "rt.Quotient(" + left + ", " + right + ")", lt
 		}
@@ -824,9 +833,9 @@ func (e *emitter) property(n *node, want *Type) (string, *Type) {
 	case t.K == tUnion && name == "tag":
 		return "rt.TagOf(" + code + ")", simple(tString)
 	case t.K == tUnion:
-		if access, ft, ok := e.common(code, t, name); ok {
-			return access, ft
-		}
+		// Prefer exact single-variant narrowing before multi-variant `e.common` so
+		// narrowed union accesses (e.g. `p.l` narrowed to `Expr__mul`) emit direct
+		// `code.(Variant).Field` instead of a multi-case IIFE `switch`.
 		if v, nt := e.narrowed(object, t); v != nil {
 			if i := slices.IndexFunc(v.fields, func(f field) bool { return f.ts == name }); i >= 0 {
 				u := e.unionByName(t.Name)
@@ -835,6 +844,9 @@ func (e *emitter) property(n *node, want *Type) (string, *Type) {
 				}
 				return code + ".(" + nt.String() + ")." + exported(name), substitute(v.fields[i].typ, u.params, t.Args)
 			}
+		}
+		if access, ft, ok := e.common(code, t, name); ok {
+			return access, ft
 		}
 		return e.fail(n, "use match to look inside a union: not every case has `%s`", name)
 	case t.K == tAny && name == "tag":
@@ -1044,7 +1056,9 @@ func (e *emitter) common(code string, t *Type, name string) (string, *Type, bool
 	if u.nilLeaf {
 		return code + "." + exported(name), ft, true
 	}
-	if len(having) == 1 && len(u.variants) == 1 {
+	if len(having) == 1 {
+		// Single-variant narrowed union field access: direct Go interface assertion avoids
+		// emitting an IIFE + switch + any() re-boxing + rt.Unreachable() on every access.
 		return code + ".(" + variantType(having[0]) + ")." + exported(name), ft, true
 	}
 	var b strings.Builder

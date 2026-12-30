@@ -144,6 +144,32 @@ var copies = map[string]bool{"ReversePrefix": true, "RotateLeftPrefix": true, "S
 // methods of the library's other types that always give a list of its own
 var builds = map[string]bool{"ToList": true, "Keys": true, "KeysBetween": true}
 
+// rtBorrowsArgs lists `lang/rt` functions that only read their arguments and never retain
+// any backing slice/tree pointer after returning. Treating their arguments as `borrowed`
+// instead of `kept` unlocks in-place ownership across Idris `Vec.check(i)` (`rt.CheckIndex`),
+// structural equality/formatting (`rt.Equal`, `rt.Show`), joins, and numeric compute kernels.
+var rtBorrowsArgs = map[string]bool{
+	"CheckIndex":   true,
+	"Equal":        true,
+	"Show":         true,
+	"Join":         true,
+	"SumInts":      true,
+	"SumFloats":    true,
+	"Minimum":      true,
+	"Maximum":      true,
+	"DotProduct":   true,
+	"L2Norm":       true,
+	"PrefixSums":   true,
+	"Mean":         true,
+	"Variance":     true,
+	"Histogram":    true,
+	"PackBytes":    true,
+	"SearchSorted": true,
+	"SortInts":     true,
+	"SortFloats":   true,
+	"SameLength":   true,
+}
+
 // inPlaceMutates are void accumulator methods emitted by Stage 2's `accumulators` /
 // `preallocate` passes (`Push`, `PushAll`, `Reserve`, `Put`). They mutate the receiver's
 // private storage without creating any external alias, so subsequent loop iterations or
@@ -556,9 +582,14 @@ func (f *flow) call(x *ast.CallExpr, live liveSet) {
 		return
 	}
 	target := o.callee(x)
+	rtBorrow := target == nil && rtBorrowsArgs[rtFuncSelName(x.Fun)]
 	kinds := make([]useKind, len(x.Args))
 	partialBorrow := make([]bool, len(x.Args))
 	for i := range x.Args {
+		if rtBorrow {
+			kinds[i] = borrowed
+			continue
+		}
 		kinds[i] = kept
 		// Only a parameter whose lists this pass can follow can be said to borrow them.
 		if target != nil && i < len(target.params) {

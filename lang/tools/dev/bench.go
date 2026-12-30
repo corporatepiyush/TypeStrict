@@ -115,10 +115,15 @@ func jetstream(root string, args []string) error {
 	}
 	out := filepath.Join(root, ".build", "jetstream")
 	best := func(env []string, name string, args ...string) (time.Duration, string, string) {
+		runDir, err := os.MkdirTemp("", "tsbench-")
+		if err != nil {
+			return 0, "", err.Error()
+		}
+		defer os.RemoveAll(runDir)
 		var least time.Duration
 		var last string
 		for range runs {
-			r := execute(".", env, 600*time.Second, "", name, args...)
+			r := execute(runDir, env, 600*time.Second, "", name, args...)
 			if r.code != 0 || r.timedOut {
 				return 0, "", cut(strings.TrimSpace(r.stderr), 300)
 			}
@@ -201,16 +206,39 @@ func stats(stderr string) map[string]int64 {
 	return out
 }
 
-// told keeps the lines of Go's report that are about the program's own file.
+// gcReportLine parses one diagnostic line from `go build -gcflags="-m=2 -L -d=ssa/check_bce/debug=1"`.
+// Under `-L`, a location remapped by `//line` carries the real `.go` file in brackets:
+//
+//	@/15/foo.ts:12:5[/abs/path/main.go:88:12]: x escapes to heap
+//
+// Without `//line`, it is simply `path/main.go:88:12: message`.
+var gcReportLine = regexp.MustCompile(`^(?:[^\[\]]*\[)?([^\[\]]*\.go):(\d+):(\d+)\]?: (.*)$`)
+
+// told keeps the lines of Go's report that are about the program's own file,
+// normalizing `-L` bracketed `//line` prefixes to `rel:line:col: message`.
 func told(root, main, report string) []string {
 	rel, err := filepath.Rel(root, main)
 	if err != nil {
 		rel = main
 	}
+	rel = filepath.Clean(rel)
+	absMain := filepath.Clean(main)
+	if a, err := filepath.Abs(absMain); err == nil {
+		absMain = a
+	}
 	var out []string
 	for l := range strings.SplitSeq(report, "\n") {
-		if strings.HasPrefix(l, rel) || strings.HasPrefix(l, "./"+rel) || strings.HasPrefix(l, main) {
-			out = append(out, l)
+		m := gcReportLine.FindStringSubmatch(strings.TrimSpace(l))
+		if m == nil {
+			continue
+		}
+		file := filepath.Clean(m[1])
+		matched := file == rel || file == absMain || m[1] == "./"+rel || m[1] == main
+		if !matched && !filepath.IsAbs(file) {
+			matched = filepath.Clean(filepath.Join(root, file)) == absMain
+		}
+		if matched {
+			out = append(out, fmt.Sprintf("%s:%s:%s: %s", rel, m[2], m[3], m[4]))
 		}
 	}
 	return out
@@ -221,7 +249,7 @@ var escaping = regexp.MustCompile(`escapes to heap$|moved to heap`)
 
 // gosays asks Go's compiler for its account of a program: escapes, refusals to inline, bounds.
 func gosays(root, main string) (escapes, refused, bounds []string) {
-	said, _ := command(root, nil, "go", "build", "-o", os.DevNull, "-gcflags=-m=2 -d=ssa/check_bce", main)
+	said, _ := command(root, nil, "go", "build", "-o", os.DevNull, "-gcflags=-m=2 -L -d=ssa/check_bce/debug=1", main)
 	for _, l := range told(root, main, said) {
 		if strings.HasSuffix(l, "Found IsInBounds") || strings.HasSuffix(l, "Found IsSliceInBounds") {
 			bounds = append(bounds, l)

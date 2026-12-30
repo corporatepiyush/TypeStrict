@@ -47,11 +47,15 @@ func runExamples(root string, args []string) error {
 		case "--race":
 			r.race = true
 		case "--opt":
-			if i+1 < len(args) {
-				r.opts, chosen = strings.Split(args[i+1], ","), true
-				i++
+			if i+1 >= len(args) {
+				return fmt.Errorf("--opt requires a comma-separated value")
 			}
+			r.opts, chosen = strings.Split(args[i+1], ","), true
+			i++
 		default:
+			if strings.HasPrefix(args[i], "-") {
+				return fmt.Errorf("unknown flag %q", args[i])
+			}
 			wanted = append(wanted, args[i])
 		}
 	}

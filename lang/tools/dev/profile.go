@@ -6,6 +6,9 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"go/ast"
+	"go/parser"
+	gotoken "go/token"
 	"math"
 	"os"
 	"os/exec"
@@ -122,11 +125,40 @@ var (
 	linePrefix  = regexp.MustCompile(`^\S+:\d+:\d+: `)
 	whichFunc   = regexp.MustCompile(`cannot inline [^:]+:`)
 	closureRE   = regexp.MustCompile(`func\(\) [^{\n]+\{\n\s*(?:if|switch)`)
-	takesCtx    = regexp.MustCompile(`func\([^)]*ctx__ rt\.Env`)
-	funcLine    = regexp.MustCompile(`(?m)^func `)
 	cpuTotal    = regexp.MustCompile(`of ([\d.]+)(ms|s|mins) total`)
 	ownedCallRE = regexp.MustCompile(`\.\w+Owned\(`)
 )
+
+// countClosures parses generated Go code and accurately counts conditional IIFEs
+// (zero-argument function literals starting with if/switch) and all other function
+// literals without false positives from function types or negative subtraction drift.
+func countClosures(code string) (cond, other int) {
+	fset := gotoken.NewFileSet()
+	f, err := parser.ParseFile(fset, "", code, 0)
+	if err != nil {
+		return len(closureRE.FindAllString(code, -1)), 0
+	}
+	ast.Inspect(f, func(n ast.Node) bool {
+		fn, ok := n.(*ast.FuncLit)
+		if !ok {
+			return true
+		}
+		isCond := false
+		if fn.Type.Params != nil && len(fn.Type.Params.List) == 0 && fn.Body != nil && len(fn.Body.List) > 0 {
+			switch fn.Body.List[0].(type) {
+			case *ast.IfStmt, *ast.SwitchStmt, *ast.TypeSwitchStmt:
+				isCond = true
+			}
+		}
+		if isCond {
+			cond++
+		} else {
+			other++
+		}
+		return true
+	})
+	return cond, other
+}
 
 // pairs turns counts into the [text, count] lists the records hold.
 func pairs(counts []counted) [][]any {
@@ -165,8 +197,7 @@ func prepareProfile(root, langc, kind, src string) preparedProfile {
 	}
 	pp.rec.InPlace = len(ownedCallRE.FindAllString(code, -1))
 	pp.rec.GoLines = strings.Count(code, "\n")
-	pp.rec.ConditionalClosures = len(closureRE.FindAllString(code, -1))
-	pp.rec.OtherClosures = len(takesCtx.FindAllString(code, -1)) - len(funcLine.FindAllString(code, -1))
+	pp.rec.ConditionalClosures, pp.rec.OtherClosures = countClosures(code)
 	pp.rec.LoopsWithCheck = strings.Count(code, "rt.Check(")
 	program := filepath.Join(dir, "program")
 	if info, err := os.Stat(program); err == nil {

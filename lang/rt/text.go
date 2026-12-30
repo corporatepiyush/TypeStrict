@@ -19,7 +19,16 @@ func IndexOf(s, part string) Option[Int] {
 }
 
 // Slice is by characters, and shares the text it is cut from.
+// Keeps the common 1-char ASCII prefix check inlineable (e.g. radix trie edge dispatch)
+// while delegating general multi-character / UTF-8 slicing to sliceSlow.
 func Slice(s string, from, to Int) string {
+	if from == 0 && to == 1 && len(s) > 0 && s[0] < utf8.RuneSelf {
+		return s[:1]
+	}
+	return sliceSlow(s, from, to)
+}
+
+func sliceSlow(s string, from, to Int) string {
 	from = max(0, from)
 	if to <= from {
 		return ""

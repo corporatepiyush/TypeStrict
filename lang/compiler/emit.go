@@ -53,11 +53,12 @@ type emitter struct {
 	typeParams map[*Type][]string // of generic function signatures
 	globals    map[string]*Type   // signatures of specialisations, visible everywhere
 	kindFns    map[string]kindFunction
-	kindBound  map[string]*Type  // the kinds of the specialisation being written
-	monads     map[string]string // the constant that is each of the program's kinds' dictionary
-	current    string            // the top-level function being written
-	lastResort bool              // type arguments may now be read off what is held as `any`
-	data       dataRules         // which type parameters must be data
+	kindBound  map[string]*Type           // the kinds of the specialisation being written
+	monads     map[string]string          // the constant that is each of the program's kinds' dictionary
+	stateKinds map[string]*stateMonadSpec // user OwnKind monads proven to satisfy State<S, A> laws
+	current    string                     // the top-level function being written
+	lastResort bool                       // type arguments may now be read off what is held as `any`
+	data       dataRules                  // which type parameters must be data
 	queue      []specialisation
 	computed   map[string]bool // type names whose meaning only the checker can work out
 	values     map[string]bool // top-level value names
@@ -1468,7 +1469,7 @@ func emit(p *program, opt options) (code string, errors []string) {
 			code, errors = "", e.errors
 		}
 	}()
-	e = &emitter{program: p, natives: library, reg: newRegistry(), opt: opt, env: map[string]*Type{}, tparam: map[string]*Type{}, monads: map[string]string{}, converters: map[string]string{}, typeParams: map[*Type][]string{}, globals: map[string]*Type{}, kindFns: map[string]kindFunction{}, computed: map[string]bool{}, values: map[string]bool{}, schemas: map[string]*derivedSchema{}, judged: map[*node]bool{}, at: p.tree.root}
+	e = &emitter{program: p, natives: library, reg: newRegistry(), opt: opt, env: map[string]*Type{}, tparam: map[string]*Type{}, monads: map[string]string{}, stateKinds: map[string]*stateMonadSpec{}, converters: map[string]string{}, typeParams: map[*Type][]string{}, globals: map[string]*Type{}, kindFns: map[string]kindFunction{}, computed: map[string]bool{}, values: map[string]bool{}, schemas: map[string]*derivedSchema{}, judged: map[*node]bool{}, at: p.tree.root}
 	e.reg.natives = library
 	e.names = programNames(p.tree.root)
 	if opt.loops {
@@ -1526,8 +1527,8 @@ func emit(p *program, opt options) (code string, errors []string) {
 	// Function signatures first: they may call each other in any order.
 	circles := e.circles(values)
 	for _, d := range values {
-		if _, kind, ok := e.dictionaryOf(d); ok {
-			e.declareDictionary(d, kind)
+		if word, kind, ok := e.dictionaryOf(d); ok {
+			e.declareDictionary(d, word, kind)
 			continue
 		}
 		if v := d.kids[len(d.kids)-1]; v.kind == kArrowFn {

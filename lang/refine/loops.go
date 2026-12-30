@@ -1104,6 +1104,7 @@ func (r *refiner) flattenClosures(file *ast.File) {
 				// Work on a cloned slice header/backing array so deleting statements never zeroes
 				// tail slots of the live AST's b.List while subsequent iterations call walk(fn.Body).
 				list = slices.Clone(list)
+				revisits := 0
 				for i := 0; i < len(list); i++ {
 					switch s := list[i].(type) {
 					case *ast.ReturnStmt:
@@ -1148,6 +1149,10 @@ func (r *refiner) flattenClosures(file *ast.File) {
 							s.Results[0] = rep
 							list = slices.Insert(list, i, pre...)
 							i += len(pre)
+							if revisits < 32 {
+								revisits++
+								i--
+							}
 						}
 
 					case *ast.AssignStmt:
@@ -1155,9 +1160,11 @@ func (r *refiner) flattenClosures(file *ast.File) {
 							continue
 						}
 						var pre []ast.Stmt
+						changed := false
 						for k := range s.Rhs {
 							if rep, ok := r.hoistExprClosure(s.Rhs[k], &pre); ok {
 								s.Rhs[k] = rep
+								changed = true
 								// Conservative: stop scanning later RHS lanes in the same multi-assign
 								// because the hoisted closure itself might trap or call functions.
 								break
@@ -1166,9 +1173,15 @@ func (r *refiner) flattenClosures(file *ast.File) {
 								break
 							}
 						}
-						if len(pre) > 0 {
-							list = slices.Insert(list, i, pre...)
-							i += len(pre)
+						if changed {
+							if len(pre) > 0 {
+								list = slices.Insert(list, i, pre...)
+								i += len(pre)
+							}
+							if revisits < 32 {
+								revisits++
+								i--
+							}
 						}
 					}
 				}
@@ -1318,6 +1331,14 @@ func (r *refiner) hoistExprClosure(expr ast.Expr, pre *[]ast.Stmt) (ast.Expr, bo
 			r.counts["flattened-closures"]++
 			return litExpr, true
 		}
+		// Direct match 2a0: single-return parameterized immediate IIFE (e.g. Idris `withVec`:
+		// `(func(code rt.List[Instr]) R { return body })(arg)`). Beta-reducing it removes
+		// spurious closure capture of outer variables like `initAbs` / `initVM` / `initConst`
+		// so subsequent `inPlace` ownership analysis sees them directly!
+		if betaExpr, ok := r.betaReduceParamIIFE(callExpr, pre); ok {
+			r.counts["flattened-closures"]++
+			return betaExpr, true
+		}
 		if lit := immediate(callExpr); lit != nil && lit.Type.Results != nil && len(lit.Type.Results.List) == 1 {
 			// 2a. Trivial 1-return IIFE `func() T { return expr }()` -> `expr` directly!
 			if retExpr, ok := matchTrivialReturnLit(lit); ok {
@@ -1367,7 +1388,33 @@ func (r *refiner) hoistExprClosure(expr ast.Expr, pre *[]ast.Stmt) (ast.Expr, bo
 				r.counts["flattened-closures"]++
 				return ident(tmpName), true
 			}
-			// 2d. Multi-branch conditional IIFE `func() T { if c1 { return e1 }; ...; return en }()`.
+			// 2d. Single-if-else IIFE with optional init and local bindings (Stage-1 `match(opt, { some: (f) => ..., none: () => ... })`):
+			//     `func() T { if o := init; cond { ...; return e1 } else { ...; return e2 } }()`
+			//     Lowers cleanly to `var fc__k T; if o := init; cond { ...; fc__k = e1 } else { ...; fc__k = e2 }`
+			//     when neither branch contains nested returns, defer, or control transfers out of the IIFE.
+			if ifStmt, ok := matchInitIfElseBlockLit(lit); ok {
+				r.temps++
+				tmpName := "fc__" + strconv.Itoa(r.temps)
+				resType := lit.Type.Results.List[0].Type
+				decl := &ast.DeclStmt{Decl: &ast.GenDecl{
+					Tok: token.VAR,
+					Specs: []ast.Spec{&ast.ValueSpec{
+						Names: []*ast.Ident{ident(tmpName)},
+						Type:  resType,
+					}},
+				}}
+				thenList := ifStmt.Body.List
+				thenRet := thenList[len(thenList)-1].(*ast.ReturnStmt)
+				thenList[len(thenList)-1] = assign(tmpName, thenRet.Results[0])
+				elseBlock := ifStmt.Else.(*ast.BlockStmt)
+				elseList := elseBlock.List
+				elseRet := elseList[len(elseList)-1].(*ast.ReturnStmt)
+				elseList[len(elseList)-1] = assign(tmpName, elseRet.Results[0])
+				*pre = append(*pre, decl, ifStmt)
+				r.counts["flattened-closures"]++
+				return ident(tmpName), true
+			}
+			// 2e. Multi-branch conditional IIFE `func() T { if c1 { return e1 }; ...; return en }()`.
 			if branches, elseExpr, matched := matchCondChainLit(lit); matched {
 				r.temps++
 				tmpName := "fc__" + strconv.Itoa(r.temps)
@@ -1406,7 +1453,26 @@ func (r *refiner) hoistExprClosure(expr ast.Expr, pre *[]ast.Stmt) (ast.Expr, bo
 						return expr, true
 					}
 					if !r.isPureSideEffectFree(callExpr.Args[ai]) {
-						break
+						hasLater := false
+						for aj := ai + 1; aj < len(callExpr.Args); aj++ {
+							if exprHasImmediateIIFE(callExpr.Args[aj]) {
+								hasLater = true
+								break
+							}
+						}
+						if !hasLater {
+							break
+						}
+						r.temps++
+						tmp := "fl__" + strconv.Itoa(r.temps)
+						*pre = append(*pre, &ast.AssignStmt{
+							Lhs: []ast.Expr{ident(tmp)},
+							Tok: token.DEFINE,
+							Rhs: []ast.Expr{callExpr.Args[ai]},
+						})
+						callExpr.Args[ai] = ident(tmp)
+						r.counts["flattened-closures"]++
+						return expr, true
 					}
 				}
 			}
@@ -1417,31 +1483,80 @@ func (r *refiner) hoistExprClosure(expr ast.Expr, pre *[]ast.Stmt) (ast.Expr, bo
 					return expr, true
 				}
 				if !r.isPureSideEffectFree(callExpr.Args[ai]) {
-					break
+					hasLater := false
+					for aj := ai + 1; aj < len(callExpr.Args); aj++ {
+						if exprHasImmediateIIFE(callExpr.Args[aj]) {
+							hasLater = true
+							break
+						}
+					}
+					if !hasLater {
+						break
+					}
+					r.temps++
+					tmp := "fl__" + strconv.Itoa(r.temps)
+					*pre = append(*pre, &ast.AssignStmt{
+						Lhs: []ast.Expr{ident(tmp)},
+						Tok: token.DEFINE,
+						Rhs: []ast.Expr{callExpr.Args[ai]},
+					})
+					callExpr.Args[ai] = ident(tmp)
+					r.counts["flattened-closures"]++
+					return expr, true
 				}
 			}
 		}
 		return expr, false
 	}
-	// Composite literal fields: `m1__Run[S]{Set: func() S { ... }(), Seed: seed}` or `Attribute{Name: "genre", Value: func()...()}`.
+	// Composite literal fields: `m1__Run[S]{Set: func() S { ... }(), Seed: seed}` or `Cache{Items: c.Items.SetOwned(...), Hits: func()...()}`.
+	// When an earlier field is non-pure (e.g. `c.Items.SetOwned(...)` in `lru.touch`) and a
+	// later field contains a hoistable IIFE, hoist the earlier non-pure field expressions into
+	// temps in exact left-to-right order first so evaluation/trap order is 100% preserved!
 	if comp, ok := e.(*ast.CompositeLit); ok {
 		for ei := range comp.Elts {
+			var val ast.Expr
 			if kv, isKV := comp.Elts[ei].(*ast.KeyValueExpr); isKV {
-				if rep, hoisted := r.hoistExprClosure(kv.Value, pre); hoisted {
-					kv.Value = rep
-					return expr, true
-				}
-				if !r.isPureSideEffectFree(kv.Value) {
-					break
-				}
+				val = kv.Value
 			} else {
-				if rep, hoisted := r.hoistExprClosure(comp.Elts[ei], pre); hoisted {
+				val = comp.Elts[ei]
+			}
+			if rep, hoisted := r.hoistExprClosure(val, pre); hoisted {
+				if kv, isKV := comp.Elts[ei].(*ast.KeyValueExpr); isKV {
+					kv.Value = rep
+				} else {
 					comp.Elts[ei] = rep
-					return expr, true
 				}
-				if !r.isPureSideEffectFree(comp.Elts[ei]) {
+				return expr, true
+			}
+			if !r.isPureSideEffectFree(val) {
+				hasLater := false
+				for lj := ei + 1; lj < len(comp.Elts); lj++ {
+					lv := comp.Elts[lj]
+					if kv, isKV := lv.(*ast.KeyValueExpr); isKV {
+						lv = kv.Value
+					}
+					if exprHasImmediateIIFE(lv) {
+						hasLater = true
+						break
+					}
+				}
+				if !hasLater {
 					break
 				}
+				r.temps++
+				tmp := "fl__" + strconv.Itoa(r.temps)
+				*pre = append(*pre, &ast.AssignStmt{
+					Lhs: []ast.Expr{ident(tmp)},
+					Tok: token.DEFINE,
+					Rhs: []ast.Expr{val},
+				})
+				if kv, isKV := comp.Elts[ei].(*ast.KeyValueExpr); isKV {
+					kv.Value = ident(tmp)
+				} else {
+					comp.Elts[ei] = ident(tmp)
+				}
+				r.counts["flattened-closures"]++
+				return expr, true
 			}
 		}
 		return expr, false
@@ -1462,7 +1577,151 @@ func (r *refiner) hoistExprClosure(expr ast.Expr, pre *[]ast.Stmt) (ast.Expr, bo
 	return expr, false
 }
 
-// inlineReturnMonad lowers `return r.AndThen(func(x T) Result[U] { body })` and
+// exprHasImmediateIIFE reports whether e contains an immediate zero-arg `func() T { ... }()` call.
+func exprHasImmediateIIFE(e ast.Expr) bool {
+	found := false
+	ast.Inspect(e, func(n ast.Node) bool {
+		if found {
+			return false
+		}
+		if c, ok := n.(*ast.CallExpr); ok && immediate(c) != nil {
+			found = true
+			return false
+		}
+		return true
+	})
+	return found
+}
+
+// hoistLoopInvariants moves pure, trap-free, loop-invariant string calls (`rt.Length(s)` and
+// `rt.Slice(s, rt.Int(0), rt.Int(1))`) out of `for` loops when `s` is an outer variable never
+// mutated inside the loop (e.g. `patriciatrie.common` and `patriciatrie.startIndex`).
+func (r *refiner) hoistLoopInvariants(file *ast.File) {
+	for _, d := range file.Decls {
+		fn, ok := d.(*ast.FuncDecl)
+		if !ok || fn.Body == nil {
+			continue
+		}
+		eachListIn(fn.Body, func(list []ast.Stmt) []ast.Stmt {
+			list = slices.Clone(list)
+			for i := 0; i < len(list); i++ {
+				fs, ok := list[i].(*ast.ForStmt)
+				if !ok || fs.Body == nil || fs.Init != nil {
+					continue
+				}
+				blocked := r.modifiedOrLocalIn(fs)
+				type licmKey struct {
+					kind string
+					obj  types.Object
+				}
+				hoisted := map[licmKey]string{}
+				var pre []ast.Stmt
+
+				tryMatch := func(c *ast.CallExpr) (licmKey, bool) {
+					sel, ok := ast.Unparen(c.Fun).(*ast.SelectorExpr)
+					if !ok || !isRTPkg(r, sel.X) {
+						return licmKey{}, false
+					}
+					if sel.Sel.Name == "Length" && len(c.Args) == 1 {
+						if id, ok := ast.Unparen(c.Args[0]).(*ast.Ident); ok {
+							if obj := r.info.Uses[id]; obj != nil && !blocked[obj] {
+								return licmKey{"len", obj}, true
+							}
+						}
+					}
+					if sel.Sel.Name == "Slice" && len(c.Args) == 3 {
+						if id, ok := ast.Unparen(c.Args[0]).(*ast.Ident); ok &&
+							isIntConstExpr(c.Args[1], 0) && isIntConstExpr(c.Args[2], 1) {
+							if obj := r.info.Uses[id]; obj != nil && !blocked[obj] {
+								return licmKey{"first", obj}, true
+							}
+						}
+					}
+					return licmKey{}, false
+				}
+
+				var rw func(e ast.Expr) ast.Expr
+				rw = func(e ast.Expr) ast.Expr {
+					if e == nil {
+						return nil
+					}
+					if _, isLit := e.(*ast.FuncLit); isLit {
+						return e
+					}
+					walkExprChildren(e, rw)
+					c, ok := e.(*ast.CallExpr)
+					if !ok {
+						return e
+					}
+					key, ok := tryMatch(c)
+					if !ok {
+						return e
+					}
+					name, exists := hoisted[key]
+					if !exists {
+						r.temps++
+						name = "licm__" + strconv.Itoa(r.temps)
+						hoisted[key] = name
+						pre = append(pre, &ast.AssignStmt{
+							Lhs: []ast.Expr{ident(name)},
+							Tok: token.DEFINE,
+							Rhs: []ast.Expr{cloneExprPlain(c)},
+						})
+						r.counts["licm"]++
+					}
+					return ident(name)
+				}
+				if fs.Cond != nil {
+					fs.Cond = rw(fs.Cond)
+				}
+				rewriteNodeExprs(fs.Body, rw)
+				if len(pre) > 0 {
+					list = slices.Insert(list, i, pre...)
+					i += len(pre)
+				}
+			}
+			return list
+		})
+	}
+}
+
+func (r *refiner) modifiedOrLocalIn(n ast.Node) map[types.Object]bool {
+	out := map[types.Object]bool{}
+	ast.Inspect(n, func(m ast.Node) bool {
+		switch x := m.(type) {
+		case *ast.Ident:
+			if def := r.info.Defs[x]; def != nil {
+				out[def] = true
+			}
+		case *ast.AssignStmt:
+			for i, l := range x.Lhs {
+				o := r.object(l)
+				if o == nil {
+					continue
+				}
+				// Ignore pure TCO self-assignments `a__ = a__` (before tidy removes them).
+				if x.Tok == token.ASSIGN && len(x.Lhs) == len(x.Rhs) && r.object(x.Rhs[i]) == o {
+					continue
+				}
+				out[o] = true
+			}
+		case *ast.IncDecStmt:
+			if o := r.object(x.X); o != nil {
+				out[o] = true
+			}
+		case *ast.UnaryExpr:
+			if x.Op == token.AND {
+				if o := r.object(x.X); o != nil {
+					out[o] = true
+				}
+			}
+		}
+		return true
+	})
+	return out
+}
+
+// inlineReturnMonad lowers `return r.AndThen(func(x T) Result[U]/Option[U] { body })` and
 // `return r.Map(func(x T) U { return expr })` into a scoped block without a closure.
 func (r *refiner) inlineReturnMonad(retExpr ast.Expr, fnRetType types.Type) ast.Stmt {
 	callExpr, ok := ast.Unparen(retExpr).(*ast.CallExpr)
@@ -1475,7 +1734,9 @@ func (r *refiner) inlineReturnMonad(retExpr ast.Expr, fnRetType types.Type) ast.
 	}
 	recvType := r.info.TypeOf(sel.X)
 	callType := r.info.TypeOf(callExpr)
-	if !library(recvType, "Result") || !library(callType, "Result") || !types.Identical(callType, fnRetType) {
+	isResult := library(recvType, "Result") && library(callType, "Result")
+	isOption := library(recvType, "Option") && library(callType, "Option")
+	if (!isResult && !isOption) || !types.Identical(callType, fnRetType) {
 		return nil
 	}
 	lit, ok := ast.Unparen(callExpr.Args[0]).(*ast.FuncLit)
@@ -1490,12 +1751,11 @@ func (r *refiner) inlineReturnMonad(retExpr ast.Expr, fnRetType types.Type) ast.
 	r.temps++
 	rName := "mr__" + strconv.Itoa(r.temps)
 
-	// Extract U type AST from `rt.Result[U]` (for AndThen) or lit result type (for Map).
+	// Extract U type AST from `rt.Result[U]`/`rt.Option[U]` (for AndThen) or lit result type (for Map).
 	var uType ast.Expr
 	if sel.Sel.Name == "Map" {
 		uType = lit.Type.Results.List[0].Type
 	} else {
-		// lit result is `rt.Result[U]` -> IndexExpr.Index is U.
 		if idx, ok := ast.Unparen(lit.Type.Results.List[0].Type).(*ast.IndexExpr); ok {
 			uType = idx.Index
 		} else {
@@ -1503,21 +1763,35 @@ func (r *refiner) inlineReturnMonad(retExpr ast.Expr, fnRetType types.Type) ast.
 		}
 	}
 
-	errCheck := &ast.IfStmt{
-		Cond: &ast.SelectorExpr{X: ident(rName), Sel: ident("IsErr")},
-		Body: &ast.BlockStmt{List: []ast.Stmt{
-			&ast.ReturnStmt{Results: []ast.Expr{
-				&ast.CallExpr{
-					Fun:  &ast.IndexExpr{X: &ast.SelectorExpr{X: ident("rt"), Sel: ident("Err")}, Index: cloneExprPlain(uType)},
-					Args: []ast.Expr{&ast.SelectorExpr{X: ident(rName), Sel: ident("Err")}},
-				},
+	var failCheck *ast.IfStmt
+	if isResult {
+		failCheck = &ast.IfStmt{
+			Cond: &ast.SelectorExpr{X: ident(rName), Sel: ident("IsErr")},
+			Body: &ast.BlockStmt{List: []ast.Stmt{
+				&ast.ReturnStmt{Results: []ast.Expr{
+					&ast.CallExpr{
+						Fun:  &ast.IndexExpr{X: &ast.SelectorExpr{X: ident("rt"), Sel: ident("Err")}, Index: cloneExprPlain(uType)},
+						Args: []ast.Expr{&ast.SelectorExpr{X: ident(rName), Sel: ident("Err")}},
+					},
+				}},
 			}},
-		}},
+		}
+	} else {
+		failCheck = &ast.IfStmt{
+			Cond: &ast.UnaryExpr{Op: token.NOT, X: &ast.SelectorExpr{X: ident(rName), Sel: ident("Some")}},
+			Body: &ast.BlockStmt{List: []ast.Stmt{
+				&ast.ReturnStmt{Results: []ast.Expr{
+					&ast.CallExpr{
+						Fun: &ast.IndexExpr{X: &ast.SelectorExpr{X: ident("rt"), Sel: ident("None")}, Index: cloneExprPlain(uType)},
+					},
+				}},
+			}},
+		}
 	}
 
 	stmts := []ast.Stmt{
 		&ast.AssignStmt{Lhs: []ast.Expr{ident(rName)}, Tok: token.DEFINE, Rhs: []ast.Expr{sel.X}},
-		errCheck,
+		failCheck,
 	}
 	if paramName != "_" {
 		stmts = append(stmts, &ast.AssignStmt{
@@ -1532,7 +1806,7 @@ func (r *refiner) inlineReturnMonad(retExpr ast.Expr, fnRetType types.Type) ast.
 		return &ast.BlockStmt{List: stmts}
 	}
 
-	// `Result.Map`: only inline single-return bodies so nested returns inside `lit` are wrapped cleanly.
+	// `Result.Map` / `Option.Map`: only inline single-return bodies so nested returns inside `lit` are wrapped cleanly.
 	if len(lit.Body.List) != 1 {
 		return nil
 	}
@@ -1540,9 +1814,13 @@ func (r *refiner) inlineReturnMonad(retExpr ast.Expr, fnRetType types.Type) ast.
 	if !ok || len(innerRet.Results) != 1 {
 		return nil
 	}
+	ctor := "Ok"
+	if isOption {
+		ctor = "Some"
+	}
 	stmts = append(stmts, &ast.ReturnStmt{Results: []ast.Expr{
 		&ast.CallExpr{
-			Fun:  &ast.IndexExpr{X: &ast.SelectorExpr{X: ident("rt"), Sel: ident("Ok")}, Index: cloneExprPlain(uType)},
+			Fun:  &ast.IndexExpr{X: &ast.SelectorExpr{X: ident("rt"), Sel: ident(ctor)}, Index: cloneExprPlain(uType)},
 			Args: []ast.Expr{innerRet.Results[0]},
 		},
 	}})
@@ -1780,12 +2058,233 @@ func (r *refiner) matchStraightLineLit(lit *ast.FuncLit) ([]ast.Stmt, ast.Expr, 
 }
 
 // matchInitCondLit matches `func() T { if o__ := initExpr; cond { return thenExpr }; return elseExpr }()`.
+// betaReduceParamIIFE lowers `(func(p1 T1, ...) R { stmts...; return expr })(a1, ...)` into
+// typed local bindings `var pb__1 T1 = a1; ...`, spliced prelude `stmts...` (with top-level
+// locals freshly renamed), and `expr` with every reference to `pi` renamed to `pb__i` via
+// `renameIdentObj` (including references inside nested FuncLits).
+// Always using fresh typed `var pb__N Ti = ai` bindings avoids variable capture,
+// shadowing, untyped-nil/constant type drift, and stale `r.info.Uses` across nested IIFEs;
+// subsequent `propagateCopies` folds trivial copies back away cleanly after re-typechecking.
+func (r *refiner) betaReduceParamIIFE(call *ast.CallExpr, pre *[]ast.Stmt) (ast.Expr, bool) {
+	lit, ok := ast.Unparen(call.Fun).(*ast.FuncLit)
+	if !ok || lit.Body == nil || len(lit.Body.List) == 0 || lit.Type.Params == nil || len(call.Args) == 0 || call.Ellipsis.IsValid() {
+		return nil, false
+	}
+	if lit.Type.Results == nil || len(lit.Type.Results.List) != 1 || len(lit.Type.Results.List[0].Names) != 0 {
+		return nil, false
+	}
+	ret, ok := lit.Body.List[len(lit.Body.List)-1].(*ast.ReturnStmt)
+	if !ok || len(ret.Results) != 1 {
+		return nil, false
+	}
+	// Require the return expression's Go type to match the call's result type so removing
+	// the FuncLit never alters expression typing (e.g. untyped nil/const widening to any).
+	retTV, hasRet := r.info.Types[ret.Results[0]]
+	callTV, hasCall := r.info.Types[call]
+	if !hasRet || !hasCall || retTV.Type == nil || callTV.Type == nil || !types.Identical(retTV.Type, callTV.Type) {
+		return nil, false
+	}
+	// If the body has statements before the final return, ensure none can early-exit
+	// (return/defer/break/continue/goto/label) outside nested FuncLits, and collect all
+	// top-level local declarations so we can rename them to fresh `pb__N` names before splicing.
+	prelude := lit.Body.List[:len(lit.Body.List)-1]
+	type localDef struct {
+		id  *ast.Ident
+		obj types.Object
+	}
+	var topLocals []localDef
+	for _, st := range prelude {
+		bad := false
+		ast.Inspect(st, func(n ast.Node) bool {
+			if bad {
+				return false
+			}
+			if _, isLit := n.(*ast.FuncLit); isLit {
+				return false
+			}
+			switch n.(type) {
+			case *ast.ReturnStmt, *ast.DeferStmt, *ast.BranchStmt, *ast.LabeledStmt:
+				bad = true
+				return false
+			}
+			return true
+		})
+		if bad {
+			return nil, false
+		}
+		switch s := st.(type) {
+		case *ast.AssignStmt:
+			if s.Tok == token.DEFINE {
+				for _, lhs := range s.Lhs {
+					id, isId := lhs.(*ast.Ident)
+					if !isId {
+						return nil, false
+					}
+					if id.Name == "_" {
+						continue
+					}
+					obj := r.info.Defs[id]
+					if obj == nil {
+						// Redeclaration of an existing name in a multi-var `:=`: skip beta-reduction.
+						return nil, false
+					}
+					topLocals = append(topLocals, localDef{id: id, obj: obj})
+				}
+			}
+		case *ast.DeclStmt:
+			gen, isGen := s.Decl.(*ast.GenDecl)
+			if !isGen || gen.Tok != token.VAR {
+				return nil, false
+			}
+			for _, spec := range gen.Specs {
+				vs, isVS := spec.(*ast.ValueSpec)
+				if !isVS {
+					return nil, false
+				}
+				for _, id := range vs.Names {
+					if id.Name == "_" {
+						continue
+					}
+					obj := r.info.Defs[id]
+					if obj == nil {
+						return nil, false
+					}
+					topLocals = append(topLocals, localDef{id: id, obj: obj})
+				}
+			}
+		}
+	}
+	type paramSpec struct {
+		id  *ast.Ident
+		typ ast.Expr
+	}
+	var params []paramSpec
+	for _, field := range lit.Type.Params.List {
+		if len(field.Names) == 0 {
+			return nil, false
+		}
+		if _, isVar := field.Type.(*ast.Ellipsis); isVar {
+			return nil, false
+		}
+		for _, name := range field.Names {
+			params = append(params, paramSpec{id: name, typ: field.Type})
+		}
+	}
+	if len(params) != len(call.Args) {
+		return nil, false
+	}
+	// Count uses of each parameter across the entire body (including nested FuncLits)
+	// so unused parameters do not emit dead `var pb__N` declarations.
+	paramObjs := make([]types.Object, len(params))
+	uses := make([]int, len(params))
+	objIdx := map[types.Object]int{}
+	for i, p := range params {
+		if p.id.Name == "_" {
+			continue
+		}
+		obj := r.info.Defs[p.id]
+		if obj == nil {
+			return nil, false
+		}
+		paramObjs[i] = obj
+		objIdx[obj] = i
+	}
+	ast.Inspect(lit.Body, func(n ast.Node) bool {
+		if id, ok := n.(*ast.Ident); ok {
+			if idx, found := objIdx[r.info.Uses[id]]; found {
+				uses[idx]++
+			}
+		}
+		return true
+	})
+	for i, p := range params {
+		arg := call.Args[i]
+		if p.id.Name == "_" || uses[i] == 0 {
+			if !r.isPureSideEffectFree(arg) {
+				*pre = append(*pre, &ast.AssignStmt{
+					Lhs: []ast.Expr{ident("_")},
+					Tok: token.ASSIGN,
+					Rhs: []ast.Expr{arg},
+				})
+			}
+			continue
+		}
+		r.temps++
+		tmp := "pb__" + strconv.Itoa(r.temps)
+		*pre = append(*pre, &ast.DeclStmt{
+			Decl: &ast.GenDecl{
+				Tok: token.VAR,
+				Specs: []ast.Spec{
+					&ast.ValueSpec{
+						Names:  []*ast.Ident{ident(tmp)},
+						Type:   p.typ,
+						Values: []ast.Expr{arg},
+					},
+				},
+			},
+		})
+		renameIdentObj(lit.Body, paramObjs[i], tmp, r.info)
+	}
+	for _, loc := range topLocals {
+		r.temps++
+		tmp := "pb__" + strconv.Itoa(r.temps)
+		loc.id.Name = tmp
+		renameIdentObj(lit.Body, loc.obj, tmp, r.info)
+	}
+	*pre = append(*pre, prelude...)
+	return ret.Results[0], true
+}
+
+// matchInitIfElseBlockLit matches `func() T { if [init;] cond { stmts...; return e1 } else { stmts...; return e2 } }()`
+// where neither branch has any inner `return`, `defer`, `break`, `continue`, or `goto` outside nested FuncLits.
+func matchInitIfElseBlockLit(lit *ast.FuncLit) (*ast.IfStmt, bool) {
+	if lit.Body == nil || len(lit.Body.List) != 1 {
+		return nil, false
+	}
+	ifStmt, ok := lit.Body.List[0].(*ast.IfStmt)
+	if !ok || ifStmt.Body == nil || len(ifStmt.Body.List) == 0 {
+		return nil, false
+	}
+	elseBlock, ok := ifStmt.Else.(*ast.BlockStmt)
+	if !ok || len(elseBlock.List) == 0 {
+		return nil, false
+	}
+	checkBranch := func(list []ast.Stmt) bool {
+		ret, ok := list[len(list)-1].(*ast.ReturnStmt)
+		if !ok || len(ret.Results) != 1 {
+			return false
+		}
+		bad := false
+		for _, s := range list[:len(list)-1] {
+			ast.Inspect(s, func(n ast.Node) bool {
+				if bad {
+					return false
+				}
+				if _, isLit := n.(*ast.FuncLit); isLit {
+					return false
+				}
+				switch n.(type) {
+				case *ast.ReturnStmt, *ast.DeferStmt, *ast.BranchStmt:
+					bad = true
+					return false
+				}
+				return true
+			})
+		}
+		return !bad
+	}
+	if !checkBranch(ifStmt.Body.List) || !checkBranch(elseBlock.List) {
+		return nil, false
+	}
+	return ifStmt, true
+}
+
 func matchInitCondLit(lit *ast.FuncLit) (initAssign *ast.AssignStmt, cond, thenExpr, elseExpr ast.Expr, ok bool) {
-	if lit.Body == nil || len(lit.Body.List) != 2 {
+	if lit.Body == nil || (len(lit.Body.List) != 1 && len(lit.Body.List) != 2) {
 		return nil, nil, nil, nil, false
 	}
 	ifStmt, isIf := lit.Body.List[0].(*ast.IfStmt)
-	if !isIf || ifStmt.Init == nil || ifStmt.Else != nil || len(ifStmt.Body.List) != 1 {
+	if !isIf || ifStmt.Init == nil || len(ifStmt.Body.List) != 1 {
 		return nil, nil, nil, nil, false
 	}
 	initA, isAssign := ifStmt.Init.(*ast.AssignStmt)
@@ -1796,9 +2295,29 @@ func matchInitCondLit(lit *ast.FuncLit) (initAssign *ast.AssignStmt, cond, thenE
 		return nil, nil, nil, nil, false
 	}
 	thenRet, okT := ifStmt.Body.List[0].(*ast.ReturnStmt)
-	elseRet, okE := lit.Body.List[1].(*ast.ReturnStmt)
-	if !okT || !okE || len(thenRet.Results) != 1 || len(elseRet.Results) != 1 {
+	if !okT || len(thenRet.Results) != 1 {
 		return nil, nil, nil, nil, false
+	}
+	var elseRet *ast.ReturnStmt
+	if len(lit.Body.List) == 2 {
+		if ifStmt.Else != nil {
+			return nil, nil, nil, nil, false
+		}
+		var okE bool
+		elseRet, okE = lit.Body.List[1].(*ast.ReturnStmt)
+		if !okE || len(elseRet.Results) != 1 {
+			return nil, nil, nil, nil, false
+		}
+	} else {
+		elseBlock, okB := ifStmt.Else.(*ast.BlockStmt)
+		if !okB || len(elseBlock.List) != 1 {
+			return nil, nil, nil, nil, false
+		}
+		var okE bool
+		elseRet, okE = elseBlock.List[0].(*ast.ReturnStmt)
+		if !okE || len(elseRet.Results) != 1 {
+			return nil, nil, nil, nil, false
+		}
 	}
 	return initA, ifStmt.Cond, thenRet.Results[0], elseRet.Results[0], true
 }

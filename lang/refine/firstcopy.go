@@ -279,6 +279,8 @@ func (r *refiner) copyOnce(fn *ast.FuncDecl, name string, p types.Object, allowe
 	var prelude []ast.Stmt
 	mine := ident("mine__" + name)
 	prelude = append(prelude, &ast.AssignStmt{Lhs: []ast.Expr{mine}, Tok: token.DEFINE, Rhs: []ast.Expr{ident("false")}})
+	var stackBufName string
+	var stackElemExpr ast.Expr
 	if !returnedP {
 		targetName = "cur__" + name
 		ast.Inspect(fn.Body, func(n ast.Node) bool {
@@ -292,12 +294,64 @@ func (r *refiner) copyOnce(fn *ast.FuncDecl, name string, p types.Object, allowe
 			Tok: token.DEFINE,
 			Rhs: []ast.Expr{ident(name)},
 		})
+		// OPT-M2: for non-escaping List copies of scalar/no-pointer element types (e.g.
+		// `fannkuch.flips` copying 9-element `List[Int]` 322k times), back copies <= 32
+		// elements on a fixed stack array `[32]T` for zero heap allocations.
+		if elemT := listElemType(p.Type()); isSmallStackElem(elemT) {
+			if ee := typeToASTExpr(elemT); ee != nil {
+				stackBufName = "buf__" + name
+				stackElemExpr = ee
+				prelude = append(prelude, &ast.DeclStmt{Decl: &ast.GenDecl{
+					Tok: token.VAR,
+					Specs: []ast.Spec{&ast.ValueSpec{
+						Names: []*ast.Ident{ident(stackBufName)},
+						Type:  &ast.ArrayType{Len: &ast.BasicLit{Kind: token.INT, Value: "32"}, Elt: cloneExprPlain(ee)},
+					}},
+				}})
+			}
+		}
 	}
 	guard := func() ast.Stmt {
-		return &ast.IfStmt{Cond: &ast.UnaryExpr{Op: token.NOT, X: mine}, Body: &ast.BlockStmt{List: []ast.Stmt{
-			&ast.AssignStmt{Lhs: []ast.Expr{ident(targetName)}, Tok: token.ASSIGN, Rhs: []ast.Expr{&ast.CallExpr{Fun: &ast.SelectorExpr{X: ident(targetName), Sel: ident("Clone")}}}},
-			&ast.AssignStmt{Lhs: []ast.Expr{mine}, Tok: token.ASSIGN, Rhs: []ast.Expr{ident("true")}},
-		}}}
+		cloneStmt := &ast.AssignStmt{Lhs: []ast.Expr{ident(targetName)}, Tok: token.ASSIGN, Rhs: []ast.Expr{&ast.CallExpr{Fun: &ast.SelectorExpr{X: ident(targetName), Sel: ident("Clone")}}}}
+		var copyBody []ast.Stmt
+		if stackBufName != "" {
+			fastAssign := &ast.AssignStmt{
+				Lhs: []ast.Expr{ident(targetName)},
+				Tok: token.ASSIGN,
+				Rhs: []ast.Expr{&ast.CompositeLit{
+					Type: &ast.IndexExpr{X: &ast.SelectorExpr{X: ident("rt"), Sel: ident("List")}, Index: cloneExprPlain(stackElemExpr)},
+					Elts: []ast.Expr{&ast.KeyValueExpr{
+						Key: ident("Items"),
+						Value: &ast.CallExpr{
+							Fun: ident("append"),
+							Args: []ast.Expr{
+								&ast.SliceExpr{X: ident(stackBufName), High: &ast.BasicLit{Kind: token.INT, Value: "0"}},
+								&ast.SelectorExpr{X: ident(targetName), Sel: ident("Items")},
+							},
+							Ellipsis: 1,
+						},
+					}},
+				}},
+			}
+			copyBody = []ast.Stmt{
+				&ast.IfStmt{
+					Cond: &ast.BinaryExpr{
+						X:  &ast.CallExpr{Fun: ident("len"), Args: []ast.Expr{&ast.SelectorExpr{X: ident(targetName), Sel: ident("Items")}}},
+						Op: token.LEQ,
+						Y:  &ast.CallExpr{Fun: ident("len"), Args: []ast.Expr{ident(stackBufName)}},
+					},
+					Body: &ast.BlockStmt{List: []ast.Stmt{fastAssign}},
+					Else: &ast.BlockStmt{List: []ast.Stmt{cloneStmt}},
+				},
+				&ast.AssignStmt{Lhs: []ast.Expr{mine}, Tok: token.ASSIGN, Rhs: []ast.Expr{ident("true")}},
+			}
+		} else {
+			copyBody = []ast.Stmt{
+				cloneStmt,
+				&ast.AssignStmt{Lhs: []ast.Expr{mine}, Tok: token.ASSIGN, Rhs: []ast.Expr{ident("true")}},
+			}
+		}
+		return &ast.IfStmt{Cond: &ast.UnaryExpr{Op: token.NOT, X: mine}, Body: &ast.BlockStmt{List: copyBody}}
 	}
 	before := func(list []ast.Stmt) []ast.Stmt {
 		for i := len(list) - 1; i >= 0; i-- {

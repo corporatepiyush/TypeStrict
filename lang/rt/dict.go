@@ -393,10 +393,16 @@ func (d *Dict[K, V]) put(n *dnode[K, V], k K, v V, change func(Option[V]) V) (le
 		if len(n.keys) <= dictWidth {
 			return n, divider, nil, true
 		}
-		half := len(n.keys) / 2
+		// Bias rightmost-edge splits (e.g. monotonic timestamps in LRU / sorted loads) so
+		// left leaves stay ~94% full and leaf splits/cutAt allocations drop nearly 2x, while
+		// keeping random inserts balanced at 50/50.
+		splitAt := len(n.keys) / 2
+		if i == len(n.keys)-1 {
+			splitAt = len(n.keys) - 2
+		}
 		other := &dnode[K, V]{owner: d.edit}
-		n.keys, other.keys = cutAt(n.keys, half)
-		n.vals, other.vals = cutAt(n.vals, half)
+		n.keys, other.keys = cutAt(n.keys, splitAt)
+		n.vals, other.vals = cutAt(n.vals, splitAt)
 		return n, other.keys[0], other, true
 	}
 	i := d.childFor(n, k)
@@ -464,13 +470,17 @@ func (d Dict[K, V]) insert(k K, v V, change func(Option[V]) V) Dict[K, V] {
 	return d
 }
 
-// drop_ removes a key that is known to be there, zeroing vacated slots for GC (`RT24`).
-func (d *Dict[K, V]) drop_(n *dnode[K, V], k K) *dnode[K, V] {
+// drop_ removes k in a single tree traversal, returning whether k was present and zeroing
+// vacated slots for GC (`RT24`). Leaves nodes completely untouched when k is absent.
+func (d *Dict[K, V]) drop_(n *dnode[K, V], k K) (*dnode[K, V], bool) {
 	if n.kids == nil {
-		if len(n.keys) == 1 {
-			return nil
+		i, found := d.search(n.keys, k)
+		if !found {
+			return n, false
 		}
-		i, _ := d.search(n.keys, k)
+		if len(n.keys) == 1 {
+			return nil, true
+		}
 		n = d.own(n)
 		last := len(n.keys) - 1
 		copy(n.keys[i:], n.keys[i+1:])
@@ -479,17 +489,20 @@ func (d *Dict[K, V]) drop_(n *dnode[K, V], k K) *dnode[K, V] {
 		var zeroV V
 		n.keys[last], n.vals[last] = zeroK, zeroV
 		n.keys, n.vals = n.keys[:last], n.vals[:last]
-		return n
+		return n, true
 	}
 	i := d.childFor(n, k)
-	child := d.drop_(n.kids[i], k)
+	child, found := d.drop_(n.kids[i], k)
+	if !found {
+		return n, false
+	}
 	if child == nil && len(n.kids) == 1 {
-		return nil
+		return nil, true
 	}
 	n = d.own(n)
 	if child != nil {
 		n.kids[i] = child
-		return n
+		return n, true
 	}
 	at := max(0, i-1)
 	lastK := len(n.keys) - 1
@@ -500,16 +513,19 @@ func (d *Dict[K, V]) drop_(n *dnode[K, V], k K) *dnode[K, V] {
 	n.keys[lastK] = zeroK
 	n.kids[lastC] = nil
 	n.keys, n.kids = n.keys[:lastK], n.kids[:lastC]
-	return n
+	return n, true
 }
 
-// RemoveOwned is Remove for an unshared dictionary.
+// RemoveOwned is Remove for an unshared dictionary (single-pass traversal).
 func (d Dict[K, V]) RemoveOwned(k K) Dict[K, V] {
-	if !d.Get(k).Some {
+	if d.root == nil {
 		return d
 	}
 	d.editing()
-	root := d.drop_(d.root, k)
+	root, found := d.drop_(d.root, k)
+	if !found {
+		return d
+	}
 	for root != nil && root.kids != nil && len(root.kids) == 1 {
 		root = root.kids[0]
 	}

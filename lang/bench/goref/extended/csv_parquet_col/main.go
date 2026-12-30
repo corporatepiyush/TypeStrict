@@ -87,7 +87,7 @@ func buildCsv(n int) []byte {
 		ts := int64(1700000000) + int64(i)*7 + int64((i*19)%21) - 10
 		amount := float64(100+((i*73+(i%11)*29)%19900)) / 4.0
 		latency := 0.125 + float64((i*53+(i%17)*19)%799)*0.25
-		active := ((i / 7) + (i / 19)) % 3 != 0
+		active := ((i/7)+(i/19))%3 != 0
 		buf = append(buf, '\n')
 		buf = append(buf, reg...)
 		buf = append(buf, ',')

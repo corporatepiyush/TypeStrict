@@ -159,6 +159,306 @@ func (r *refiner) fastReads(file *ast.File) {
 	}
 }
 
+// fastGetChecks runs after `propagateCopies` so Stage-1 pattern aliases (`e := t1; e.Value`)
+// have already collapsed into direct `t1.Value` reads, then lowers `if t := xs.Get(i); t.Some`
+// into direct `if uint64(i) < uint64(len(xs.Items))` indexing without copying `Option[T]`.
+func (r *refiner) fastGetChecks(file *ast.File) {
+	for _, decl := range file.Decls {
+		r.fastGetIf(decl)
+	}
+}
+
+// fastGetIf lowers `if t := xs.Get(i); t.Some { ... t.Value ... } else { ... }` into
+// `if uint64(i) < uint64(len(xs.Items)) { ... xs.Items[i] ... } else { ... }` when
+// `xs` and `i` are pure identifiers not mutated before the last read of `t`, avoiding
+// copying large `Option[T]` structs (e.g. 64B `Edge` in `patriciatrie.startIndex`) and
+// letting Go's SSA eliminate bounds checks on `xs.Items[i]`.
+func (r *refiner) fastGetIf(root ast.Node) {
+	ast.Inspect(root, func(n ast.Node) bool {
+		ifStmt, ok := n.(*ast.IfStmt)
+		if !ok || ifStmt.Init == nil || ifStmt.Body == nil {
+			return true
+		}
+		initA, ok := ifStmt.Init.(*ast.AssignStmt)
+		if !ok || initA.Tok != token.DEFINE || len(initA.Lhs) != 1 || len(initA.Rhs) != 1 {
+			return true
+		}
+		tId, ok := initA.Lhs[0].(*ast.Ident)
+		if !ok || tId.Name == "_" {
+			return true
+		}
+		tObj := r.info.Defs[tId]
+		if tObj == nil {
+			return true
+		}
+		// Match `if t.Some`
+		condSel, ok := ast.Unparen(ifStmt.Cond).(*ast.SelectorExpr)
+		if !ok || condSel.Sel.Name != "Some" || r.object(condSel.X) != tObj {
+			return true
+		}
+		// Match `xs.Get(idx)` where `xs` is `rt.List[T]` and both `xs`, `idx` are simple idents.
+		call, ok := ast.Unparen(initA.Rhs[0]).(*ast.CallExpr)
+		if !ok || len(call.Args) != 1 {
+			return true
+		}
+		getSel, ok := ast.Unparen(call.Fun).(*ast.SelectorExpr)
+		if !ok || getSel.Sel.Name != "Get" || !library(r.info.TypeOf(getSel.X), "List") {
+			return true
+		}
+		xsId, okX := ast.Unparen(getSel.X).(*ast.Ident)
+		idxId, okI := ast.Unparen(call.Args[0]).(*ast.Ident)
+		if !okX || !okI {
+			return true
+		}
+		xsObj, idxObj := r.object(xsId), r.object(idxId)
+		if xsObj == nil || idxObj == nil || xsObj == idxObj {
+			return true
+		}
+		// Collect `_ = t` discards in `Else` (Stage 1 emits `_ = t1` in unused branches until `tidy`).
+		var elseDiscards []*ast.AssignStmt
+		if ifStmt.Else != nil {
+			inElse := false
+			walk(ifStmt.Else, func(m ast.Node, parents []ast.Node) {
+				if inElse {
+					return
+				}
+				if id, ok := m.(*ast.Ident); ok && r.info.Uses[id] == tObj {
+					if len(parents) > 0 {
+						if a, okA := parents[len(parents)-1].(*ast.AssignStmt); okA && len(a.Lhs) == 1 && len(a.Rhs) == 1 && blank(a.Lhs[0]) && a.Rhs[0] == id {
+							elseDiscards = append(elseDiscards, a)
+							return
+						}
+					}
+					inElse = true
+				}
+			})
+			if inElse {
+				return true
+			}
+		}
+		// Inspect every statement in `ifStmt.Body`:
+		//  - `xs` must not be modified or shadowed anywhere in `ifStmt.Body`.
+		//  - Every use of `tObj` must be `t.Value`, a dead `_ = t` discard, or a dead alias
+		//    `e := t` (whose only use is `_ = e` after `propagateCopies` replaced `e.Value`).
+		//  - `idx` must not be modified/shadowed in or before the last statement referencing `tObj`.
+		deadAliasStmts := map[ast.Stmt]bool{}
+		deadAliasObjs := map[types.Object]bool{}
+		for _, st := range ifStmt.Body.List {
+			if a, ok := st.(*ast.AssignStmt); ok && a.Tok == token.DEFINE && len(a.Lhs) == 1 && len(a.Rhs) == 1 {
+				if lhs, okL := a.Lhs[0].(*ast.Ident); okL && lhs.Name != "_" && r.object(a.Rhs[0]) == tObj {
+					if aObj := r.info.Defs[lhs]; aObj != nil {
+						onlyDiscard := true
+						var discStmts []ast.Stmt
+						walk(ifStmt.Body, func(m ast.Node, parents []ast.Node) {
+							if !onlyDiscard {
+								return
+							}
+							if id, ok := m.(*ast.Ident); ok && r.info.Uses[id] == aObj {
+								if len(parents) > 0 {
+									if da, okDA := parents[len(parents)-1].(*ast.AssignStmt); okDA && len(da.Lhs) == 1 && len(da.Rhs) == 1 && blank(da.Lhs[0]) && da.Rhs[0] == id {
+										discStmts = append(discStmts, da)
+										return
+									}
+								}
+								onlyDiscard = false
+							}
+						})
+						if onlyDiscard {
+							deadAliasStmts[a] = true
+							deadAliasObjs[aObj] = true
+							for _, ds := range discStmts {
+								deadAliasStmts[ds] = true
+							}
+						}
+					}
+				}
+			}
+		}
+		lastUseStmt := -1
+		unsafe := false
+		for si, st := range ifStmt.Body.List {
+			if deadAliasStmts[st] {
+				continue
+			}
+			usesT := false
+			walk(st, func(m ast.Node, parents []ast.Node) {
+				if unsafe {
+					return
+				}
+				switch x := m.(type) {
+				case *ast.Ident:
+					if r.info.Uses[x] == tObj {
+						if len(parents) > 0 {
+							if da, okDA := parents[len(parents)-1].(*ast.AssignStmt); okDA && len(da.Lhs) == 1 && len(da.Rhs) == 1 && blank(da.Lhs[0]) && da.Rhs[0] == x {
+								deadAliasStmts[da] = true
+								return
+							}
+						}
+						usesT = true
+						if inside[*ast.FuncLit](parents) || inside[*ast.ForStmt](parents) || inside[*ast.RangeStmt](parents) {
+							unsafe = true
+							return
+						}
+						if len(parents) == 0 {
+							unsafe = true
+							return
+						}
+						sel, isSel := parents[len(parents)-1].(*ast.SelectorExpr)
+						if !isSel || sel.X != x || sel.Sel.Name != "Value" {
+							unsafe = true
+							return
+						}
+						// Do not allow taking address of `t.Value` (`&t.Value`) or assigning to `t.Value`.
+						if len(parents) >= 2 {
+							if u, isU := parents[len(parents)-2].(*ast.UnaryExpr); isU && u.Op == token.AND {
+								unsafe = true
+								return
+							}
+							if a, isA := parents[len(parents)-2].(*ast.AssignStmt); isA {
+								for _, l := range a.Lhs {
+									if l == sel {
+										unsafe = true
+										return
+									}
+								}
+							}
+						}
+					} else if def := r.info.Defs[x]; def != nil && !deadAliasObjs[def] && (x.Name == xsId.Name || x.Name == idxId.Name) {
+						unsafe = true
+					}
+				case *ast.AssignStmt:
+					for i, l := range x.Lhs {
+						o := r.object(l)
+						if o == nil {
+							continue
+						}
+						if x.Tok == token.ASSIGN && len(x.Lhs) == len(x.Rhs) && r.object(x.Rhs[i]) == o {
+							continue
+						}
+						if o == xsObj {
+							unsafe = true
+						}
+					}
+				case *ast.UnaryExpr:
+					if x.Op == token.AND {
+						if o := r.object(x.X); o == xsObj || o == idxObj {
+							unsafe = true
+						}
+					}
+				}
+			})
+			if unsafe {
+				return true
+			}
+			if usesT {
+				lastUseStmt = si
+			}
+		}
+		if lastUseStmt >= 0 {
+			checkNoIdxWrite := func(node ast.Node) {
+				if node == nil || unsafe {
+					return
+				}
+				ast.Inspect(node, func(m ast.Node) bool {
+					if unsafe {
+						return false
+					}
+					switch x := m.(type) {
+					case *ast.AssignStmt:
+						for i, l := range x.Lhs {
+							o := r.object(l)
+							if o == idxObj && !(x.Tok == token.ASSIGN && len(x.Lhs) == len(x.Rhs) && r.object(x.Rhs[i]) == o) {
+								unsafe = true
+							}
+						}
+					case *ast.IncDecStmt:
+						if r.object(x.X) == idxObj {
+							unsafe = true
+						}
+					}
+					return !unsafe
+				})
+			}
+			for si := 0; si <= lastUseStmt; si++ {
+				st := ifStmt.Body.List[si]
+				if deadAliasStmts[st] {
+					continue
+				}
+				if si == lastUseStmt {
+					// If `t` is read only inside `subIf.Cond` (not its Body/Else), mutating `idx`
+					// in Body/Else (e.g. TCO `i__ = i__.Add(1)` in `patriciatrie.startIndex`) runs
+					// strictly after `xs.Items[idx]` is evaluated.
+					if subIf, okIf := st.(*ast.IfStmt); okIf && !r.uses(subIf.Body, tObj) && !r.uses(subIf.Else, tObj) {
+						checkNoIdxWrite(subIf.Init)
+						checkNoIdxWrite(subIf.Cond)
+						continue
+					}
+				}
+				checkNoIdxWrite(st)
+			}
+		}
+		if unsafe {
+			return true
+		}
+		// Remove dead `_ = t` / `e := t` / `_ = e` statements before dropping `t` from Init.
+		if len(deadAliasStmts) > 0 {
+			out := make([]ast.Stmt, 0, len(ifStmt.Body.List))
+			for _, st := range ifStmt.Body.List {
+				if !deadAliasStmts[st] {
+					out = append(out, st)
+				}
+			}
+			ifStmt.Body.List = out
+		}
+		if len(elseDiscards) > 0 {
+			discSet := map[ast.Stmt]bool{}
+			for _, da := range elseDiscards {
+				discSet[da] = true
+			}
+			eachListIn(ifStmt.Else, func(list []ast.Stmt) []ast.Stmt {
+				out := make([]ast.Stmt, 0, len(list))
+				for _, st := range list {
+					if !discSet[st] {
+						out = append(out, st)
+					}
+				}
+				return out
+			})
+		}
+		// Rewrite `if t := xs.Get(idx); t.Some` -> `if uint64(idx) < uint64(len(xs.Items))`
+		// and replace every `t.Value` in `ifStmt.Body` with `xs.Items[idx]`.
+		ifStmt.Init = nil
+		ifStmt.Cond = &ast.BinaryExpr{
+			X:  &ast.CallExpr{Fun: ident("uint64"), Args: []ast.Expr{ident(idxId.Name)}},
+			Op: token.LSS,
+			Y: &ast.CallExpr{
+				Fun: ident("uint64"),
+				Args: []ast.Expr{&ast.CallExpr{
+					Fun:  ident("len"),
+					Args: []ast.Expr{&ast.SelectorExpr{X: ident(xsId.Name), Sel: ident("Items")}},
+				}},
+			},
+		}
+		var repT func(e ast.Expr) ast.Expr
+		repT = func(e ast.Expr) ast.Expr {
+			if e == nil {
+				return nil
+			}
+			if sel, ok := e.(*ast.SelectorExpr); ok && sel.Sel.Name == "Value" && r.object(sel.X) == tObj {
+				return &ast.IndexExpr{
+					X:     &ast.SelectorExpr{X: ident(xsId.Name), Sel: ident("Items")},
+					Index: ident(idxId.Name),
+				}
+			}
+			walkExprChildren(e, repT)
+			return e
+		}
+		rewriteNodeExprs(ifStmt.Body, repT)
+		r.counts["fast-reads"]++
+		return true
+	})
+}
+
 func (r *refiner) isIdentityFuncLit(lit *ast.FuncLit) bool {
 	if lit.Body == nil || len(lit.Body.List) != 1 || lit.Type.Params == nil || len(lit.Type.Params.List) != 1 || len(lit.Type.Params.List[0].Names) != 1 {
 		return false

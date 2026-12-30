@@ -218,8 +218,8 @@ func combine(_ string, args []string) error {
 	out, size := args[0], 6
 	if len(args) > 1 {
 		n, err := strconv.Atoi(args[1])
-		if err != nil {
-			return err
+		if err != nil || n < 1 {
+			return fmt.Errorf("combine group size must be a positive integer, got %q", args[1])
 		}
 		size = n
 	}

@@ -95,7 +95,11 @@ func accept(root string, args []string) error {
 		fmt.Println("FAIL generated files\n" + head(out, 20))
 		failed++
 	}
-	if out, err := command(root, nil, filepath.Join(root, "node_modules", ".bin", "tsc"), "-p", "../tsconfig.json", "--pretty", "false"); err != nil {
+	tsc := os.Getenv("TSC")
+	if tsc == "" {
+		tsc = filepath.Join(root, "node_modules", ".bin", "tsc")
+	}
+	if out, err := command(root, nil, tsc, "-p", "../tsconfig.json", "--pretty", "false"); err != nil {
 		fmt.Println("FAIL plain tsc\n" + head(out, 20))
 		failed++
 	}

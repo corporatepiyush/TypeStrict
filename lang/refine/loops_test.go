@@ -186,3 +186,29 @@ func dictAndFloat(d rt.Dict[rt.Int, rt.Int], x float64) rt.Int {
 		t.Fatalf("expected d.GetOr rewrite:\n%s", code)
 	}
 }
+
+func TestBetaReduceParamIIFENestedClosure(t *testing.T) {
+	code, counts := refineSource(t, `
+func nestedVec(a rt.List[rt.Int]) rt.Int {
+	return (func(x rt.List[rt.Int]) rt.Int {
+		return (func(y rt.List[rt.Int]) rt.Int {
+			return rt.SameLength(x, y).Map(func(v rt.List[rt.Int]) rt.Int {
+				return v.Len()
+			}).OrElse(rt.Int(-1))
+		})(a.Reverse())
+	})(a)
+}
+
+func wrapClosure(s func(rt.Int) string) func(any) string {
+	return func(f__ func(rt.Int) string) func(any) string {
+		return func(a0 any) string { return f__(a0.(rt.Int)) }
+	}(s)
+}
+`)
+	if counts["rejected"] != 0 {
+		t.Fatalf("expected zero rejected passes, counts=%v\n%s", counts, code)
+	}
+	if strings.Contains(code, "func(x rt.List") || strings.Contains(code, "func(y rt.List") || strings.Contains(code, "func(f__ ") {
+		t.Fatalf("expected parameterized IIFEs beta-reduced cleanly:\n%s", code)
+	}
+}

@@ -50,14 +50,14 @@ func mkLit(n int64) *Expr {
 	}
 }
 
-func mkCoef(v float64) *Expr   { return &Expr{Tag: TagCoef, V: v} }
-func mkNeg(e *Expr) *Expr      { return &Expr{Tag: TagNeg, L: e} }
-func mkAdd(l, r *Expr) *Expr   { return &Expr{Tag: TagAdd, L: l, R: r} }
-func mkSub(l, r *Expr) *Expr   { return &Expr{Tag: TagSub, L: l, R: r} }
-func mkMul(l, r *Expr) *Expr   { return &Expr{Tag: TagMul, L: l, R: r} }
-func mkSin(e *Expr) *Expr      { return &Expr{Tag: TagSin, L: e} }
-func mkCos(e *Expr) *Expr      { return &Expr{Tag: TagCos, L: e} }
-func mkExp(e *Expr) *Expr      { return &Expr{Tag: TagExp, L: e} }
+func mkCoef(v float64) *Expr { return &Expr{Tag: TagCoef, V: v} }
+func mkNeg(e *Expr) *Expr    { return &Expr{Tag: TagNeg, L: e} }
+func mkAdd(l, r *Expr) *Expr { return &Expr{Tag: TagAdd, L: l, R: r} }
+func mkSub(l, r *Expr) *Expr { return &Expr{Tag: TagSub, L: l, R: r} }
+func mkMul(l, r *Expr) *Expr { return &Expr{Tag: TagMul, L: l, R: r} }
+func mkSin(e *Expr) *Expr    { return &Expr{Tag: TagSin, L: e} }
+func mkCos(e *Expr) *Expr    { return &Expr{Tag: TagCos, L: e} }
+func mkExp(e *Expr) *Expr    { return &Expr{Tag: TagExp, L: e} }
 
 func evalExpr(e *Expr, x float64) float64 {
 	switch e.Tag {

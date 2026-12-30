@@ -1718,7 +1718,9 @@ func (b *bceState) walkFor(x *ast.ForStmt, env rangeEnv, rel *relEnv, localMin m
 	if x.Post != nil {
 		b.walkStmt(x.Post, cloneEnv(env), rel.clone(), maps.Clone(localMin))
 	}
-	// Emit trap-free `_ = xs.Items[maxIdx]` before the loop when `minLen[xs] > maxIdx`!
+	// Emit trap-free `_ = xs.Items[maxIdx]` before the loop when `minLen[xs] > maxIdx`,
+	// plus dynamic `if bound > 0 { _ = xs.Items[bound-1] }` when `bound <= len(xs)` is
+	// proven for loop-invariant `xs` and `bound` (e.g. `quicksort.sift`).
 	var hints []ast.Stmt
 	for obj, maxIdx := range maxAccessed {
 		if !mod[obj] || !b.listModifiedLengthIn(x.Body, obj) {
@@ -1733,6 +1735,49 @@ func (b *bceState) walkFor(x *ast.ForStmt, env rangeEnv, rel *relEnv, localMin m
 				})
 				b.r.counts["bce-hint"]++
 			}
+		}
+	}
+	// Dynamic upper-bound BCE hint: if a loop-invariant list `lv` is indexed inside the loop
+	// and a loop-invariant variable `bv` satisfies `bv <= len(lv)` (and `lv` didn't already get
+	// a constant hint), emit `if bv > 0 { _ = lv.Items[bv-1] }` so Go's SSA proves len >= bv.
+	indexedLists := map[types.Object]bool{}
+	ast.Inspect(x.Body, func(n ast.Node) bool {
+		if ix, ok := n.(*ast.IndexExpr); ok {
+			if sel, ok := ast.Unparen(ix.X).(*ast.SelectorExpr); ok && sel.Sel.Name == "Items" {
+				if lo := b.r.object(sel.X); lo != nil {
+					indexedLists[lo] = true
+				}
+			}
+		}
+		return true
+	})
+	hintedDynamic := map[types.Object]bool{}
+	for bv, lists := range rel.le {
+		if mod[bv] {
+			continue
+		}
+		for lv := range lists {
+			if !indexedLists[lv] || hintedDynamic[lv] {
+				continue
+			}
+			if mod[lv] && b.listModifiedLengthIn(x.Body, lv) {
+				continue
+			}
+			hintedDynamic[lv] = true
+			hints = append(hints, &ast.IfStmt{
+				Cond: &ast.BinaryExpr{X: ident(bv.Name()), Op: token.GTR, Y: &ast.BasicLit{Kind: token.INT, Value: "0"}},
+				Body: &ast.BlockStmt{List: []ast.Stmt{
+					&ast.AssignStmt{
+						Lhs: []ast.Expr{ident("_")},
+						Tok: token.ASSIGN,
+						Rhs: []ast.Expr{&ast.IndexExpr{
+							X:     &ast.SelectorExpr{X: ident(lv.Name()), Sel: ident("Items")},
+							Index: &ast.BinaryExpr{X: ident(bv.Name()), Op: token.SUB, Y: &ast.BasicLit{Kind: token.INT, Value: "1"}},
+						}},
+					},
+				}},
+			})
+			b.r.counts["bce-hint"]++
 		}
 	}
 	return hints
@@ -2377,23 +2422,87 @@ func (b *bceState) inductiveLtLists(body *ast.BlockStmt, iv types.Object, entryE
 
 // ---- stackFilled: stack-promote small fixed-size zero-initialized rt.Filled(N, 0) ----
 
+// isSmallStackElem reports whether t is a pointer-free scalar type safe for small stack
+// scratch arrays (`[32]T` in `firstCopy`, loop-hoisted `[N]T` in `stackFilled`).
+func isSmallStackElem(t types.Type) bool {
+	if t == nil {
+		return false
+	}
+	switch u := t.Underlying().(type) {
+	case *types.Basic:
+		return u.Info()&(types.IsBoolean|types.IsInteger|types.IsFloat) != 0
+	}
+	return false
+}
+
+// isPureValueType reports whether t contains zero pointers, slices, maps, interfaces,
+// funcs, or channels anywhere (so returning a value of type t can never alias a local buffer).
+func isPureValueType(t types.Type) bool {
+	if t == nil {
+		return false
+	}
+	switch u := t.Underlying().(type) {
+	case *types.Basic:
+		return u.Info()&(types.IsBoolean|types.IsInteger|types.IsFloat) != 0
+	case *types.Struct:
+		for i := 0; i < u.NumFields(); i++ {
+			if !isPureValueType(u.Field(i).Type()) {
+				return false
+			}
+		}
+		return true
+	case *types.Array:
+		return isPureValueType(u.Elem())
+	}
+	return false
+}
+
 // stackFilled rewrites `rt.Filled(constN, zeroVal)` (where `1 <= constN <= 256` and `zeroVal`
 // is a compile-time zero literal like `rt.U32(0)`, `rt.Int(0)`, `float64(0)`, `false`, `""`)
 // directly into `rt.List[T]{Items: new([constN]T)[:]}`.
-// Because Go's escape analysis can see the constant array size `[constN]T` directly in the
-// caller (unlike inside generic `rt.Filled`), Go automatically stack-allocates non-escaping
-// fixed-size buffers (`crypto_sha1` 80×U32, `sha256` 64×U32, `crypto_aes` 16×Int) with ZERO
-// heap allocations, while still safely heap-allocating any buffer that escapes!
+//
+// Furthermore, when such a fixed-size scalar buffer is created inside a `for` loop and
+// consumed solely by a call chain whose outermost call returns a pointer-free value type
+// (e.g. `crypto_sha1.processBlocks` passing `filled(80, 0)` into `rounds(expand(loadBlock(...)))`
+// returning `State`), `stackFilled` hoists `var buf__sfK [N]T` before the `for` loop and
+// clears+reuses it each iteration — eliminating O(blocks) heap allocations completely!
 func (r *refiner) stackFilled(file *ast.File) {
-	var rw func(e ast.Expr) ast.Expr
-	rw = func(e ast.Expr) ast.Expr {
-		if e == nil {
-			return nil
+	// Index non-global-escaping top-level functions (functions that never write globals or launch closures/goroutines).
+	safeFn := map[types.Object]bool{}
+	for _, d := range file.Decls {
+		fn, ok := d.(*ast.FuncDecl)
+		if !ok || fn.Recv != nil || fn.Body == nil {
+			continue
 		}
-		walkExprChildren(e, rw)
-		c, ok := e.(*ast.CallExpr)
-		if !ok || len(c.Args) != 2 {
-			return e
+		obj := r.info.Defs[fn.Name]
+		if obj == nil {
+			continue
+		}
+		clean := true
+		ast.Inspect(fn.Body, func(n ast.Node) bool {
+			if !clean {
+				return false
+			}
+			switch x := n.(type) {
+			case *ast.FuncLit, *ast.GoStmt, *ast.SendStmt:
+				clean = false
+			case *ast.AssignStmt:
+				for _, l := range x.Lhs {
+					if o := r.object(l); o != nil && o.Parent() == r.pkgScope(fn) {
+						clean = false
+					}
+				}
+			}
+			return clean
+		})
+		if clean {
+			safeFn[obj] = true
+		}
+	}
+
+	matchZeroFilled := func(c *ast.CallExpr) (int64, types.Type, ast.Expr, bool) {
+		if len(c.Args) != 2 {
+			return 0, nil, nil, false
 		}
 		fun := ast.Unparen(c.Fun)
 		if ix, isIx := fun.(*ast.IndexExpr); isIx {
@@ -2401,22 +2510,124 @@ func (r *refiner) stackFilled(file *ast.File) {
 		}
 		sel, ok := fun.(*ast.SelectorExpr)
 		if !ok || sel.Sel.Name != "Filled" || !isRTPkg(r, sel.X) {
-			return e
+			return 0, nil, nil, false
 		}
-		// Check count is a constant in [1, 256].
 		st := &arithState{r: r}
 		n, _, neg, okN := st.constInt(c.Args[0])
 		if !okN || neg || n < 1 || n > 256 {
-			return e
+			return 0, nil, nil, false
 		}
-		// Check fill value is a zero literal or compile-time zero constant (`0`, `zeroU32`, `0.0`, `false`, `""`).
 		if !isZeroValExpr(st, c.Args[1]) {
-			return e
+			return 0, nil, nil, false
 		}
-		listT := r.info.TypeOf(c)
-		elemT := listElemType(listT)
+		elemT := listElemType(r.info.TypeOf(c))
 		elemExpr := typeToASTExpr(elemT)
 		if elemExpr == nil {
+			return 0, nil, nil, false
+		}
+		return n, elemT, elemExpr, true
+	}
+
+	// Pass 1: hoist loop-local temporary fixed-size scalar buffers consumed by pure value-returning chains.
+	for _, d := range file.Decls {
+		fn, ok := d.(*ast.FuncDecl)
+		if !ok || fn.Body == nil {
+			continue
+		}
+		eachListIn(fn.Body, func(list []ast.Stmt) []ast.Stmt {
+			list = slices.Clone(list)
+			for i := 0; i < len(list); i++ {
+				fs, ok := list[i].(*ast.ForStmt)
+				if !ok || fs.Body == nil {
+					continue
+				}
+				var hoisted []ast.Stmt
+				// Walk statements inside fs.Body (skipping nested FuncLits) looking for safe hoist targets.
+				var visitList func(stmts []ast.Stmt) []ast.Stmt
+				visitList = func(stmts []ast.Stmt) []ast.Stmt {
+					stmts = slices.Clone(stmts)
+					for si := 0; si < len(stmts); si++ {
+						switch st := stmts[si].(type) {
+						case *ast.IfStmt:
+							if st.Body != nil {
+								st.Body.List = visitList(st.Body.List)
+							}
+							if eb, ok := st.Else.(*ast.BlockStmt); ok {
+								eb.List = visitList(eb.List)
+							}
+						case *ast.BlockStmt:
+							st.List = visitList(st.List)
+						case *ast.AssignStmt:
+							if len(st.Rhs) == 0 {
+								continue
+							}
+							// Check each RHS expression for a single safe-hoist Filled call inside a value-returning call chain.
+							var clears []ast.Stmt
+							for ri := range st.Rhs {
+								if c := findHoistableFilledInCall(r, st.Rhs[ri], safeFn, matchZeroFilled); c != nil {
+									n, elemT, elemExpr, ok := matchZeroFilled(c)
+									if !ok || !isSmallStackElem(elemT) {
+										continue
+									}
+									r.temps++
+									bufName := "buf__sf" + strconv.Itoa(r.temps)
+									nLit := &ast.BasicLit{Kind: token.INT, Value: strconv.FormatInt(n, 10)}
+									hoisted = append(hoisted, &ast.DeclStmt{Decl: &ast.GenDecl{
+										Tok: token.VAR,
+										Specs: []ast.Spec{&ast.ValueSpec{
+											Names: []*ast.Ident{ident(bufName)},
+											Type:  &ast.ArrayType{Len: nLit, Elt: cloneExprPlain(elemExpr)},
+										}},
+									}})
+									clears = append(clears, &ast.ExprStmt{X: &ast.CallExpr{
+										Fun:  ident("clear"),
+										Args: []ast.Expr{&ast.SliceExpr{X: ident(bufName)}},
+									}})
+									rep := &ast.CompositeLit{
+										Type: &ast.IndexExpr{
+											X:     &ast.SelectorExpr{X: ident("rt"), Sel: ident("List")},
+											Index: cloneExprPlain(elemExpr),
+										},
+										Elts: []ast.Expr{&ast.KeyValueExpr{
+											Key:   ident("Items"),
+											Value: &ast.SliceExpr{X: ident(bufName)},
+										}},
+									}
+									st.Rhs[ri] = replaceExprNode(st.Rhs[ri], c, rep)
+									r.counts["stack-filled"]++
+								}
+							}
+							if len(clears) > 0 {
+								stmts = slices.Insert(stmts, si, clears...)
+								si += len(clears)
+							}
+						}
+					}
+					return stmts
+				}
+				fs.Body.List = visitList(fs.Body.List)
+				if len(hoisted) > 0 {
+					list = slices.Insert(list, i, hoisted...)
+					i += len(hoisted)
+				}
+			}
+			return list
+		})
+	}
+
+	// Pass 2: promote any remaining `rt.Filled(constN, zero)` to `rt.List[T]{Items: new([N]T)[:]}`.
+	var rw func(e ast.Expr) ast.Expr
+	rw = func(e ast.Expr) ast.Expr {
+		if e == nil {
+			return nil
+		}
+		walkExprChildren(e, rw)
+		c, ok := e.(*ast.CallExpr)
+		if !ok {
+			return e
+		}
+		n, _, elemExpr, ok := matchZeroFilled(c)
+		if !ok {
 			return e
 		}
 		nLit := &ast.BasicLit{Kind: token.INT, Value: strconv.FormatInt(n, 10)}
@@ -2433,7 +2644,7 @@ func (r *refiner) stackFilled(file *ast.File) {
 					Value: &ast.SliceExpr{
 						X: &ast.CallExpr{
 							Fun:  ident("new"),
-							Args: []ast.Expr{&ast.ArrayType{Len: nLit, Elt: typeToASTExpr(elemT)}},
+							Args: []ast.Expr{&ast.ArrayType{Len: nLit, Elt: cloneExprPlain(elemExpr)}},
 						},
 					},
 				},
@@ -2445,6 +2656,70 @@ func (r *refiner) stackFilled(file *ast.File) {
 			rewriteNodeExprs(fn.Body, rw)
 		}
 	}
+}
+
+func (r *refiner) pkgScope(fn *ast.FuncDecl) *types.Scope {
+	if obj := r.info.Defs[fn.Name]; obj != nil {
+		return obj.Parent()
+	}
+	return nil
+}
+
+// findHoistableFilledInCall locates a `rt.Filled(constN, 0)` call nested strictly inside a
+// chain of safe top-level function calls whose enclosing call returns a pointer-free value type.
+func findHoistableFilledInCall(
+	r *refiner,
+	expr ast.Expr,
+	safeFn map[types.Object]bool,
+	match func(*ast.CallExpr) (int64, types.Type, ast.Expr, bool),
+) *ast.CallExpr {
+	var search func(e ast.Expr, underPureValue bool) *ast.CallExpr
+	search = func(e ast.Expr, underPureValue bool) *ast.CallExpr {
+		e = ast.Unparen(e)
+		c, ok := e.(*ast.CallExpr)
+		if !ok {
+			return nil
+		}
+		if _, _, _, okM := match(c); okM {
+			if underPureValue {
+				return c
+			}
+			return nil
+		}
+		id, ok := ast.Unparen(c.Fun).(*ast.Ident)
+		if !ok {
+			return nil
+		}
+		obj := r.info.Uses[id]
+		if !safeFn[obj] {
+			return nil
+		}
+		nextPure := underPureValue || isPureValueType(r.info.TypeOf(c))
+		for _, a := range c.Args {
+			if hit := search(a, nextPure); hit != nil {
+				return hit
+			}
+		}
+		return nil
+	}
+	return search(expr, false)
+}
+
+func replaceExprNode(root, target, rep ast.Expr) ast.Expr {
+	if root == target {
+		return rep
+	}
+	var rw func(e ast.Expr) ast.Expr
+	rw = func(e ast.Expr) ast.Expr {
+		if e == target {
+			return rep
+		}
+		if e != nil {
+			walkExprChildren(e, rw)
+		}
+		return e
+	}
+	return rw(root)
 }
 
 func isZeroValExpr(st *arithState, e ast.Expr) bool {
