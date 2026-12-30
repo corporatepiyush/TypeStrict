@@ -65,14 +65,76 @@ func (e *emitter) run(n *node, want ...*Type) (string, *Type) {
 			}
 		}
 	}
+	// OPT-C1: inline `recv.attempt()` directly so local `IO` closures stay on the stack.
+	if e.opt.fuse {
+		if recv, _, args, ok := isCall(n, "attempt"); ok && len(args) == 0 && !e.isNamedMonad(recv) {
+			if t := e.peek(recv); t != nil && t.K == tIO {
+				return e.runAttempt(recv)
+			}
+		}
+	}
 	if n.kind == kCall && n.kids[0].kind == kIdentifier && e.env[n.kids[0].text] == nil {
 		args := callArgs(n)
-		if n.kids[0].text == "pure" {
+		switch n.kids[0].text {
+		case "pure":
 			name := e.temp()
-			code, t := e.expr(args[0], nil)
+			code, t := e.value(args[0], last)
 			e.line("%s := %s\n_ = %s", name, code, name)
 			return name, t
+		case "fail":
+			if e.opt.fuse {
+				outType := last
+				if !outType.known() {
+					outType = e.ioOf(n, nil)
+				}
+				if !outType.known() || outType.K == tNever {
+					outType = simple(tUnit)
+				}
+				code, _ := e.expr(args[0], nil)
+				e.line("return §zero§, %s", code)
+				return "*new(" + outType.String() + ")", outType
+			}
+		case "__io":
+			if e.opt.fuse {
+				outType := last
+				if !outType.known() {
+					outType = e.ioOf(n, nil)
+				}
+				if outType.known() && !vague(outType) && outType.K != tNever {
+					res := e.temp()
+					e.line("var %s %s", res, outType)
+					statements := doStatements(n)
+					outer := e.self
+					e.self = nil
+					body := e.capture(func() {
+						e.scope(func() {
+							for _, s := range statements[:len(statements)-1] {
+								e.doStatement("io", s)
+							}
+							v, vt := e.doReturn("io", statements[len(statements)-1], outType)
+							e.line("%s = %s", res, e.coerce(v, vt, outType))
+						})
+					})
+					e.self = outer
+					e.line("{\n%s}\n_ = %s", body, res)
+					return res, outType
+				}
+			}
+		case "forEach":
+			if e.opt.fuse {
+				if res, rt, ok := e.runForEach(n, args, last); ok {
+					return res, rt
+				}
+			}
 		}
+	}
+	// OPT-C1: direct call to top-level `f__run` worker (0 closure alloc).
+	if name, sig, ok := e.isDirectIOCall(n); ok {
+		passed := e.directIOCallArgs(n, sig)
+		v, failure := e.temp(), e.temp()
+		e.line("%s, %s := %s__run(%s)\nif %s != nil {\nreturn §zero§, %s\n}\n_ = %s",
+			v, failure, ident(name), passed, failure, failure, v)
+		return v, sig.Ret.elem()
 	}
 	// `fail` yields nothing, so it takes the type of the place it stands in
 	var expected *Type
@@ -188,16 +250,21 @@ func (e *emitter) runBranches(n *node, t *Type, result string) {
 		e.scope(func() { e.runBranches(n.kids[4], t, result) })
 		e.line("}")
 	case n.kind == kCall && n.kids[0].kind == kIdentifier && n.kids[0].text == "match":
-		// each arm yields an IO; choose it, then run it
-		name := e.temp()
-		e.line("var %s rt.IO[%s]", name, t)
-		e.match(n, of(tIO, t), dest{assign: name})
-		failure := e.temp()
-		value := e.temp()
-		e.line("%s, %s := %s(ctx__)\nif %s != nil {\nreturn §zero§, %s\n}\n%s = %s", value, failure, name, failure, failure, result, value)
+		if e.opt.fuse {
+			// OPT-C1: run each match arm directly into `result` with zero intermediate `rt.IO` closure.
+			e.match(n, of(tIO, t), dest{assign: result, io: t})
+		} else {
+			// each arm yields an IO; choose it, then run it
+			name := e.temp()
+			e.line("var %s rt.IO[%s]", name, t)
+			e.match(n, of(tIO, t), dest{assign: name})
+			failure := e.temp()
+			value := e.temp()
+			e.line("%s, %s := %s(ctx__)\nif %s != nil {\nreturn §zero§, %s\n}\n%s = %s", value, failure, name, failure, failure, result, value)
+		}
 	case e.straight(n):
-		v, _ := e.run(n, t)
-		e.line("%s = %s", result, v)
+		v, vt := e.run(n, t)
+		e.line("%s = %s", result, e.coerce(v, vt, t))
 	default:
 		code, got := e.expr(n, of(tIO, t))
 		value, failure := e.temp(), e.temp()

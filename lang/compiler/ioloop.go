@@ -125,6 +125,10 @@ func (e *emitter) step(n *node, d dest) {
 			return
 		}
 	}
+	if e.opt.fuse {
+		e.intoDirectIO(n, d.io)
+		return
+	}
 	code, got := e.expr(n, of(tIO, d.io))
 	e.line("return (%s)(ctx__)", e.coerce(code, got, of(tIO, d.io)))
 }

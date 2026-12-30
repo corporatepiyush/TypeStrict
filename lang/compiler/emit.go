@@ -22,6 +22,7 @@ type emitter struct {
 	comparers map[string]bool        // record orderings written, or found impossible
 	showers   map[string]bool        // the same for the functions behind `show`
 	tops      map[string]*Type       // the signatures of top-level functions, which take the context first
+	directIO  map[string]bool        // top-level non-generic IO functions with direct-style `f__run` workers (`OPT-C1`)
 	stepped   map[*node]steppedValue // steps already written, inside an expression
 	judged    map[*node]bool         // whole numbers already checked against their type
 	names     names
@@ -777,6 +778,11 @@ func (e *emitter) function(name string, fn *node) {
 	}
 	a.typeParams = kept
 	defer func() { e.tparam = map[string]*Type{} }()
+	// OPT-C1: emit direct-style `f__run` worker + thin `f` wrapper for eligible top-level IO functions.
+	if len(a.typeParams) == 0 && e.directIO[name] {
+		e.emitDirectIO(name, fn, a, sig)
+		return
+	}
 	var params []string
 	self := &selfCall{name: name}
 	e.scope(func() {
@@ -976,7 +982,13 @@ func (e *emitter) deliver(code string, d dest) {
 // into writes n as statements that deliver its value to d.
 func (e *emitter) into(n *node, want *Type, d dest) {
 	if d.io != nil {
-		e.step(n, d)
+		if d.assign != "" {
+			e.runBranches(n, d.io, d.assign)
+		} else if e.self != nil {
+			e.step(n, d)
+		} else {
+			e.intoDirectIO(n, d.io)
+		}
 		return
 	}
 	switch n.kind {
@@ -1364,7 +1376,7 @@ func (e *emitter) match(call *node, want *Type, d dest) {
 		e.arm(rest, name, t, want, d)
 	} else {
 		e.line("default:\n_ = %s\nrt.Unreachable()", name)
-		if d.ret {
+		if d.ret || (d.io != nil && d.assign == "") {
 			e.line("panic(0)")
 		}
 	}
@@ -1420,6 +1432,7 @@ func emit(p *program, opt options) (code string, errors []string) {
 	}
 	e.stepped = map[*node]steppedValue{}
 	e.tops = map[string]*Type{}
+	e.directIO = map[string]bool{}
 	e.comparers, e.showers = map[string]bool{}, map[string]bool{}
 	e.data.needs = map[string]string{}
 	e.out = &strings.Builder{}
@@ -1482,6 +1495,37 @@ func emit(p *program, opt options) (code string, errors []string) {
 			e.tops[d.kids[0].text] = sig
 		}
 	}
+	// Precompute mutual TCO groups and eligible direct-style IO workers (`OPT-C1`) before
+	// emitting constants/main or function bodies so EVERY call site (including `main`) can
+	// target `f__run` directly.
+	var plain []*node
+	for _, d := range values {
+		if v := d.kids[len(d.kids)-1]; v.kind == kArrowFn && len(e.kindParams(v)) == 0 {
+			plain = append(plain, d)
+		}
+	}
+	grouped := map[*node]bool{}
+	groups := e.tailGroups(plain)
+	for _, g := range groups {
+		for _, d := range g {
+			grouped[d] = true
+		}
+	}
+	if opt.fuse {
+		for _, d := range plain {
+			if grouped[d] {
+				continue
+			}
+			name := d.kids[0].text
+			sig := e.env[name]
+			if sig != nil && sig.K == tFunc && len(e.typeParams[sig]) == 0 && sig.Ret != nil && sig.Ret.K == tIO {
+				elem := sig.Ret.elem()
+				if elem.known() && !vague(elem) && elem.K != tNever {
+					e.directIO[name] = true
+				}
+			}
+		}
+	}
 	// Then constants, in order; then the function bodies, which may use them.
 	mainCode := ""
 	// the tests the file exports, in the order written: what `main` runs when they are asked for
@@ -1536,18 +1580,8 @@ func emit(p *program, opt options) (code string, errors []string) {
 		fmt.Fprintf(&e.decls, "var %s %s\n\n", ident(name), t)
 		fmt.Fprintf(setup, "%s%s = %s\n", pre, ident(name), code)
 	}
-	var plain []*node
-	for _, d := range values {
-		if v := d.kids[len(d.kids)-1]; v.kind == kArrowFn && len(e.kindParams(v)) == 0 {
-			plain = append(plain, d)
-		}
-	}
-	grouped := map[*node]bool{}
-	for _, g := range e.tailGroups(plain) {
+	for _, g := range groups {
 		e.group(g)
-		for _, d := range g {
-			grouped[d] = true
-		}
 	}
 	for _, d := range values {
 		if v := d.kids[len(d.kids)-1]; v.kind == kArrowFn && len(e.kindParams(v)) == 0 && !grouped[d] {

@@ -168,7 +168,7 @@ func (l List[T]) show(b *page) { showValue(b, reflect.ValueOf(l.Items)) }
 func (d Dict[K, V]) show(b *page) {
 	b.WriteByte('{')
 	first := true
-	d.root.each(func(k K, v V) bool {
+	d.each(func(k K, v V) bool {
 		if !first {
 			b.WriteString(", ")
 		}

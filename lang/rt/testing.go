@@ -178,7 +178,7 @@ type keyed interface {
 }
 
 func (d Dict[K, V]) eachSeen(each func(k, v reflect.Value)) {
-	d.root.each(func(k K, v V) bool {
+	d.each(func(k K, v V) bool {
 		each(reflect.ValueOf(&k).Elem(), reflect.ValueOf(&v).Elem())
 		return true
 	})

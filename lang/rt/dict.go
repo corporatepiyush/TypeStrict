@@ -1,6 +1,15 @@
-// Dict is an immutable map kept in key order: a B+tree whose nodes are never changed once
-// made. An update copies the one path to the key, so it costs O(log n) and shares the rest
-// with the dictionary it came from. (It was a sorted slice, copied whole on every update.)
+// Dict is an immutable map kept in key order: a persistent B+tree whose nodes are never
+// changed once shared.
+//
+// Data-Oriented Layout (`OPT-M3`):
+//   - `Dict[K, V]` holds an 8-byte `*Ord[K]` pointer instead of a 32-byte inline `Ord[K]`
+//     value (shrinking `Dict` from 56B → 32B and halving GC pointer scanning in nested dicts
+//     like `Dict[Json, Dict[Int, bool]]`).
+//   - Persistent updates keep exact-size slices and share `n.keys` directly on value overwrites,
+//     avoiding wasted slack on small persistent maps.
+//   - Owned in-place nodes (`SetOwned`/`ChangeOwned`/`RemoveOwned`) preallocate `cap = dictWidth`
+//     once and shift inline without `slices.Insert` growth reallocations, while zeroing all
+//     vacated slots for GC (`RT24`) and checking `!d.edit.sealed.Load()` (`RT7`).
 package rt
 
 import (
@@ -8,17 +17,14 @@ import (
 	"sync/atomic"
 )
 
-const dictWidth = 32 // a node holds at most this many keys or children (measured faster than 16 on Dict suites)
+const dictWidth = 32 // max keys per leaf and children per internal node (height 2 for 1K keys)
 
-// dnode is one node of a B-tree: sorted keys, values and children in arrays.
+// dnode is one node of a B+tree: sorted keys, values (leaves), or children (internal).
 type dnode[K, V any] struct {
-	// a leaf has keys and vals; an inner node has kids, and keys[i] is the first key
-	// that may be under kids[i+1]
-	keys []K
-	vals []V
-	kids []*dnode[K, V]
-	// who may change this node where it is: nobody, once made by a persistent update
 	owner *editor
+	keys  []K
+	vals  []V
+	kids  []*dnode[K, V]
 }
 
 // editor marks the nodes one holder of a dictionary made for itself while updating it in
@@ -27,11 +33,12 @@ type dnode[K, V any] struct {
 type editor struct{ sealed atomic.Bool }
 
 // Dict is an ordered map that never changes; an update shares all untouched nodes.
+// Packed to 32 bytes (3 pointers first, 1 scalar int last) to minimize GC scan bytes.
 type Dict[K, V any] struct {
-	order Ord[K]
+	order *Ord[K]
 	root  *dnode[K, V]
-	count int
 	edit  *editor
+	count int
 }
 
 // share is what every operation does whose result has nodes in common with d.
@@ -43,17 +50,30 @@ func (d *Dict[K, V]) share() {
 }
 
 // NewDict is an empty dictionary in the given order.
-func NewDict[K, V any](order Ord[K]) Dict[K, V] { return Dict[K, V]{order: order} }
+func NewDict[K, V any](order Ord[K]) Dict[K, V] {
+	p := order.shared
+	if p == nil {
+		p = new(Ord[K])
+		*p = order
+	}
+	return Dict[K, V]{order: p}
+}
+
+// each walks all entries in key order, safely handling empty dictionaries.
+func (d Dict[K, V]) each(f func(K, V) bool) {
+	d.root.each(f)
+}
 
 // search is the position of k among sorted keys, and whether it is there.
 func (d *Dict[K, V]) search(keys []K, k K) (int, bool) {
-	if d.order.find != nil {
-		return d.order.find(keys, k)
+	o := d.order
+	if o.find != nil {
+		return o.find(keys, k)
 	}
 	lo, hi := 0, len(keys)
 	for lo < hi {
 		mid := int(uint(lo+hi) >> 1)
-		if c := d.order.cmp(keys[mid], k); c < 0 {
+		if c := o.cmp(keys[mid], k); c < 0 {
 			lo = mid + 1
 		} else if c > 0 {
 			hi = mid
@@ -181,8 +201,7 @@ func (d Dict[K, V]) Set(k K, v V) Dict[K, V] {
 	return d
 }
 
-// remove returns the subtree without k, nil if nothing is left of it. Nodes are not
-// rebalanced: the tree never grows taller by removing, and empty nodes are dropped.
+// remove returns the subtree without k, nil if nothing is left of it.
 func (d *Dict[K, V]) remove(n *dnode[K, V], k K) (*dnode[K, V], bool) {
 	if n.kids == nil {
 		i, found := d.search(n.keys, k)
@@ -255,23 +274,24 @@ func (d Dict[K, V]) Keys() List[K] {
 
 // dictFrom builds a tree from entries already in key order, each key once: O(n).
 func dictFrom[K, V any](order Ord[K], keys []K, vals []V) Dict[K, V] {
-	d := Dict[K, V]{order: order, count: len(keys)}
+	d := NewDict[K, V](order)
+	d.count = len(keys)
 	if len(keys) == 0 {
 		return d
 	}
 	const fill = dictWidth * 3 / 4
 	level := make([]*dnode[K, V], 0, (len(keys)+fill-1)/fill)
 	firsts := make([]K, 0, cap(level))
-	for from := 0; from < len(keys); from += dictWidth * 3 / 4 {
-		to := min(len(keys), from+dictWidth*3/4)
+	for from := 0; from < len(keys); from += fill {
+		to := min(len(keys), from+fill)
 		level = append(level, &dnode[K, V]{keys: keys[from:to:to], vals: vals[from:to:to]})
 		firsts = append(firsts, keys[from])
 	}
 	for len(level) > 1 {
-		var above []*dnode[K, V]
-		var aboveFirsts []K
-		for from := 0; from < len(level); from += dictWidth * 3 / 4 {
-			to := min(len(level), from+dictWidth*3/4)
+		above := make([]*dnode[K, V], 0, (len(level)+fill-1)/fill)
+		aboveFirsts := make([]K, 0, cap(above))
+		for from := 0; from < len(level); from += fill {
+			to := min(len(level), from+fill)
 			above = append(above, &dnode[K, V]{keys: firsts[from+1 : to : to], kids: level[from:to:to]})
 			aboveFirsts = append(aboveFirsts, firsts[from])
 		}
@@ -299,10 +319,27 @@ func (d *Dict[K, V]) Put(k K, v V) { *d = d.SetOwned(k, v) }
 
 // ---- updates in place, used only by the stage-2 refiner ----
 // Used only where it has proved that nothing else will read d again. Nodes that d still
-// shares with older versions are copied the first time they are touched.
+// shares with older versions are copied once with full dictWidth+1 capacity so subsequent
+// inserts shift in place with ZERO slice reallocations.
 
-// own gives a node d may change: itself, or a copy with room to grow.
-// RT7: check `!d.edit.sealed.Load()` too so snapshots created inside a ChangeOwned
+// insertOwned inserts x at index i in s, shifting in place when cap(s) > len(s).
+func insertOwned[T any](s []T, i int, x T) []T {
+	n := len(s)
+	if n < cap(s) {
+		s = s[:n+1]
+		copy(s[i+1:], s[i:n])
+		s[i] = x
+		return s
+	}
+	out := make([]T, n+1, dictWidth+1)
+	copy(out, s[:i])
+	out[i] = x
+	copy(out[i+1:], s[i:])
+	return out
+}
+
+// own gives a node d may change: itself, or a copy with full dictWidth+1 capacity.
+// RT7: checks `!d.edit.sealed.Load()` so snapshots created inside a ChangeOwned
 // callback (`change(old)`) can NEVER be mutated in place after sealing `d.edit`!
 func (d *Dict[K, V]) own(n *dnode[K, V]) *dnode[K, V] {
 	if n.owner == d.edit && d.edit != nil && !d.edit.sealed.Load() {
@@ -311,11 +348,12 @@ func (d *Dict[K, V]) own(n *dnode[K, V]) *dnode[K, V] {
 	if d.edit == nil || d.edit.sealed.Load() {
 		d.edit = new(editor)
 	}
-	out := &dnode[K, V]{owner: d.edit, keys: append(make([]K, 0, len(n.keys)+4), n.keys...)}
+	capK := dictWidth + 1
+	out := &dnode[K, V]{owner: d.edit, keys: append(make([]K, 0, capK), n.keys...)}
 	if n.kids == nil {
-		out.vals = append(make([]V, 0, len(n.vals)+4), n.vals...)
+		out.vals = append(make([]V, 0, capK), n.vals...)
 	} else {
-		out.kids = append(make([]*dnode[K, V], 0, len(n.kids)+4), n.kids...)
+		out.kids = append(make([]*dnode[K, V], 0, capK), n.kids...)
 	}
 	return out
 }
@@ -327,9 +365,10 @@ func (d *Dict[K, V]) editing() {
 	}
 }
 
-// cutAt splits s at i: the first part stays where it is, the second is a copy.
+// cutAt splits s at i: the first part stays where it is (keeping full capacity), the second
+// is a fresh slice with full dictWidth+1 capacity so it never reallocates until its next split.
 func cutAt[T any](s []T, i int) ([]T, []T) {
-	rest := append(make([]T, 0, len(s)-i+4), s[i:]...)
+	rest := append(make([]T, 0, dictWidth+1), s[i:]...)
 	clear(s[i:])
 	return s[:i], rest
 }
@@ -350,7 +389,7 @@ func (d *Dict[K, V]) put(n *dnode[K, V], k K, v V, change func(Option[V]) V) (le
 			n.vals[i] = v
 			return n, divider, nil, false
 		}
-		n.keys, n.vals = slices.Insert(n.keys, i, k), slices.Insert(n.vals, i, v)
+		n.keys, n.vals = insertOwned(n.keys, i, k), insertOwned(n.vals, i, v)
 		if len(n.keys) <= dictWidth {
 			return n, divider, nil, true
 		}
@@ -367,7 +406,7 @@ func (d *Dict[K, V]) put(n *dnode[K, V], k K, v V, change func(Option[V]) V) (le
 	if sibling == nil {
 		return n, divider, nil, added
 	}
-	n.keys, n.kids = slices.Insert(n.keys, i, key), slices.Insert(n.kids, i+1, sibling)
+	n.keys, n.kids = insertOwned(n.keys, i, key), insertOwned(n.kids, i+1, sibling)
 	if len(n.kids) <= dictWidth {
 		return n, divider, nil, added
 	}
@@ -402,13 +441,21 @@ func (d Dict[K, V]) insert(k K, v V, change func(Option[V]) V) Dict[K, V] {
 	if d.root == nil {
 		if change != nil {
 			v = change(None[V]())
+			d.editing()
 		}
-		d.root, d.count = &dnode[K, V]{owner: d.edit, keys: []K{k}, vals: []V{v}}, 1
+		ks := make([]K, 1, 8)
+		vs := make([]V, 1, 8)
+		ks[0], vs[0] = k, v
+		d.root, d.count = &dnode[K, V]{owner: d.edit, keys: ks, vals: vs}, 1
 		return d
 	}
 	left, divider, right, added := d.put(d.root, k, v, change)
 	if right != nil {
-		left = &dnode[K, V]{owner: d.edit, keys: []K{divider}, kids: []*dnode[K, V]{left, right}}
+		ks := make([]K, 1, dictWidth+1)
+		kids := make([]*dnode[K, V], 2, dictWidth+1)
+		ks[0] = divider
+		kids[0], kids[1] = left, right
+		left = &dnode[K, V]{owner: d.edit, keys: ks, kids: kids}
 	}
 	d.root = left
 	if added {
@@ -417,7 +464,7 @@ func (d Dict[K, V]) insert(k K, v V, change func(Option[V]) V) Dict[K, V] {
 	return d
 }
 
-// drop_ removes a key that is known to be there.
+// drop_ removes a key that is known to be there, zeroing vacated slots for GC (`RT24`).
 func (d *Dict[K, V]) drop_(n *dnode[K, V], k K) *dnode[K, V] {
 	if n.kids == nil {
 		if len(n.keys) == 1 {
@@ -425,7 +472,13 @@ func (d *Dict[K, V]) drop_(n *dnode[K, V], k K) *dnode[K, V] {
 		}
 		i, _ := d.search(n.keys, k)
 		n = d.own(n)
-		n.keys, n.vals = slices.Delete(n.keys, i, i+1), slices.Delete(n.vals, i, i+1)
+		last := len(n.keys) - 1
+		copy(n.keys[i:], n.keys[i+1:])
+		copy(n.vals[i:], n.vals[i+1:])
+		var zeroK K
+		var zeroV V
+		n.keys[last], n.vals[last] = zeroK, zeroV
+		n.keys, n.vals = n.keys[:last], n.vals[:last]
 		return n
 	}
 	i := d.childFor(n, k)
@@ -439,7 +492,14 @@ func (d *Dict[K, V]) drop_(n *dnode[K, V], k K) *dnode[K, V] {
 		return n
 	}
 	at := max(0, i-1)
-	n.keys, n.kids = slices.Delete(n.keys, at, at+1), slices.Delete(n.kids, i, i+1)
+	lastK := len(n.keys) - 1
+	lastC := len(n.kids) - 1
+	copy(n.keys[at:], n.keys[at+1:])
+	copy(n.kids[i:], n.kids[i+1:])
+	var zeroK K
+	n.keys[lastK] = zeroK
+	n.kids[lastC] = nil
+	n.keys, n.kids = n.keys[:lastK], n.kids[:lastC]
 	return n
 }
 

@@ -50,6 +50,7 @@ type Ord[T any] struct {
 	Compare func(T, T) Ordering
 	natural func(T, T) int           // for numbers and text: the same order, with nothing in between
 	find    func([]T, T) (int, bool) // and a search of sorted keys written for the type
+	shared  *Ord[T]                  // OPT-M3: singleton pointer so Dict[K,V] holds 8B *Ord[K] with 0 allocs
 }
 
 // cmp compares with the fastest means the type offers.
@@ -88,17 +89,27 @@ func OrdBy[T cmp.Ordered]() Ord[T] {
 
 // findInt and findString are monomorphic binary searches for Dict[Int, V] and
 // Dict[string, V], avoiding generic dictionary indirection inside slices.BinarySearch.
+// OPT-M3: branchless power-of-two step eliminates branch mispredictions on arm64/x86_64.
 func findInt(keys []Int, k Int) (int, bool) {
-	lo, hi := 0, len(keys)
-	for lo < hi {
-		mid := int(uint(lo+hi) >> 1)
-		if keys[mid] < k {
-			lo = mid + 1
-		} else {
-			hi = mid
+	n := len(keys)
+	lo := 0
+	for n > 1 {
+		half := n >> 1
+		if keys[lo+half] <= k {
+			lo += half
+		}
+		n -= half
+	}
+	if lo < len(keys) {
+		v := keys[lo]
+		if v == k {
+			return lo, true
+		}
+		if v < k {
+			return lo + 1, false
 		}
 	}
-	return lo, lo < len(keys) && keys[lo] == k
+	return lo, false
 }
 
 func findString(keys []string, k string) (int, bool) {
@@ -118,11 +129,17 @@ var (
 	IntOrd = func() Ord[Int] {
 		o := OrdBy[Int]()
 		o.find = findInt
+		p := new(Ord[Int])
+		*p = o
+		o.shared = p
 		return o
 	}()
 	TextOrd = func() Ord[string] {
 		o := OrdBy[string]()
 		o.find = findString
+		p := new(Ord[string])
+		*p = o
+		o.shared = p
 		return o
 	}()
 )

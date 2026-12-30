@@ -20,7 +20,7 @@ func TestOwnedDictKeepsOlderVersions(t *testing.T) {
 			t.Fatalf("%s: size %d, want %d", at, v.dict.Size(), len(v.model))
 		}
 		last, seen := Int(-1), 0
-		v.dict.root.each(func(k Int, x Int) bool {
+		v.dict.each(func(k Int, x Int) bool {
 			if k <= last || v.model[k] != x {
 				t.Fatalf("%s: key %d is %d, want %d (previous %d)", at, k, x, v.model[k], last)
 			}

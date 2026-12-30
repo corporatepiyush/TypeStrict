@@ -284,7 +284,7 @@ func DictSchema[V any](item Schema[V]) Schema[Dict[string, V]] {
 		write: func(b []byte, d Dict[string, V]) []byte {
 			b = append(b, '{')
 			first := true
-			d.root.each(func(k string, v V) bool { // in the keys' order
+			d.each(func(k string, v V) bool { // in the keys' order
 				if !first {
 					b = append(b, ',')
 				}

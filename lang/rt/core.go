@@ -14,9 +14,15 @@ import (
 type Unit struct{}
 
 // Trap stops the program on a failed run-time guarantee.
+// OPT-C2: //go:noinline keeps cold trap paths out of hot caller instruction caches and
+// prevents register spills in tight arithmetic/indexing loops.
+//
+//go:noinline
 func Trap(what string) { panic("trap: " + what) }
 
 // Unreachable marks the end of an exhaustive switch.
+//
+//go:noinline
 func Unreachable() { Trap("unreachable") }
 
 // Option and Result are plain values: no allocation and no interface.
@@ -307,6 +313,7 @@ func (l List[T]) Append(x T) List[T] {
 }
 
 // Concat joins two lists, reusing room where no one else has claimed it.
+// OPT-M1: skips allocating an *atomic.Int64 room counter for small lists (<= smallList).
 func (l List[T]) Concat(o List[T]) List[T] {
 	n, m := len(l.Items), len(o.Items)
 	switch {
@@ -317,12 +324,20 @@ func (l List[T]) Concat(o List[T]) List[T] {
 	case l.end != nil && n+m <= cap(l.Items) && l.end.CompareAndSwap(int64(n), int64(n+m)):
 		return List[T]{append(l.Items, o.Items...), l.end}
 	}
-	items := make([]T, n, roomFor(n+m))
+	total := n + m
+	if total <= smallList {
+		items := make([]T, total)
+		copy(items, l.Items)
+		copy(items[n:], o.Items)
+		return List[T]{Items: items}
+	}
+	items := make([]T, n, roomFor(total))
 	copy(items, l.Items)
 	return listWithRoom(append(items, o.Items...))
 }
 
 // Joined is Concat of several lists at once: one result, none of the lists between.
+// OPT-M1: skips allocating *atomic.Int64 room counter for small lists (<= smallList).
 func (l List[T]) Joined(others ...List[T]) List[T] {
 	n := len(l.Items)
 	total := n
@@ -336,6 +351,14 @@ func (l List[T]) Joined(others ...List[T]) List[T] {
 	grows := l.end != nil && total <= cap(l.Items) && l.end.CompareAndSwap(int64(n), int64(total))
 	items := l.Items
 	if !grows {
+		if total <= smallList {
+			items = make([]T, 0, total)
+			items = append(items, l.Items...)
+			for _, o := range others {
+				items = append(items, o.Items...)
+			}
+			return List[T]{Items: items}
+		}
 		items = append(make([]T, 0, roomFor(total)), l.Items...)
 	}
 	for _, o := range others {
@@ -542,9 +565,10 @@ type ListMonad struct{}
 func (l List[T]) holds(i Int) bool { return uint64(i) < uint64(len(l.Items)) }
 
 // Set returns a copy with one item changed.
+// OPT-C3: inline uint64 bounds check + O(1) zero-alloc return on OOB (immutable items).
 func (l List[T]) Set(i Int, x T) List[T] {
-	if !l.holds(i) {
-		return l.Clone() // as `Data.Sequence.update`: no such place, nothing changed
+	if uint64(i) >= uint64(len(l.Items)) {
+		return List[T]{Items: l.Items}
 	}
 	out := make([]T, len(l.Items))
 	copy(out, l.Items)
@@ -564,8 +588,8 @@ func (l List[T]) InsertAt(i Int, x T) List[T] {
 
 // RemoveAt returns a copy without one item.
 func (l List[T]) RemoveAt(i Int) List[T] {
-	if !l.holds(i) {
-		return l.Clone()
+	if uint64(i) >= uint64(len(l.Items)) {
+		return List[T]{Items: l.Items}
 	}
 	out := make([]T, len(l.Items)-1)
 	copy(out, l.Items[:i])
@@ -575,8 +599,9 @@ func (l List[T]) RemoveAt(i Int) List[T] {
 
 // Swap returns a copy with two items exchanged.
 func (l List[T]) Swap(i, j Int) List[T] {
-	if !l.holds(i) || !l.holds(j) {
-		return l.Clone()
+	n := uint64(len(l.Items))
+	if uint64(i) >= n || uint64(j) >= n {
+		return List[T]{Items: l.Items}
 	}
 	out := slices.Clone(l.Items)
 	out[i], out[j] = out[j], out[i]
@@ -585,8 +610,8 @@ func (l List[T]) Swap(i, j Int) List[T] {
 
 // Update returns a copy with one item transformed.
 func (l List[T]) Update(i Int, change func(T) T) List[T] {
-	if !l.holds(i) {
-		return l.Clone()
+	if uint64(i) >= uint64(len(l.Items)) {
+		return List[T]{Items: l.Items}
 	}
 	out := slices.Clone(l.Items)
 	out[i] = change(out[i])
@@ -645,29 +670,28 @@ func (l List[T]) ConcatOwned(o List[T]) List[T] {
 }
 
 // SetOwned writes in place, used only where stage two proved no one else holds the list.
+// OPT-C3: inline unsigned bounds check keeps SetOwned/SwapOwned/UpdateOwned below Go's inline cost.
 func (l List[T]) SetOwned(i Int, x T) List[T] {
-	if !l.holds(i) {
-		return l
+	if uint64(i) < uint64(len(l.Items)) {
+		l.Items[i] = x
 	}
-	l.Items[i] = x
 	return l
 }
 
 // SwapOwned exchanges in place, the core of an unshared sort.
 func (l List[T]) SwapOwned(i, j Int) List[T] {
-	if !l.holds(i) || !l.holds(j) {
-		return l
+	n := uint64(len(l.Items))
+	if uint64(i) < n && uint64(j) < n {
+		l.Items[i], l.Items[j] = l.Items[j], l.Items[i]
 	}
-	l.Items[i], l.Items[j] = l.Items[j], l.Items[i]
 	return l
 }
 
 // UpdateOwned transforms one item in place.
 func (l List[T]) UpdateOwned(i Int, change func(T) T) List[T] {
-	if !l.holds(i) {
-		return l
+	if uint64(i) < uint64(len(l.Items)) {
+		l.Items[i] = change(l.Items[i])
 	}
-	l.Items[i] = change(l.Items[i])
 	return l
 }
 
