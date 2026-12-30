@@ -172,6 +172,19 @@ func (e *emitter) namedSchema(t *Type) (string, bool) {
 		}
 		var cases []string
 		for _, v := range u.variants {
+			if u.nilLeaf {
+				if v == u.emptyVar {
+					inner := object("TaggedSchema", "struct{}", nil, nil)
+					cases = append(cases, fmt.Sprintf("rt.Case(%q, %s, func(struct{}) %s { return nil }, func(u %s) (struct{}, bool) { return struct{}{}, u == nil }),\n",
+						v.tag, inner, key, key))
+				} else {
+					goType := v.goName
+					inner := object("TaggedSchema", goType, v.fields, nil)
+					cases = append(cases, fmt.Sprintf("rt.Case(%q, %s, func(v %s) %s { return &v }, func(u %s) (%s, bool) { if u == nil { return %s{}, false }; return *u, true }),\n",
+						v.tag, inner, goType, key, key, goType, goType))
+				}
+				continue
+			}
 			goType := (&Type{K: tVariant, Name: v.goName, Args: t.Args}).String()
 			inner := object("TaggedSchema", goType, v.fields, u.params)
 			if u.by != "" {

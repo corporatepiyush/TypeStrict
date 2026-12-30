@@ -829,7 +829,11 @@ func (e *emitter) property(n *node, want *Type) (string, *Type) {
 		}
 		if v, nt := e.narrowed(object, t); v != nil {
 			if i := slices.IndexFunc(v.fields, func(f field) bool { return f.ts == name }); i >= 0 {
-				return code + ".(" + nt.String() + ")." + exported(name), substitute(v.fields[i].typ, e.unionByName(t.Name).params, t.Args)
+				u := e.unionByName(t.Name)
+				if u != nil && u.nilLeaf {
+					return code + "." + exported(name), substitute(v.fields[i].typ, u.params, t.Args)
+				}
+				return code + ".(" + nt.String() + ")." + exported(name), substitute(v.fields[i].typ, u.params, t.Args)
 			}
 		}
 		return e.fail(n, "use match to look inside a union: not every case has `%s`", name)
@@ -984,6 +988,13 @@ func (e *emitter) object(n *node, want *Type) (string, *Type) {
 		if want != nil && want.K == tUnion {
 			targs = want.Args
 		}
+		if u.nilLeaf {
+			if v == u.emptyVar {
+				return u.name + "(nil)", &Type{K: tUnion, Name: u.name}
+			}
+			code, _ := build(v.goName, v.fields, u.params, targs)
+			return "&" + code, &Type{K: tUnion, Name: u.name}
+		}
 		code, targs := build(v.goName, v.fields, u.params, targs)
 		return code, &Type{K: tUnion, Name: u.name, Args: targs}
 	}
@@ -1029,6 +1040,9 @@ func (e *emitter) common(code string, t *Type, name string) (string, *Type, bool
 	variantType := func(v *variant) string { return (&Type{K: tVariant, Name: v.goName, Args: t.Args}).String() }
 	if len(having) == 0 {
 		return "", nil, false
+	}
+	if u.nilLeaf {
+		return code + "." + exported(name), ft, true
 	}
 	if len(having) == 1 && len(u.variants) == 1 {
 		return code + ".(" + variantType(having[0]) + ")." + exported(name), ft, true

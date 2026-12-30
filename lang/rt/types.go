@@ -295,10 +295,17 @@ func structural(a, b reflect.Value, depth int) int {
 				return c
 			}
 		}
-	case reflect.Pointer: // a record that holds itself is what it holds (RT3: guard nil pointers)
+	case reflect.Pointer: // a record or nil-leaf ADT that holds itself (RT3, OPT-C8)
 		if a.IsNil() || b.IsNil() {
 			if a.IsNil() == b.IsNil() {
 				return 0
+			}
+			if a.CanInterface() && b.CanInterface() {
+				one, ranked := a.Interface().(interface{ Rank__() int })
+				other, too := b.Interface().(interface{ Rank__() int })
+				if ranked && too {
+					return cmp.Compare(one.Rank__(), other.Rank__())
+				}
 			}
 			if a.IsNil() {
 				return -1

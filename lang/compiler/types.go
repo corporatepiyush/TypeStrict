@@ -55,10 +55,11 @@ const (
 
 // Type is the emitter's view of a type: enough to choose the Go type and the operations.
 type Type struct {
-	K    kind
-	Name string
-	Args []*Type
-	Ret  *Type
+	K      kind
+	Name   string
+	GoType string // optional explicit Go spelling (used for nil-leaf pointer ADT variants, `OPT-C8`)
+	Args   []*Type
+	Ret    *Type
 	// Range is "lo..hi" for an integer known to be between them
 	Range string
 	// Enum lists the values, quoted, of a string known to be one of some literals
@@ -153,6 +154,9 @@ func (t *Type) String() string {
 		}
 		return "func(" + strings.Join(parts, ", ") + ") " + t.Ret.String()
 	case tUnion, tVariant, tRecord, tParam:
+		if t.GoType != "" {
+			return t.GoType
+		}
 		if len(t.Args) > 0 {
 			return t.Name + args()
 		}
@@ -202,13 +206,18 @@ type variant struct {
 
 // union is a sum type and its cases.
 type union struct {
-	name     string
-	params   []string
-	loose    []string // parameters of a type that grows: held as `any`
-	variants []*variant
-	builtin  bool
-	by       string // the field that tells its cases apart, where that is not `tag`
-	told     string // "bool" where that field is a boolean rather than text
+	name        string
+	params      []string
+	loose       []string // parameters of a type that grows: held as `any`
+	variants    []*variant
+	builtin     bool
+	by          string   // the field that tells its cases apart, where that is not `tag`
+	told        string   // "bool" where that field is a boolean rather than text
+	nilLeaf     bool     // OPT-C8: 2-variant recursive ADT specialized to `*payloadVar.goName` (empty = nil)
+	emptyVar    *variant // 0-field variant represented by nil
+	payloadVar  *variant // payload variant represented by `*payloadVar.goName`
+	emptyRank   int
+	payloadRank int
 }
 
 // disc is the field whose value says which case a value of the union is.

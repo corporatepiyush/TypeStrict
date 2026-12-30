@@ -257,6 +257,22 @@ func (e *emitter) matchObject(p *node, value string, t *Type, then func(string, 
 		fields(0, value, t)
 		return
 	}
+	if t.K == tUnion {
+		if u := e.unionByName(t.Name); u != nil && u.nilLeaf {
+			if said == u.emptyVar.tag {
+				e.line("if %s == nil {", value)
+				fields(0, value, &Type{K: tVariant, Name: u.emptyVar.goName, GoType: u.name})
+				e.line("}")
+				return
+			}
+			if said == u.payloadVar.tag {
+				e.line("if %s != nil {", value)
+				fields(0, value, &Type{K: tVariant, Name: u.payloadVar.goName, GoType: u.name})
+				e.line("}")
+				return
+			}
+		}
+	}
 	// a union, or an error held as `any`: find the case by its tag
 	var found []*variant
 	var args []*Type
@@ -300,7 +316,11 @@ func (e *emitter) narrowed(object *node, t *Type) (*variant, *Type) {
 		if u != nil && m.name == u.disc() && (m.typ.op == "literal" || m.typ.name == "true" || m.typ.name == "false") {
 			for _, v := range u.variants {
 				if v.tag == strings.Trim(m.typ.name, `"'`) {
-					return v, &Type{K: tVariant, Name: v.goName, Args: t.Args}
+					nt := &Type{K: tVariant, Name: v.goName, Args: t.Args}
+					if u.nilLeaf {
+						nt.GoType = u.name
+					}
+					return v, nt
 				}
 			}
 		}

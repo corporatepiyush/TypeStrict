@@ -61,7 +61,21 @@ func showKind(b *page, v reflect.Value) {
 		showValue(b, v.Elem())
 	case reflect.Struct:
 		showStruct(b, v)
-	case reflect.Pointer: // a record that holds itself
+	case reflect.Pointer: // a record or nil-leaf ADT that holds itself (`OPT-C8`)
+		if v.CanInterface() {
+			if t, ok := tagName(v.Interface()); ok {
+				if v.IsNil() {
+					b.WriteString("{ tag: " + strconv.Quote(t) + " }")
+					return
+				}
+				showStructWithTag(b, v.Elem(), t)
+				return
+			}
+		}
+		if v.IsNil() {
+			b.WriteString("none")
+			return
+		}
 		showValue(b, v.Elem())
 	case reflect.Slice:
 		b.WriteByte('[')
@@ -79,8 +93,12 @@ func showKind(b *page, v reflect.Value) {
 
 // showStruct writes a record, or a case of a union with its `tag` first.
 func showStruct(b *page, v reflect.Value) {
-	tag := ""
-	if v.CanInterface() {
+	showStructWithTag(b, v, "")
+}
+
+func showStructWithTag(b *page, v reflect.Value, forcedTag string) {
+	tag := forcedTag
+	if tag == "" && v.CanInterface() {
 		x := v.Interface()
 		if s, ok := x.(shown); ok {
 			s.show(b)

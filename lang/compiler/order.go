@@ -300,12 +300,18 @@ func (e *emitter) shower(t *Type) (string, bool) {
 			if u == nil {
 				return "", false
 			}
-			var cases strings.Builder
-			for _, variant := range u.variants {
-				goType := (&Type{K: tVariant, Name: variant.goName, Args: t.Args}).String()
-				fmt.Fprintf(&cases, "case %s:\n_ = x\nreturn %s\n", goType, object("x", variant.tag, variant.fields, u.params))
+			if u.nilLeaf {
+				body = fmt.Sprintf("if v == nil {\nreturn %s\n}\nreturn %s\n",
+					object("v", u.emptyVar.tag, nil, nil),
+					object("v", u.payloadVar.tag, u.payloadVar.fields, nil))
+			} else {
+				var cases strings.Builder
+				for _, variant := range u.variants {
+					goType := (&Type{K: tVariant, Name: variant.goName, Args: t.Args}).String()
+					fmt.Fprintf(&cases, "case %s:\n_ = x\nreturn %s\n", goType, object("x", variant.tag, variant.fields, u.params))
+				}
+				body = "switch x := v.(type) {\n" + cases.String() + "}\nreturn \"\"\n"
 			}
-			body = "switch x := v.(type) {\n" + cases.String() + "}\nreturn \"\"\n"
 		}
 		e.showers[name] = ok
 		fmt.Fprintf(&e.decls, "func %s(v %s) string {\n%s}\n\n", name, t, body)
@@ -373,6 +379,23 @@ func (e *emitter) unionComparer(t *Type, building map[string]bool) (string, bool
 	building[t.Name] = true
 	defer delete(building, t.Name)
 	savedDecls := e.decls.String()
+	if u.nilLeaf {
+		var steps []string
+		for _, f := range u.payloadVar.fields {
+			each, ok := e.comparer(f.typ, building)
+			if !ok {
+				e.decls.Reset()
+				e.decls.WriteString(savedDecls)
+				e.comparers[name] = false
+				return "", false
+			}
+			steps = append(steps, fmt.Sprintf("if c := %s(a.%s, b.%s); c != 0 {\nreturn c\n}\n", each, exported(f.ts), exported(f.ts)))
+		}
+		e.comparers[name] = true
+		fmt.Fprintf(&e.decls, "func %s(a, b %s) int {\nif a == nil {\nif b == nil {\nreturn 0\n}\nreturn %d\n}\nif b == nil {\nreturn %d\n}\n%sreturn 0\n}\n\n",
+			name, t, u.emptyRank-u.payloadRank, u.payloadRank-u.emptyRank, strings.Join(steps, ""))
+		return name, true
+	}
 	var ranks, cases strings.Builder
 	uses := false // whether any case reads the values it matched
 	for rank, v := range u.variants {

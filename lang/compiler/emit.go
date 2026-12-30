@@ -620,6 +620,21 @@ func (e *emitter) typeDecls() string {
 	sort.Strings(names)
 	for _, name := range names {
 		u := e.reg.unions[name]
+		if u.nilLeaf {
+			// OPT-C8: 2-variant recursive ADT specialized to a single 8-byte pointer `*U__node`
+			// where nil represents the 0-field empty/leaf variant (0 allocs, 2x smaller nodes,
+			// 1-cycle nil branch instead of interface type switch).
+			fmt.Fprintf(&b, "// [stage1:nil-leaf-adt] 2-variant recursive ADT specialized to *%s (nil=%q, 0 alloc for empty leaves)\n", u.payloadVar.goName, u.emptyVar.tag)
+			fmt.Fprintf(&b, "type %s = *%s\n\n", u.name, u.payloadVar.goName)
+			fmt.Fprintf(&b, "type %s struct {\n", u.payloadVar.goName)
+			for _, f := range u.payloadVar.fields {
+				fmt.Fprintf(&b, "%s %s %s\n", exported(f.ts), f.typ, structTag(f.ts))
+			}
+			fmt.Fprintf(&b, "}\n\n")
+			fmt.Fprintf(&b, "func (v *%s) Tag__() string {\nif v == nil {\nreturn %q\n}\nreturn %q\n}\n\n", u.payloadVar.goName, u.emptyVar.tag, u.payloadVar.tag)
+			fmt.Fprintf(&b, "func (v *%s) Rank__() int {\nif v == nil {\nreturn %d\n}\nreturn %d\n}\n\n", u.payloadVar.goName, u.emptyRank, u.payloadRank)
+			continue
+		}
 		args := ""
 		if len(u.params) > 0 {
 			args = "[" + strings.Join(u.params, ", ") + "]"
@@ -1345,6 +1360,35 @@ func (e *emitter) match(call *node, want *Type, d dest) {
 		e.line("}")
 		return
 	}
+	if t.K == tUnion {
+		if u := e.unionByName(t.Name); u != nil && u.nilLeaf {
+			name := e.temp()
+			e.line("if %s := %s; %s == nil {", name, scrutinee, name)
+			if a, ok := byTag[u.emptyVar.tag]; ok {
+				e.arm(a, name, &Type{K: tVariant, Name: u.emptyVar.goName, GoType: u.name}, want, d)
+			} else if wild {
+				e.arm(rest, name, t, want, d)
+			} else {
+				e.line("_ = %s\nrt.Unreachable()", name)
+				if d.ret || (d.io != nil && d.assign == "") {
+					e.line("panic(0)")
+				}
+			}
+			e.line("} else {\n_ = %s", name)
+			if a, ok := byTag[u.payloadVar.tag]; ok {
+				e.arm(a, name, &Type{K: tVariant, Name: u.payloadVar.goName, GoType: u.name}, want, d)
+			} else if wild {
+				e.arm(rest, name, t, want, d)
+			} else {
+				e.line("rt.Unreachable()")
+				if d.ret || (d.io != nil && d.assign == "") {
+					e.line("panic(0)")
+				}
+			}
+			e.line("}")
+			return
+		}
+	}
 	variants, targs, ok := e.variantsFor(value, t)
 	if !ok {
 		e.fail(value, "`match` needs a union with a `tag`, not `%s`", e.typeString(e.typeOf(value).ID))
@@ -1470,6 +1514,11 @@ func emit(p *program, opt options) (code string, errors []string) {
 		}
 	}
 	e.reg.boxRecords()
+	// OPT-C8: specialize eligible 2-variant recursive ADTs (one 0-field empty/leaf variant +
+	// one payload variant) to `*U__node` where nil = empty leaf.
+	if opt.stmt {
+		e.specializeNilLeafUnions()
+	}
 	// C16.3: topologically order top-level constants using the whole-program `astIndex` DAG
 	// so `newtype` declarations run as early as their dependencies allow without jumping
 	// ahead of constants (like `regex(...)`) that their validator predicates reference!

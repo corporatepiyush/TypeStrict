@@ -473,6 +473,55 @@ func (idx *astIndex) summaryComment() string {
 		idx.totalDecls, len(idx.funcs), len(idx.recursive), len(idx.capturedFuncs), idx.totalAliases)
 }
 
+// specializeNilLeafUnions identifies non-generic 2-variant recursive sum types where one
+// variant has 0 fields (empty/leaf) and the other has >=1 fields (node), and marks them
+// for nil-leaf pointer specialization (`type U = *U__node`, `OPT-C8`). Any union whose
+// name appears inside another union type (`U | Other`, widened to `any`) is skipped so
+// runtime type switches on `any` unions remain 100% unambiguous.
+func (e *emitter) specializeNilLeafUnions() {
+	inOuterUnion := map[string]bool{}
+	var scanUnions func(n *node)
+	scanUnions = func(n *node) {
+		if n == nil {
+			return
+		}
+		if n.kind == kUnionType {
+			for _, m := range n.kids {
+				if m.kind == kTypeRef && len(m.kids) > 0 && m.kids[0].kind == kIdentifier {
+					inOuterUnion[m.kids[0].text] = true
+				}
+			}
+		}
+		for _, k := range n.kids {
+			scanUnions(k)
+		}
+	}
+	scanUnions(e.tree.root)
+
+	for tsName, u := range e.reg.unions {
+		if u.builtin || len(u.params) > 0 || len(u.loose) > 0 || u.by != "" || u.told != "" {
+			continue
+		}
+		if len(u.variants) != 2 || inOuterUnion[tsName] {
+			continue
+		}
+		if !e.holdsItself(named(tUnion, u.name)) {
+			continue
+		}
+		v0, v1 := u.variants[0], u.variants[1]
+		switch {
+		case len(v0.fields) == 0 && len(v1.fields) > 0:
+			u.nilLeaf = true
+			u.emptyVar, u.payloadVar = v0, v1
+			u.emptyRank, u.payloadRank = 0, 1
+		case len(v1.fields) == 0 && len(v0.fields) > 0:
+			u.nilLeaf = true
+			u.emptyVar, u.payloadVar = v1, v0
+			u.emptyRank, u.payloadRank = 1, 0
+		}
+	}
+}
+
 func balancedParens(s string) bool {
 	d := 0
 	for i := 0; i < len(s); i++ {

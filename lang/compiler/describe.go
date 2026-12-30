@@ -51,6 +51,15 @@ func (e *emitter) describe() facts {
 				var cases []string
 				for _, v := range u.variants {
 					tag := sanitizeDirective(v.tag)
+					if u.nilLeaf {
+						if v == u.emptyVar {
+							cases = append(cases, tag+"=nil")
+						} else {
+							cases = append(cases, tag+"=*"+v.goName)
+							f.names[v.goName] = []string{"case " + u.name + " " + tag}
+						}
+						continue
+					}
 					cases = append(cases, tag+"="+v.goName)
 					f.names[v.goName] = []string{"case " + u.name + " " + tag}
 				}

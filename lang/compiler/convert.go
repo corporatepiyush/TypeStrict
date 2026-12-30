@@ -140,7 +140,15 @@ func (e *emitter) conversion(got, want *Type) (string, bool) {
 			if i < 0 {
 				return "", false
 			}
-			return e.fields(x, target.variants[i].goName, v.fields, target.variants[i].fields)
+			tv := target.variants[i]
+			if target.nilLeaf {
+				if tv == target.emptyVar {
+					return target.name + "(nil)", true
+				}
+				lit, ok := e.fields(x, tv.goName, v.fields, tv.fields)
+				return "&" + lit, ok
+			}
+			return e.fields(x, tv.goName, v.fields, tv.fields)
 		}
 		if got.K == tVariant {
 			for _, u := range e.reg.unions {
@@ -156,6 +164,14 @@ func (e *emitter) conversion(got, want *Type) (string, bool) {
 		source := e.unionByName(got.Name)
 		if source == nil || source.builtin {
 			return "", false
+		}
+		if source.nilLeaf {
+			emptyVal, ok1 := arm("x", source.emptyVar)
+			nodeVal, ok2 := arm("x", source.payloadVar)
+			if !ok1 || !ok2 {
+				return "", false
+			}
+			return fmt.Sprintf("if x == nil {\nreturn %s\n}\nreturn %s\n", emptyVal, nodeVal), true
 		}
 		var b strings.Builder
 		b.WriteString("switch v := x.(type) {\n")
