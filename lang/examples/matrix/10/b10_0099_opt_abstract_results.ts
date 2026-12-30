@@ -1,0 +1,28 @@
+type Tag = Abstract<string, "Tag">;
+const keep = (v: Option<Tag>): Option<Tag> => v;
+const all = Do(function* () {
+  const a = keep(none<Tag>());
+  const b = keep(none<Tag>());
+  const c = keep(none<Tag>());
+  const q1 = Do(function* () { const x = yield* ok<Option<Tag>, string>(a); const y = yield* ok<Option<Tag>, string>(b); return list<Option<Tag>>(x, y); });
+  const q2 = Do(function* () { const x = yield* ok<Int, Option<Tag>>(1); const y = yield* err<Option<Tag>, Int>(c); return x + y; });
+  const q3 = Do(function* () { const x = yield* some<Option<Tag>>(a); const y = yield* some<Option<Tag>>(c); return list<Option<Tag>>(y, x); });
+  const q4 = Do(function* () { const x = yield* some<Option<Tag>>(a); const y = yield* none<Option<Tag>>(); return list<Option<Tag>>(y, x); });
+  yield* print(show(list<Option<Tag>>(a, b, c)));
+  yield* print(show(q1));
+  yield* print(show(q2));
+  yield* print(show(q3));
+  yield* print(show(q4));
+  yield* print(show(collect(list(ok<Option<Tag>, string>(a), ok<Option<Tag>, string>(b)))));
+  yield* print(show(collect(list(ok<Option<Tag>, string>(a), err<string, Option<Tag>>("e1"), err<string, Option<Tag>>("e2")))));
+  yield* print(show(somes(list(some<Option<Tag>>(a), none<Option<Tag>>(), some<Option<Tag>>(c)))));
+  yield* print(show(validate({ p: ok<Option<Tag>, string>(a), q: ok<Option<Tag>, string>(b) })));
+  yield* print(show(validate({ p: ok<Option<Tag>, string>(a), q: err<string, Option<Tag>>("bad"), r: err<string, Int>("worse") })));
+  yield* print(show(validate({ p: err<Option<Tag>, Int>(b), q: err<Option<Tag>, Int>(c) })));
+  yield* print(show(ok<Option<Tag>, string>(a).map((v) => list<Option<Tag>>(v)).andThen((l) => ok<Int, string>(l.len()))));
+  yield* print(show(err<Option<Tag>, Int>(a).mapError((e) => list<Option<Tag>>(e))));
+  yield* print(show(some<Option<Tag>>(a).map((v) => list<Option<Tag>>(v, v)).orElse(list<Option<Tag>>())));
+  yield* print(show(none<Option<Tag>>().orElse(b)));
+  return yield* print(show(some<Option<Tag>>(c).andThen((v) => some<Option<Tag>>(v))));
+});
+export const main: Main = all;

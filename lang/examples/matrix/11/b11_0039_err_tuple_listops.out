@@ -1,0 +1,22 @@
+[ok(6), ok(3), ok(3)]
+[ok(3), ok(3), ok(6)]
+some(ok(3))
+none
+[ok(3), ok(3), ok(3)]
+[ok(6), ok(3)]
+[ok(6), ok(3), ok(3), ok(6)]
+[ok(3), ok(3), ok(6)]
+[ok(6), ok(6), ok(3)]
+[[ok(6), ok(3)], [ok(3)]]
+[{ first: ok(6), second: 1 }, { first: ok(3), second: 2 }]
+[ok(6), ok(3), ok(3)]
+6
+[ok(3), ok(3), ok(6)]
+some(ok(6))
+some(ok(3))
+[ok(3)]
+[ok(6), ok(3)]
+[ok(6), ok(3), ok(3)]
+[ok(6), ok(3), ok(3)]
+{ tag: "cons", head: ok(6), tail: [ok(3), ok(3)] }
+ok(6)

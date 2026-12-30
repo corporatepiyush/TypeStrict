@@ -1,0 +1,22 @@
+["new\nline", "a", "a"]
+["a", "a", "new\nline"]
+some("a")
+none
+["a", "a", "a"]
+["new\nline", "a"]
+["new\nline", "a", "a", "new\nline"]
+["a", "a", "new\nline"]
+["new\nline", "new\nline", "a"]
+[["new\nline", "a"], ["a"]]
+[{ first: "new\nline", second: 1 }, { first: "a", second: 2 }]
+["new\nline", "a", "a"]
+6
+["a", "a", "new\nline"]
+some("new\nline")
+some("a")
+["a"]
+["new\nline", "a"]
+["new\nline", "a", "a"]
+["new\nline", "a", "a"]
+{ tag: "cons", head: "new\nline", tail: ["a", "a"] }
+"new\nline"

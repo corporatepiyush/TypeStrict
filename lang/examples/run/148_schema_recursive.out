@@ -1,0 +1,2 @@
+9 {"kids":[{"kids":[],"label":"b","weight":-3},{"kids":[{"kids":[],"label":"d","weight":2}],"label":"c","weight":9}],"label":"a","weight":1}
+42 {"left":{"tag":"lit","value":40},"right":{"inner":{"tag":"lit","value":-2},"tag":"neg"},"tag":"add"}

@@ -1,0 +1,18 @@
+[some([-2, 0]), some([1, 1]), none]
+[some([-2, 0]), some([1, 1]), none]
+[[some([-2, 0])], [some([1, 1])], [none]]
+[some([-2, 0]), some([1, 1]), none]
+some([1, 1])
+some(none)
+none
+[some([-2, 0]), some([1, 1]), none]
+{ v: some([-2, 0]), w: [some([1, 1])], t: [none, 1], in_: { q: some([-2, 0]) } }
+{ v: none, w: [some([1, 1])], t: [none, 1], in_: { q: some([-2, 0]) } }
+{ v: some([-2, 0]), w: [some([1, 1]), some([1, 1])], t: [none, 1], in_: { q: some([-2, 0]) } }
+{ v: some([-2, 0]), w: [some([1, 1])], t: [some([1, 1]), 1], in_: { q: some([-2, 0]) } }
+{ v: some([-2, 0]), w: [some([1, 1])], t: [none, 1], in_: { q: none } }
+{ v: some([1, 1]), w: [some([1, 1])], t: [none, 1], in_: { q: some([-2, 0]) } }
+some([-2, 0])
+none
+true
+false

@@ -1,0 +1,12 @@
+some({ w: "abc" })
+some({ w: "abc" })
+none
+some({ w: "bc" })
+none
+some({ w: "abc" })
+none
+none
+none
+none
+none
+some({ w: "a" })

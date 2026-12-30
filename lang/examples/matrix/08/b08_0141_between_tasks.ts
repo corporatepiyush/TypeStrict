@@ -1,0 +1,20 @@
+const keep = (v: Between<0, 9>): Between<0, 9> => v;
+const all = Do(function* () {
+  const a = keep(1);
+  const b = keep(9);
+  const c = keep(1);
+  const p1 = yield* parallel(list<Between<0, 9>>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<Between<0, 9>>(c, b), (v) => pure(list<Between<0, 9>>(v)));
+  const p3 = yield* both(pure<Between<0, 9>>(a), pure<Between<0, 9>>(b));
+  const p4 = yield* together({ u: pure<Between<0, 9>>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<Between<0, 9>>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<Between<0, 9>>(x, y); }));
+  const p6 = yield* timeout(5000, pure<Between<0, 9>>(c));
+  yield* print(show(list<Between<0, 9>>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  return yield* print(show(p6));
+});
+export const main: Main = all;

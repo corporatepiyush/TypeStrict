@@ -1,0 +1,26 @@
+const held_ = <T>(x: T): T => x;
+const keep = (v: [List<Integer<"i8">>, Int]): [List<Integer<"i8">>, Int] => v;
+const all = Do(function* () {
+  const a = keep([list<Integer<"i8">>(127), 0]);
+  const b = keep([list<Integer<"i8">>(), 0]);
+  const c = keep([list<Integer<"i8">>(-128), 3]);
+  const dv = dict<Int, [List<Integer<"i8">>, Int]>().set(2, a).set(1, b).set(3, c);
+  yield* print(show(list<[List<Integer<"i8">>, Int]>(a, b, c)));
+  yield* print(show(dv));
+  yield* print(show(dv.get(2)));
+  yield* print(show(dv.get(9)));
+  yield* print(show(dv.remove(2)));
+  yield* print(show(dv.set(2, c).get(2)));
+  yield* print(show(dv.keys().map((n) => dv.get(n))));
+  yield* print(show(dv.fold(list<[List<Integer<"i8">>, Int]>(), (acc, _n, v) => acc.concat(list<[List<Integer<"i8">>, Int]>(v)))));
+  yield* print(dv === dict<Int, [List<Integer<"i8">>, Int]>().set(1, b).set(2, a).set(3, c));
+  yield* print(a === b);
+  yield* print(a !== b);
+  yield* print(a === a);
+  yield* print(a === keep([list<Integer<"i8">>(127), 0]));
+  yield* print(list<[List<Integer<"i8">>, Int]>(a, b) === list<[List<Integer<"i8">>, Int]>(a, c));
+  yield* print(some<[List<Integer<"i8">>, Int]>(a) === some<[List<Integer<"i8">>, Int]>(b));
+  yield* print(some<[List<Integer<"i8">>, Int]>(c) === none<[List<Integer<"i8">>, Int]>());
+  return yield* print(held_({ p: a, q: b }) === held_({ p: a, q: c }));
+});
+export const main: Main = all;

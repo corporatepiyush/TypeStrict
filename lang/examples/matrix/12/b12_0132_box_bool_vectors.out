@@ -1,0 +1,8 @@
+[{ v: false, n: 1 }, { v: false, n: 0 }, { v: false, n: 1 }]
+[{ v: false, n: 1 }, { v: false, n: 0 }, { v: false, n: 1 }]
+[[{ v: false, n: 1 }], [{ v: false, n: 0 }], [{ v: false, n: 1 }]]
+[{ v: false, n: 1 }, { v: false, n: 0 }, { v: false, n: 1 }]
+{ v: false, n: 0 }
+some({ v: false, n: 1 })
+none
+[{ v: false, n: 1 }, { v: false, n: 0 }, { v: false, n: 1 }]

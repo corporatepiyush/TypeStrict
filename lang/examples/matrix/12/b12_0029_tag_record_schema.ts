@@ -1,0 +1,20 @@
+type Flat = { n: Int; s: string };
+type TgRecord = { tag: "full"; v: Flat } | { tag: "empty" };
+const keep = (v: TgRecord): TgRecord => v;
+const sc = schema<TgRecord>();
+const scl = schema<List<TgRecord>>();
+const back = (s: string): Result<TgRecord, DecodeError> => sc.decode(untrustedOf(utf8(s)));
+const backl = (s: string): Result<List<TgRecord>, DecodeError> => scl.decode(untrustedOf(utf8(s)));
+const all = Do(function* () {
+  const a = keep({ tag: "empty" });
+  const b = keep({ tag: "empty" });
+  const c = keep({ tag: "full", v: { n: -1, s: "9" } });
+  yield* print(show(list<TgRecord>(a, b, c)));
+  yield* print(sc.encode(a));
+  yield* print(scl.encode(list<TgRecord>(a, b, c)));
+  yield* print(show(back(sc.encode(a))));
+  yield* print(show(backl(scl.encode(list<TgRecord>(a, b, c)))));
+  yield* print(match(back(sc.encode(b)), { ok: (r) => r.value === b, err: (_) => false }));
+  return yield* print(match(back("{"), { ok: (_) => "ok", err: (e) => e.error.tag }));
+});
+export const main: Main = all;

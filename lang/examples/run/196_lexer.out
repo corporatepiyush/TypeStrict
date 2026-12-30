@@ -1,0 +1,4 @@
+let_(let)@1:1 name(letter)@1:5 equals(=)@1:12 number(12.5)@1:14 plus(+)@1:19 name(x_1)@1:21 arrow(=>)@1:25 text("a\"b")@1:28
+stopped at 2:7 on 'é'
+stopped at 1:6 on '.'
+

@@ -1,0 +1,8 @@
+err({ tag: "bad", n: -3 })
+err({ tag: "bad", n: -3 })
+-300
+err("E-3")
+err({ tag: "bad", n: -3 })
+err({ tag: "bad", n: -4 })
+0
+err({ tag: "bad", n: -3 })

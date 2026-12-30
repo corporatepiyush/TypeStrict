@@ -1,0 +1,16 @@
+[err("zz"), err("zz"), err("zz")]
+ok([err("zz"), err("zz")])
+err(err("zz"))
+some([err("zz"), err("zz")])
+none
+ok([err("zz"), err("zz")])
+err("e1")
+[err("zz"), err("zz")]
+ok({ p: err("zz"), q: err("zz") })
+err(["bad", "worse"])
+err([err("zz"), err("zz")])
+ok(1)
+err([err("zz")])
+[err("zz"), err("zz")]
+err("zz")
+some(err("zz"))

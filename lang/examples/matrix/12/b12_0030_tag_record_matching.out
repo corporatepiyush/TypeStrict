@@ -1,0 +1,10 @@
+[{ tag: "full", v: { n: 3, s: "é😀" } }, { tag: "full", v: { n: 3, s: "<a&b>" } }, { tag: "full", v: { n: -3, s: "tab\t!" } }]
+[{ tag: "full", v: { n: 3, s: "é😀" } }, { tag: "full", v: { n: 3, s: "<a&b>" } }, { tag: "full", v: { n: -3, s: "tab\t!" } }]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: { tag: "full", v: { n: 3, s: "é😀" } } }
+false
+["right", "left"]
+{ tag: "full", v: { n: 3, s: "é😀" } }
+{ tag: "full", v: { n: 3, s: "<a&b>" } }
+{ tag: "full", v: { n: -3, s: "tab\t!" } }
+{ tag: "full", v: { n: 3, s: "é😀" } }

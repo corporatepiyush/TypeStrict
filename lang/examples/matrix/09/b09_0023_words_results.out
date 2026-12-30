@@ -1,0 +1,16 @@
+["mm", "zz", "mm"]
+ok(["mm", "zz"])
+err("mm")
+some(["mm", "mm"])
+none
+ok(["mm", "zz"])
+err("e1")
+["mm", "mm"]
+ok({ p: "mm", q: "zz" })
+err(["bad", "worse"])
+err(["zz", "mm"])
+ok(1)
+err(["mm"])
+["mm", "mm"]
+"zz"
+some("mm")

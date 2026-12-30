@@ -1,0 +1,9 @@
+{ id: -48, name: "", on: false, score: 5.5 }
+-48
+
+{ id: -47, name: "", on: false, score: 5.5 }
+{ id: -48, name: "z", on: true, score: 5.5 }
+true
+false
+true
+{ id: -48, name: "", on: false, score: 5.5 }

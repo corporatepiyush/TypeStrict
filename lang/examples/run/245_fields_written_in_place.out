@@ -1,0 +1,1 @@
+[{ x: -3, v: -11, name: "a" }, { x: 54, v: 51, name: "b" }, { x: -4, v: -3, name: "c" }] [{ x: 1, v: 0, name: "a" }, { x: 2, v: 3, name: "b" }, { x: 3, v: -1, name: "c" }] [{ x: 1, v: 0, name: "a" }, { x: 2, v: 1, name: "b" }, { x: 3, v: -1, name: "c" }]

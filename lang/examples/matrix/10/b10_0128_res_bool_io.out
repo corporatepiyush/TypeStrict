@@ -1,0 +1,8 @@
+[ok(true), err("B"), ok(true)]
+[err("B"), ok(true)]
+err(err("B"))
+ok(true)
+err([ok(true), ok(true)])
+ok(err("B"))
+5
+err(ok(true))

@@ -1,0 +1,25 @@
+type Tag = Abstract<string, "Tag">;
+const keep = (v: Result<Int, Tag>): Result<Int, Tag> => v;
+const all = Do(function* () {
+  const a = keep(ok<Int, Tag>(0));
+  const b = keep(ok<Int, Tag>(4));
+  const c = keep(ok<Int, Tag>(4));
+  const ch = yield* channel<Result<Int, Tag>>(3);
+  yield* ch.send(a).recover((_) => pure(unit));
+  yield* ch.send(b).recover((_) => pure(unit));
+  yield* ch.send(c).recover((_) => pure(unit));
+  yield* ch.close();
+  const g1 = yield* ch.receive();
+  const g2 = yield* ch.receive();
+  const g3 = yield* ch.receive();
+  const g4 = yield* ch.receive();
+  const one = yield* channel<Result<Int, Tag>>(0);
+  const got = yield* scoped((s) => Do(function* () { const w = yield* s.fork(one.send(b).recover((_) => pure(unit))); const v = yield* select(list(one), (m, _i) => pure(m)); yield* w.join(); return v; }));
+  yield* print(show(list<Result<Int, Tag>>(a, b, c)));
+  yield* print(show(g1));
+  yield* print(show(g2));
+  yield* print(show(g3));
+  yield* print(show(g4));
+  return yield* print(show(got));
+});
+export const main: Main = all;

@@ -1,0 +1,11 @@
+[ok({ tag: "num", n: -2 }), ok({ tag: "str", s: "é😀" }), ok({ tag: "nil" })]
+{ v: ok({ tag: "num", n: -2 }), w: [ok({ tag: "str", s: "é😀" })], t: [ok({ tag: "nil" }), 1], in_: { q: ok({ tag: "num", n: -2 }) } }
+{ v: ok({ tag: "nil" }), w: [ok({ tag: "str", s: "é😀" })], t: [ok({ tag: "nil" }), 1], in_: { q: ok({ tag: "num", n: -2 }) } }
+{ v: ok({ tag: "num", n: -2 }), w: [ok({ tag: "str", s: "é😀" }), ok({ tag: "str", s: "é😀" })], t: [ok({ tag: "nil" }), 1], in_: { q: ok({ tag: "num", n: -2 }) } }
+{ v: ok({ tag: "num", n: -2 }), w: [ok({ tag: "str", s: "é😀" })], t: [ok({ tag: "str", s: "é😀" }), 1], in_: { q: ok({ tag: "num", n: -2 }) } }
+{ v: ok({ tag: "num", n: -2 }), w: [ok({ tag: "str", s: "é😀" })], t: [ok({ tag: "nil" }), 1], in_: { q: ok({ tag: "nil" }) } }
+{ v: ok({ tag: "str", s: "é😀" }), w: [ok({ tag: "str", s: "é😀" })], t: [ok({ tag: "nil" }), 1], in_: { q: ok({ tag: "num", n: -2 }) } }
+ok({ tag: "num", n: -2 })
+ok({ tag: "nil" })
+true
+false

@@ -1,0 +1,9 @@
+ok({ f0: [], f1: { tag: "pt" }, f2: "tab\tnl\n", f3: "green", f4: -1, f5: { x: 7, y: "s" } })
+ok({ f0: [], f1: { tag: "pt" }, f2: "tab\tnl\n", f3: "green", f4: -1, f5: { x: 7, y: "s" } })
+{"f0":[],"f1":{"tag":"pt"},"f2":"tab\tnl\n","f3":"green","f4":-1,"f5":{"x":7,"y":"s"}}
+err({ tag: "syntax" })
+err({ tag: "wrongType", field: "" })
+err({ tag: "syntax" })
+err({ tag: "missing", field: "f4" })
+err({ tag: "unexpected", field: "zz" })
+err({ tag: "wrongType", field: "f4" })

@@ -1,0 +1,18 @@
+[err({ v: 127, n: 0 }), err({ v: 127, n: 2 }), ok(6)]
+{1: err({ v: 127, n: 2 }), 2: err({ v: 127, n: 0 }), 3: ok(6)}
+some(err({ v: 127, n: 0 }))
+none
+{1: err({ v: 127, n: 2 }), 3: ok(6)}
+some(ok(6))
+[some(err({ v: 127, n: 2 })), some(err({ v: 127, n: 0 })), some(ok(6))]
+[err({ v: 127, n: 2 }), err({ v: 127, n: 0 }), ok(6)]
+true
+[err({ v: 127, n: 0 }), err({ v: 127, n: 2 }), ok(6)]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: err({ v: 127, n: 0 }) }
+false
+["right", "left"]
+err({ v: 127, n: 0 })
+err({ v: 127, n: 2 })
+ok(6)
+err({ v: 127, n: 0 })

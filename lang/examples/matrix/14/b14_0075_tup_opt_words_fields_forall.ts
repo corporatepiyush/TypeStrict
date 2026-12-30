@@ -1,0 +1,26 @@
+const held_ = <T>(x: T): T => x;
+type Word = "zz" | "aa" | "mm";
+type Hold = { v: [Option<Word>, Int]; w: List<[Option<Word>, Int]>; t: [[Option<Word>, Int], Int]; in_: { q: [Option<Word>, Int] } };
+const keep = (v: [Option<Word>, Int]): [Option<Word>, Int] => v;
+const all = Do(function* () {
+  const a = keep([some<Word>("aa"), 3]);
+  const b = keep([none<Word>(), 1]);
+  const c = keep([none<Word>(), 3]);
+  const hold: Hold = { v: a, w: list<[Option<Word>, Int]>(b), t: [c, 1], in_: { q: a } };
+  yield* print(show(list<[Option<Word>, Int]>(a, b, c)));
+  yield* print(show(hold));
+  yield* print(show(field(hold, (h) => h.v).set(c)));
+  yield* print(show(field(hold, (h) => h.w).update((l) => l.concat(l))));
+  yield* print(show(field(hold, (h) => h.t[0]).set(b)));
+  yield* print(show(field(hold, (h) => h.in_.q).update((_) => keep(c))));
+  yield* print(show({ ...hold, v: b }));
+  yield* print(show(hold.in_.q));
+  yield* print(show(hold.t[0]));
+  yield* print(hold === held_({ ...hold, v: a }));
+  yield* print(hold === held_({ ...hold, v: b }));
+  yield* print(show(counterexample((v: [Option<Word>, Int]) => v === v)));
+  yield* print(show(counterexample((v: [Option<Word>, Int]) => list<[Option<Word>, Int]>(v).len() === 1)));
+  yield* print(counterexample((v: [Option<Word>, Int]) => show(v) === show(v)) === none());
+  return yield* print(show(a));
+});
+export const main: Main = all;

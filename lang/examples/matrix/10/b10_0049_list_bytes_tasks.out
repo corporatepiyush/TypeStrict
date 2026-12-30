@@ -1,0 +1,7 @@
+[[bytes(3c6126623e)], [bytes(42), bytes(7461620921)], [bytes(3c6126623e)]]
+[[bytes(3c6126623e)], [bytes(42), bytes(7461620921)], [bytes(3c6126623e)]]
+[[[bytes(3c6126623e)]], [[bytes(42), bytes(7461620921)]]]
+{ first: [bytes(3c6126623e)], second: [bytes(42), bytes(7461620921)] }
+{ u: [bytes(3c6126623e)], w: 1 }
+[[bytes(3c6126623e)], [bytes(42), bytes(7461620921)]]
+some([bytes(3c6126623e)])

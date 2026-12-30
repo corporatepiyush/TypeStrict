@@ -1,0 +1,7 @@
+1349
+["s3", "s2", "s1", "s0"]
+["food", "tool"]
+{"food": 9, "tool": 46}
+[{ sku: "s0", cat: "food", qty: 9, price: 7 }, { sku: "s1", cat: "tool", qty: 16, price: 13 }, { sku: "s2", cat: "tool", qty: 16, price: 28 }, { sku: "s3", cat: "tool", qty: 14, price: 45 }]
+none true 0
+some(45) some(9)

@@ -1,0 +1,16 @@
+[none, none, none]
+{ v: none, w: [none], t: [none, 1], in_: { q: none } }
+{ v: none, w: [none], t: [none, 1], in_: { q: none } }
+{ v: none, w: [none, none], t: [none, 1], in_: { q: none } }
+{ v: none, w: [none], t: [none, 1], in_: { q: none } }
+{ v: none, w: [none], t: [none, 1], in_: { q: none } }
+{ v: none, w: [none], t: [none, 1], in_: { q: none } }
+none
+none
+true
+true
+none
+none
+none
+[none, none]
+some(none)

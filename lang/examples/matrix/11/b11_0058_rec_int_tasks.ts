@@ -1,0 +1,21 @@
+type RcInt = { x: Int; k: Int };
+const keep = (v: RcInt): RcInt => v;
+const all = Do(function* () {
+  const a = keep({ x: 3, k: 0 });
+  const b = keep({ x: 7, k: 2 });
+  const c = keep({ x: 3, k: 3 });
+  const p1 = yield* parallel(list<RcInt>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<RcInt>(c, b), (v) => pure(list<RcInt>(v)));
+  const p3 = yield* both(pure<RcInt>(a), pure<RcInt>(b));
+  const p4 = yield* together({ u: pure<RcInt>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<RcInt>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<RcInt>(x, y); }));
+  const p6 = yield* timeout(5000, pure<RcInt>(c));
+  yield* print(show(list<RcInt>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  return yield* print(show(p6));
+});
+export const main: Main = all;

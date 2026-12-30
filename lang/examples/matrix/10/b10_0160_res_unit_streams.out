@@ -1,0 +1,12 @@
+[ok(unit), ok(unit), err("q\"uote")]
+[ok(unit), ok(unit), err("q\"uote")]
+[[ok(unit)], [ok(unit)], [err("q\"uote")]]
+[ok(unit)]
+[[ok(unit)], [ok(unit), ok(unit)], [ok(unit), ok(unit), err("q\"uote")]]
+[ok(unit), ok(unit), err("q\"uote")]
+[ok(unit), ok(unit)]
+[ok(unit), ok(unit), err("q\"uote"), ok(unit)]
+some(ok(unit))
+[err("q\"uote"), ok(unit), ok(unit)]
+[]
+[ok(unit), ok(unit)]

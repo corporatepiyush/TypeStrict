@@ -1,0 +1,21 @@
+type RcText = { x: string; k: Int };
+const keep = (v: RcText): RcText => v;
+const all = Do(function* () {
+  const a = keep({ x: "10", k: 2 });
+  const b = keep({ x: "{}", k: 3 });
+  const c = keep({ x: "B", k: 1 });
+  const p1 = yield* parallel(list<RcText>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<RcText>(c, b), (v) => pure(list<RcText>(v)));
+  const p3 = yield* both(pure<RcText>(a), pure<RcText>(b));
+  const p4 = yield* together({ u: pure<RcText>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<RcText>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<RcText>(x, y); }));
+  const p6 = yield* timeout(5000, pure<RcText>(c));
+  yield* print(show(list<RcText>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  return yield* print(show(p6));
+});
+export const main: Main = all;

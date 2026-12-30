@@ -1,0 +1,20 @@
+const even = newtype<Int, "Even">("Even", (n) => n % 2 === 0);
+const mkEven = (n: Int): Refined<Int, "Even"> => match(even.parse(n), { some: (s) => s.value, none: () => mkEven(n + 1) });
+const keep = (v: Refined<Int, "Even">): Refined<Int, "Even"> => v;
+const sc = schema<Refined<Int, "Even">>();
+const scl = schema<List<Refined<Int, "Even">>>();
+const back = (s: string): Result<Refined<Int, "Even">, DecodeError> => sc.decode(untrustedOf(utf8(s)));
+const backl = (s: string): Result<List<Refined<Int, "Even">>, DecodeError> => scl.decode(untrustedOf(utf8(s)));
+const all = Do(function* () {
+  const a = keep(mkEven(4));
+  const b = keep(mkEven(-8));
+  const c = keep(mkEven(4));
+  yield* print(show(list<Refined<Int, "Even">>(a, b, c)));
+  yield* print(sc.encode(a));
+  yield* print(scl.encode(list<Refined<Int, "Even">>(a, b, c)));
+  yield* print(show(back(sc.encode(a))));
+  yield* print(show(backl(scl.encode(list<Refined<Int, "Even">>(a, b, c)))));
+  yield* print(match(back(sc.encode(b)), { ok: (r) => r.value === b, err: (_) => false }));
+  return yield* print(match(back("{"), { ok: (_) => "ok", err: (e) => e.error.tag }));
+});
+export const main: Main = all;

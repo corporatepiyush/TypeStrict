@@ -1,0 +1,9 @@
+[{ v: 5, kids: [] }, { v: 7, kids: [] }, { v: 5, kids: [] }]
+false
+true
+true
+true
+false
+false
+false
+false

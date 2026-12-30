@@ -1,0 +1,23 @@
+const held_ = <T>(x: T): T => x;
+type TgBool = { tag: "full"; v: boolean } | { tag: "empty" };
+type Box<T> = { v: T; n: Int };
+const keep = (v: Box<TgBool>): Box<TgBool> => v;
+const all = Do(function* () {
+  const a = keep({ v: { tag: "full", v: false }, n: 3 });
+  const b = keep({ v: { tag: "empty" }, n: 2 });
+  const c = keep({ v: { tag: "full", v: false }, n: 3 });
+  yield* print(show(list<Box<TgBool>>(a, b, c)));
+  yield* print(show(counterexample((v: Box<TgBool>) => v === v)));
+  yield* print(show(counterexample((v: Box<TgBool>) => list<Box<TgBool>>(v).len() === 1)));
+  yield* print(counterexample((v: Box<TgBool>) => show(v) === show(v)) === none());
+  yield* print(show(a));
+  yield* print(a === b);
+  yield* print(a !== b);
+  yield* print(a === a);
+  yield* print(a === keep({ v: { tag: "full", v: false }, n: 3 }));
+  yield* print(list<Box<TgBool>>(a, b) === list<Box<TgBool>>(a, c));
+  yield* print(some<Box<TgBool>>(a) === some<Box<TgBool>>(b));
+  yield* print(some<Box<TgBool>>(c) === none<Box<TgBool>>());
+  return yield* print(held_({ p: a, q: b }) === held_({ p: a, q: c }));
+});
+export const main: Main = all;

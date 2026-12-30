@@ -1,0 +1,21 @@
+type Box<T> = { v: T; n: Int };
+const keep = (v: Box<Integer<"i8">>): Box<Integer<"i8">> => v;
+const all = Do(function* () {
+  const a = keep({ v: 0, n: 0 });
+  const b = keep({ v: -1, n: 3 });
+  const c = keep({ v: 127, n: 3 });
+  const p1 = yield* parallel(list<Box<Integer<"i8">>>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<Box<Integer<"i8">>>(c, b), (v) => pure(list<Box<Integer<"i8">>>(v)));
+  const p3 = yield* both(pure<Box<Integer<"i8">>>(a), pure<Box<Integer<"i8">>>(b));
+  const p4 = yield* together({ u: pure<Box<Integer<"i8">>>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<Box<Integer<"i8">>>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<Box<Integer<"i8">>>(x, y); }));
+  const p6 = yield* timeout(5000, pure<Box<Integer<"i8">>>(c));
+  yield* print(show(list<Box<Integer<"i8">>>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  return yield* print(show(p6));
+});
+export const main: Main = all;

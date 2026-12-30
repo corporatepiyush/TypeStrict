@@ -1,0 +1,8 @@
+[ok(6), ok(8), err("日本")]
+[ok(8), ok(6)]
+err(ok(8))
+err("日本")
+err([ok(6), ok(6)])
+ok(ok(8))
+5
+err(ok(6))

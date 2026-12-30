@@ -1,0 +1,4 @@
+ok({ tag: "l", items: [{ tag: "l", items: [{ tag: "l", items: [{ tag: "l", items: [] }, { tag: "l", items: [] }] }, { tag: "l", items: [{ tag: "l", items: [{ tag: "n", n: 55 }, { tag: "n", n: 44 }, { tag: "n", n: 55 }] }, { tag: "l", items: [] }, { tag: "s", s: "a" }] }] }, { tag: "l", items: [{ tag: "l", items: [{ tag: "l", items: [{ tag: "n", n: 11 }, { tag: "n", n: 99 }] }, { tag: "l", items: [] }, { tag: "l", items: [{ tag: "s", s: "z" }, { tag: "n", n: 23 }] }] }] }, { tag: "l", items: [{ tag: "l", items: [{ tag: "l", items: [{ tag: "n", n: 79 }, { tag: "s", s: "a" }, { tag: "s", s: "z" }] }, { tag: "s", s: "a" }] }, { tag: "n", n: 1 }] }] })
+4
+367
+8

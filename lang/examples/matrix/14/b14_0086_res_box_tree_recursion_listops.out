@@ -1,0 +1,29 @@
+[err("<a&b>"), ok({ v: { v: 9, kids: [] }, n: 0 }), err("new\nline")]
+[err("<a&b>"), err("<a&b>"), err("<a&b>")]
+20000
+err("new\nline")
+ok({ v: { v: 9, kids: [] }, n: 0 })
+2000
+[ok({ v: { v: 9, kids: [] }, n: 0 }), err("<a&b>"), ok({ v: { v: 9, kids: [] }, n: 0 })]
+[err("new\nline"), err("new\nline")]
+[err("new\nline"), ok({ v: { v: 9, kids: [] }, n: 0 }), err("<a&b>")]
+some(ok({ v: { v: 9, kids: [] }, n: 0 }))
+none
+[err("new\nline"), ok({ v: { v: 9, kids: [] }, n: 0 }), err("new\nline")]
+[err("<a&b>"), err("new\nline")]
+[err("<a&b>"), ok({ v: { v: 9, kids: [] }, n: 0 }), err("new\nline"), err("<a&b>")]
+[err("new\nline"), ok({ v: { v: 9, kids: [] }, n: 0 }), err("<a&b>")]
+[err("<a&b>"), err("<a&b>"), err("new\nline")]
+[[err("<a&b>"), ok({ v: { v: 9, kids: [] }, n: 0 })], [err("new\nline")]]
+[{ first: err("<a&b>"), second: 1 }, { first: ok({ v: { v: 9, kids: [] }, n: 0 }), second: 2 }]
+[err("<a&b>"), ok({ v: { v: 9, kids: [] }, n: 0 }), err("new\nline")]
+6
+[err("new\nline"), ok({ v: { v: 9, kids: [] }, n: 0 }), err("<a&b>")]
+some(err("<a&b>"))
+some(err("new\nline"))
+[ok({ v: { v: 9, kids: [] }, n: 0 })]
+[err("<a&b>"), ok({ v: { v: 9, kids: [] }, n: 0 })]
+[err("<a&b>"), ok({ v: { v: 9, kids: [] }, n: 0 }), err("new\nline")]
+[err("<a&b>"), ok({ v: { v: 9, kids: [] }, n: 0 }), err("new\nline")]
+{ tag: "cons", head: err("<a&b>"), tail: [ok({ v: { v: 9, kids: [] }, n: 0 }), err("new\nline")] }
+err("<a&b>")

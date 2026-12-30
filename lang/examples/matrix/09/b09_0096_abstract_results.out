@@ -1,0 +1,16 @@
+["x y", "bee", "bee"]
+ok(["x y", "bee"])
+err("bee")
+some(["bee", "x y"])
+none
+ok(["x y", "bee"])
+err("e1")
+["x y", "bee"]
+ok({ p: "x y", q: "bee" })
+err(["bad", "worse"])
+err(["bee", "bee"])
+ok(1)
+err(["x y"])
+["x y", "x y"]
+"bee"
+some("bee")

@@ -1,0 +1,6 @@
+{ inner: { v: 1, w: "deep" }, k: 1 }
+{ inner: { v: 42, w: "deep" }, k: 1 }
+{ inner: { v: 15, w: "deep" }, k: 1 }
+true
+1
+{ inner: { v: 1, w: "deep" }, k: 1 }

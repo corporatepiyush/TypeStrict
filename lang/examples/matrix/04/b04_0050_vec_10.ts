@@ -1,0 +1,22 @@
+export const main: Main = Do(function* () {
+const v = vec(7, -4, 3, 0, -3, 1, -8, 2, -9, -8);
+const w = vec(-6, 0, -4, 0, -2, 7, 7, 9, 3, 2);
+  yield* print(show(v));
+  yield* print(show(v.toList()));
+  yield* print(show(v.map((x) => x * x).toList()));
+  yield* print(show(v.zip(w).map((q) => q.first - q.second).toList()));
+  yield* print(v.nth<0>(0) + v.nth<9>(9));
+  yield* print(show(v.map((x) => `${x}`).toList()));
+  yield* print(show(v.sameLength(w).map((u) => u.toList())));
+  yield* print(show(v.sameLength(vec(1)).map((u) => u.toList().len())));
+  yield* print(show(v.check(-1).map((i) => v.get(i))));
+  yield* print(show(w.check(-1).map((i) => w.map((x) => -x).get(i))));
+  yield* print(show(v.check(0).map((i) => v.get(i))));
+  yield* print(show(w.check(0).map((i) => w.map((x) => -x).get(i))));
+  yield* print(show(v.check(9).map((i) => v.get(i))));
+  yield* print(show(w.check(9).map((i) => w.map((x) => -x).get(i))));
+  yield* print(show(v.check(10).map((i) => v.get(i))));
+  yield* print(show(w.check(10).map((i) => w.map((x) => -x).get(i))));
+  yield* print(show(v.check(19).map((i) => v.get(i))));
+  return yield* print(show(w.check(19).map((i) => w.map((x) => -x).get(i))));
+});

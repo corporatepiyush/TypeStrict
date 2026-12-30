@@ -1,0 +1,27 @@
+const held_ = <T>(x: T): T => x;
+type Flat = { n: Int; s: string };
+const keep = (v: [List<Flat>, Int]): [List<Flat>, Int] => v;
+const all = Do(function* () {
+  const a = keep([list<Flat>({ n: 3, s: "q\"uote" }), 0]);
+  const b = keep([list<Flat>({ n: -3, s: "bee" }, { n: 2, s: "back\\slash" }, { n: 2, s: "10" }), 2]);
+  const c = keep([list<Flat>({ n: -3, s: "bee" }), 1]);
+  const dv = dict<Int, [List<Flat>, Int]>().set(2, a).set(1, b).set(3, c);
+  yield* print(show(list<[List<Flat>, Int]>(a, b, c)));
+  yield* print(show(dv));
+  yield* print(show(dv.get(2)));
+  yield* print(show(dv.get(9)));
+  yield* print(show(dv.remove(2)));
+  yield* print(show(dv.set(2, c).get(2)));
+  yield* print(show(dv.keys().map((n) => dv.get(n))));
+  yield* print(show(dv.fold(list<[List<Flat>, Int]>(), (acc, _n, v) => acc.concat(list<[List<Flat>, Int]>(v)))));
+  yield* print(dv === dict<Int, [List<Flat>, Int]>().set(1, b).set(2, a).set(3, c));
+  yield* print(a === b);
+  yield* print(a !== b);
+  yield* print(a === a);
+  yield* print(a === keep([list<Flat>({ n: 3, s: "q\"uote" }), 0]));
+  yield* print(list<[List<Flat>, Int]>(a, b) === list<[List<Flat>, Int]>(a, c));
+  yield* print(some<[List<Flat>, Int]>(a) === some<[List<Flat>, Int]>(b));
+  yield* print(some<[List<Flat>, Int]>(c) === none<[List<Flat>, Int]>());
+  return yield* print(held_({ p: a, q: b }) === held_({ p: a, q: c }));
+});
+export const main: Main = all;

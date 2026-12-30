@@ -1,0 +1,5 @@
+[true, true, true]
+ok([true])
+ok([true, true])
+ok([true])
+ok([true])

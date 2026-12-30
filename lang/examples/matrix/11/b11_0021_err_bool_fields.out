@@ -1,0 +1,11 @@
+[err(true), err(true), err(false)]
+{ v: err(true), w: [err(true)], t: [err(false), 1], in_: { q: err(true) } }
+{ v: err(false), w: [err(true)], t: [err(false), 1], in_: { q: err(true) } }
+{ v: err(true), w: [err(true), err(true)], t: [err(false), 1], in_: { q: err(true) } }
+{ v: err(true), w: [err(true)], t: [err(true), 1], in_: { q: err(true) } }
+{ v: err(true), w: [err(true)], t: [err(false), 1], in_: { q: err(false) } }
+{ v: err(true), w: [err(true)], t: [err(false), 1], in_: { q: err(true) } }
+err(true)
+err(false)
+true
+true

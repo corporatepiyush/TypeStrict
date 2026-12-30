@@ -1,0 +1,9 @@
+[some("q\"uote"), none, none]
+{1: none, 2: some("q\"uote"), 3: none}
+some(some("q\"uote"))
+none
+{1: none, 3: none}
+some(none)
+[some(none), some(some("q\"uote")), some(none)]
+[none, some("q\"uote"), none]
+true

@@ -1,0 +1,9 @@
+[none, some({ tag: "nil" }), some({ tag: "nil" })]
+false
+true
+true
+true
+true
+false
+false
+true

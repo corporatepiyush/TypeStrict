@@ -1,0 +1,22 @@
+type Word = "zz" | "aa" | "mm";
+const keep = (v: Word): Word => v;
+const all = Do(function* () {
+  const a = keep("mm");
+  const b = keep("aa");
+  const c = keep("zz");
+  const cell = yield* atomically(ref<Word>(a));
+  const r1 = yield* atomically(cell.read());
+  yield* atomically(cell.write(b));
+  const r2 = yield* atomically(cell.read());
+  yield* atomically(cell.update((_) => keep(c)));
+  const r3 = yield* atomically(cell.read());
+  const r4 = yield* atomically(Do(function* () { const old = yield* cell.read(); yield* cell.write(a); const now_ = yield* cell.read(); return list<Word>(old, now_); }));
+  const r5 = yield* atomically(cell.read().map((v) => some<Word>(v)));
+  yield* print(show(list<Word>(a, b, c)));
+  yield* print(show(r1));
+  yield* print(show(r2));
+  yield* print(show(r3));
+  yield* print(show(r4));
+  return yield* print(show(r5));
+});
+export const main: Main = all;

@@ -1,0 +1,16 @@
+[some({ tag: "nil" }), some({ tag: "str", s: "back\\slash" }), none]
+ok([some({ tag: "nil" }), some({ tag: "str", s: "back\\slash" })])
+err(none)
+some([none, some({ tag: "nil" })])
+none
+ok([some({ tag: "nil" }), some({ tag: "str", s: "back\\slash" })])
+err("e1")
+[some({ tag: "nil" }), none]
+ok({ p: some({ tag: "nil" }), q: some({ tag: "str", s: "back\\slash" }) })
+err(["bad", "worse"])
+err([some({ tag: "str", s: "back\\slash" }), none])
+ok(1)
+err([some({ tag: "nil" })])
+[some({ tag: "nil" }), some({ tag: "nil" })]
+some({ tag: "str", s: "back\\slash" })
+some(none)

@@ -1,0 +1,26 @@
+const held_ = <T>(x: T): T => x;
+type Un = { tag: "num"; n: Int } | { tag: "str"; s: string } | { tag: "nil" };
+type Hold = { v: Result<Int, Dict<Int, Un>>; w: List<Result<Int, Dict<Int, Un>>>; t: [Result<Int, Dict<Int, Un>>, Int]; in_: { q: Result<Int, Dict<Int, Un>> } };
+const keep = (v: Result<Int, Dict<Int, Un>>): Result<Int, Dict<Int, Un>> => v;
+const all = Do(function* () {
+  const a = keep(err<Dict<Int, Un>, Int>(dict<Int, Un>()));
+  const b = keep(ok<Int, Dict<Int, Un>>(5));
+  const c = keep(err<Dict<Int, Un>, Int>(dict<Int, Un>().set(3, { tag: "str", s: "{}" })));
+  const hold: Hold = { v: a, w: list<Result<Int, Dict<Int, Un>>>(b), t: [c, 1], in_: { q: a } };
+  yield* print(show(list<Result<Int, Dict<Int, Un>>>(a, b, c)));
+  yield* print(show(a));
+  yield* print(show(list<Result<Int, Dict<Int, Un>>>(a, b, c)));
+  yield* print(show(some<Result<Int, Dict<Int, Un>>>(a)));
+  yield* print(show({ one: b }));
+  yield* print(show(hold));
+  yield* print(show(field(hold, (h) => h.v).set(c)));
+  yield* print(show(field(hold, (h) => h.w).update((l) => l.concat(l))));
+  yield* print(show(field(hold, (h) => h.t[0]).set(b)));
+  yield* print(show(field(hold, (h) => h.in_.q).update((_) => keep(c))));
+  yield* print(show({ ...hold, v: b }));
+  yield* print(show(hold.in_.q));
+  yield* print(show(hold.t[0]));
+  yield* print(hold === held_({ ...hold, v: a }));
+  return yield* print(hold === held_({ ...hold, v: b }));
+});
+export const main: Main = all;

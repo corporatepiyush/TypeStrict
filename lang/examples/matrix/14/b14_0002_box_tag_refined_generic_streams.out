@@ -1,0 +1,18 @@
+[{ v: { tag: "empty" }, n: 3 }, { v: { tag: "empty" }, n: 2 }, { v: { tag: "full", v: 8 }, n: 0 }]
+{ v: { tag: "empty" }, n: 3 }
+{ v: { tag: "empty" }, n: 2 }
+[{ v: { tag: "empty" }, n: 2 }, { v: { tag: "full", v: 8 }, n: 0 }]
+[{ v: { tag: "empty" }, n: 3 }, { v: { tag: "empty" }, n: 3 }]
+{ v: { tag: "full", v: 8 }, n: 0 }
+[{ v: { tag: "empty" }, n: 3 }, { v: { tag: "empty" }, n: 2 }]
+[{ v: { tag: "empty" }, n: 3 }, { v: { tag: "empty" }, n: 2 }, { v: { tag: "full", v: 8 }, n: 0 }]
+[[{ v: { tag: "empty" }, n: 3 }], [{ v: { tag: "empty" }, n: 2 }], [{ v: { tag: "full", v: 8 }, n: 0 }]]
+[{ v: { tag: "empty" }, n: 2 }]
+[[{ v: { tag: "empty" }, n: 3 }], [{ v: { tag: "empty" }, n: 3 }, { v: { tag: "empty" }, n: 2 }], [{ v: { tag: "empty" }, n: 3 }, { v: { tag: "empty" }, n: 2 }, { v: { tag: "full", v: 8 }, n: 0 }]]
+[{ v: { tag: "empty" }, n: 3 }, { v: { tag: "empty" }, n: 2 }, { v: { tag: "full", v: 8 }, n: 0 }]
+[{ v: { tag: "empty" }, n: 3 }, { v: { tag: "empty" }, n: 3 }]
+[{ v: { tag: "empty" }, n: 3 }, { v: { tag: "empty" }, n: 2 }, { v: { tag: "full", v: 8 }, n: 0 }, { v: { tag: "empty" }, n: 3 }]
+some({ v: { tag: "empty" }, n: 3 })
+[{ v: { tag: "full", v: 8 }, n: 0 }, { v: { tag: "empty" }, n: 2 }, { v: { tag: "empty" }, n: 3 }]
+[]
+[{ v: { tag: "empty" }, n: 2 }, { v: { tag: "empty" }, n: 2 }]

@@ -1,0 +1,12 @@
+[[-1, "back\\slash"], [2, "bee"], [0, "a"]]
+[[-1, "back\\slash"], [2, "bee"], [0, "a"]]
+[[[-1, "back\\slash"]], [[2, "bee"]], [[0, "a"]]]
+[[2, "bee"]]
+[[[-1, "back\\slash"]], [[-1, "back\\slash"], [2, "bee"]], [[-1, "back\\slash"], [2, "bee"], [0, "a"]]]
+[[-1, "back\\slash"], [2, "bee"], [0, "a"]]
+[[-1, "back\\slash"], [-1, "back\\slash"]]
+[[-1, "back\\slash"], [2, "bee"], [0, "a"], [-1, "back\\slash"]]
+some([-1, "back\\slash"])
+[[0, "a"], [2, "bee"], [-1, "back\\slash"]]
+[]
+[[2, "bee"], [2, "bee"]]

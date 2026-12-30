@@ -1,0 +1,14 @@
+[[{ v: "new\nline", n: 3 }, 3], [{ v: "a", n: 0 }, 0], [{ v: 2, n: 0 }, 0]]
+[{ v: "new\nline", n: 3 }, 3]
+[{ v: "a", n: 0 }, 0]
+[{ v: 2, n: 0 }, 0]
+[[{ v: 2, n: 0 }, 0], [{ v: "new\nline", n: 3 }, 3]]
+some([{ v: "new\nline", n: 3 }, 3])
+{1: [{ v: "a", n: 0 }, 0], 2: [{ v: "new\nline", n: 3 }, 3], 3: [{ v: 2, n: 0 }, 0]}
+some([{ v: "new\nline", n: 3 }, 3])
+none
+{1: [{ v: "a", n: 0 }, 0], 3: [{ v: 2, n: 0 }, 0]}
+some([{ v: 2, n: 0 }, 0])
+[some([{ v: "a", n: 0 }, 0]), some([{ v: "new\nline", n: 3 }, 3]), some([{ v: 2, n: 0 }, 0])]
+[[{ v: "a", n: 0 }, 0], [{ v: "new\nline", n: 3 }, 3], [{ v: 2, n: 0 }, 0]]
+true

@@ -1,0 +1,22 @@
+const held_ = <T>(x: T): T => x;
+type RcBetween = { x: Between<0, 9>; k: Int };
+type Hold = { v: RcBetween; w: List<RcBetween>; t: [RcBetween, Int]; in_: { q: RcBetween } };
+const keep = (v: RcBetween): RcBetween => v;
+const all = Do(function* () {
+  const a = keep({ x: 1, k: 2 });
+  const b = keep({ x: 9, k: 0 });
+  const c = keep({ x: 1, k: 2 });
+  const hold: Hold = { v: a, w: list<RcBetween>(b), t: [c, 1], in_: { q: a } };
+  yield* print(show(list<RcBetween>(a, b, c)));
+  yield* print(show(hold));
+  yield* print(show(field(hold, (h) => h.v).set(c)));
+  yield* print(show(field(hold, (h) => h.w).update((l) => l.concat(l))));
+  yield* print(show(field(hold, (h) => h.t[0]).set(b)));
+  yield* print(show(field(hold, (h) => h.in_.q).update((_) => keep(c))));
+  yield* print(show({ ...hold, v: b }));
+  yield* print(show(hold.in_.q));
+  yield* print(show(hold.t[0]));
+  yield* print(hold === held_({ ...hold, v: a }));
+  return yield* print(hold === held_({ ...hold, v: b }));
+});
+export const main: Main = all;

@@ -1,0 +1,30 @@
+[{ x: err(8), k: 3 }, { x: err(-8), k: 0 }, { x: ok(3), k: 0 }]
+[{ x: ok(3), k: 0 }, { x: err(-8), k: 0 }, { x: err(8), k: 3 }]
+some({ x: err(-8), k: 0 })
+none
+[{ x: ok(3), k: 0 }, { x: err(-8), k: 0 }, { x: ok(3), k: 0 }]
+[{ x: err(8), k: 3 }, { x: ok(3), k: 0 }]
+[{ x: err(8), k: 3 }, { x: err(-8), k: 0 }, { x: ok(3), k: 0 }, { x: err(8), k: 3 }]
+[{ x: ok(3), k: 0 }, { x: err(-8), k: 0 }, { x: err(8), k: 3 }]
+[{ x: err(8), k: 3 }, { x: err(8), k: 3 }, { x: ok(3), k: 0 }]
+[[{ x: err(8), k: 3 }, { x: err(-8), k: 0 }], [{ x: ok(3), k: 0 }]]
+[{ first: { x: err(8), k: 3 }, second: 1 }, { first: { x: err(-8), k: 0 }, second: 2 }]
+[{ x: err(8), k: 3 }, { x: err(-8), k: 0 }, { x: ok(3), k: 0 }]
+6
+[{ x: ok(3), k: 0 }, { x: err(-8), k: 0 }, { x: err(8), k: 3 }]
+some({ x: err(8), k: 3 })
+some({ x: ok(3), k: 0 })
+[{ x: err(-8), k: 0 }]
+[{ x: err(8), k: 3 }, { x: err(-8), k: 0 }]
+[{ x: err(8), k: 3 }, { x: err(-8), k: 0 }, { x: ok(3), k: 0 }]
+[{ x: err(8), k: 3 }, { x: err(-8), k: 0 }, { x: ok(3), k: 0 }]
+{ tag: "cons", head: { x: err(8), k: 3 }, tail: [{ x: err(-8), k: 0 }, { x: ok(3), k: 0 }] }
+{ x: err(8), k: 3 }
+false
+true
+true
+true
+false
+false
+false
+false

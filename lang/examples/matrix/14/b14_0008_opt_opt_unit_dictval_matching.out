@@ -1,0 +1,18 @@
+[none, some(some(unit)), none]
+{1: some(some(unit)), 2: none, 3: none}
+some(none)
+none
+{1: some(some(unit)), 3: none}
+some(none)
+[some(some(some(unit))), some(none), some(none)]
+[some(some(unit)), none, none]
+true
+[none, some(some(unit)), none]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: none }
+false
+["right", "left"]
+none
+some(some(unit))
+none
+none

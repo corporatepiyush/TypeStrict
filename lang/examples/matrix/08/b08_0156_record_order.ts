@@ -1,0 +1,22 @@
+type Flat = { n: Int; s: string };
+const keep = (v: Flat): Flat => v;
+const all = Do(function* () {
+  const a = keep({ n: -2, s: "日本" });
+  const b = keep({ n: -3, s: "x y" });
+  const c = keep({ n: 3, s: "tab\t!" });
+  const oxs = list<Flat>(a, b, c, a);
+  const ord = derive<Flat>();
+  yield* print(show(list<Flat>(a, b, c)));
+  yield* print(show(oxs.sortBy(ord)));
+  yield* print(show(oxs.sorted()));
+  yield* print(show(oxs.unique()));
+  yield* print(show(oxs.unique(ord)));
+  yield* print(show(nonEmpty<Flat>(a, b, c).max(ord)));
+  yield* print(show(nonEmpty<Flat>(a, b, c).min(ord)));
+  yield* print(show(oxs.groupBy((v) => v).keys()));
+  yield* print(oxs.groupBy((v) => v).size());
+  yield* print(ord.compare(a, b).tag);
+  yield* print(ord.equals(a, c));
+  return yield* print(ord.show(b));
+});
+export const main: Main = all;

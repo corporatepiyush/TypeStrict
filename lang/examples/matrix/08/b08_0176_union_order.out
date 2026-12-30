@@ -1,0 +1,12 @@
+[{ tag: "num", n: 2 }, { tag: "num", n: 0 }, { tag: "num", n: 2 }]
+[{ tag: "num", n: 0 }, { tag: "num", n: 2 }, { tag: "num", n: 2 }, { tag: "num", n: 2 }]
+[{ tag: "num", n: 0 }, { tag: "num", n: 2 }, { tag: "num", n: 2 }, { tag: "num", n: 2 }]
+[{ tag: "num", n: 0 }, { tag: "num", n: 2 }]
+[{ tag: "num", n: 0 }, { tag: "num", n: 2 }]
+{ tag: "num", n: 2 }
+{ tag: "num", n: 0 }
+[{ tag: "num", n: 0 }, { tag: "num", n: 2 }]
+2
+greater
+true
+{ tag: "num", n: 0 }

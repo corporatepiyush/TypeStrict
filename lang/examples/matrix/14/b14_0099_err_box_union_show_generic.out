@@ -1,0 +1,11 @@
+[ok(4), err({ v: { tag: "str", s: "back\\slash" }, n: 1 }), err({ v: { tag: "num", n: 2 }, n: 2 })]
+ok(4)
+[ok(4), err({ v: { tag: "str", s: "back\\slash" }, n: 1 }), err({ v: { tag: "num", n: 2 }, n: 2 })]
+some(ok(4))
+{ one: err({ v: { tag: "str", s: "back\\slash" }, n: 1 }) }
+ok(4)
+err({ v: { tag: "str", s: "back\\slash" }, n: 1 })
+[err({ v: { tag: "str", s: "back\\slash" }, n: 1 }), err({ v: { tag: "num", n: 2 }, n: 2 })]
+[ok(4), ok(4)]
+err({ v: { tag: "num", n: 2 }, n: 2 })
+[ok(4), err({ v: { tag: "str", s: "back\\slash" }, n: 1 })]

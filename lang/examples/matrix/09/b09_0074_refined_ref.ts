@@ -1,0 +1,23 @@
+const even = newtype<Int, "Even">("Even", (n) => n % 2 === 0);
+const mkEven = (n: Int): Refined<Int, "Even"> => match(even.parse(n), { some: (s) => s.value, none: () => mkEven(n + 1) });
+const keep = (v: Refined<Int, "Even">): Refined<Int, "Even"> => v;
+const all = Do(function* () {
+  const a = keep(mkEven(-8));
+  const b = keep(mkEven(4));
+  const c = keep(mkEven(-8));
+  const cell = yield* atomically(ref<Refined<Int, "Even">>(a));
+  const r1 = yield* atomically(cell.read());
+  yield* atomically(cell.write(b));
+  const r2 = yield* atomically(cell.read());
+  yield* atomically(cell.update((_) => keep(c)));
+  const r3 = yield* atomically(cell.read());
+  const r4 = yield* atomically(Do(function* () { const old = yield* cell.read(); yield* cell.write(a); const now_ = yield* cell.read(); return list<Refined<Int, "Even">>(old, now_); }));
+  const r5 = yield* atomically(cell.read().map((v) => some<Refined<Int, "Even">>(v)));
+  yield* print(show(list<Refined<Int, "Even">>(a, b, c)));
+  yield* print(show(r1));
+  yield* print(show(r2));
+  yield* print(show(r3));
+  yield* print(show(r4));
+  return yield* print(show(r5));
+});
+export const main: Main = all;

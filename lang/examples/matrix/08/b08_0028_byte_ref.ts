@@ -1,0 +1,21 @@
+const keep = (v: Byte): Byte => v;
+const all = Do(function* () {
+  const a = keep(0);
+  const b = keep(82);
+  const c = keep(128);
+  const cell = yield* atomically(ref<Byte>(a));
+  const r1 = yield* atomically(cell.read());
+  yield* atomically(cell.write(b));
+  const r2 = yield* atomically(cell.read());
+  yield* atomically(cell.update((_) => keep(c)));
+  const r3 = yield* atomically(cell.read());
+  const r4 = yield* atomically(Do(function* () { const old = yield* cell.read(); yield* cell.write(a); const now_ = yield* cell.read(); return list<Byte>(old, now_); }));
+  const r5 = yield* atomically(cell.read().map((v) => some<Byte>(v)));
+  yield* print(show(list<Byte>(a, b, c)));
+  yield* print(show(r1));
+  yield* print(show(r2));
+  yield* print(show(r3));
+  yield* print(show(r4));
+  return yield* print(show(r5));
+});
+export const main: Main = all;

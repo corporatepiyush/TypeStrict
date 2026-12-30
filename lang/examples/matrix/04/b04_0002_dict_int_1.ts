@@ -1,0 +1,28 @@
+export const main: Main = Do(function* () {
+const d = dict<Int, Int>(intOrd).set(3, 0);
+  yield* print(show(d));
+  yield* print(d.size());
+  yield* print(show(d.keys()));
+  yield* print(show(d.firstKey()));
+  yield* print(show(d.lastKey()));
+  yield* print(show(d.get(-1)));
+  yield* print(show(d.floorKey(-1)));
+  yield* print(show(d.ceilingKey(-1)));
+  yield* print(show(d.remove(-1)));
+  yield* print(show(d.set(-1, -1)));
+  yield* print(show(d.get(-4)));
+  yield* print(show(d.floorKey(-4)));
+  yield* print(show(d.ceilingKey(-4)));
+  yield* print(show(d.remove(-4)));
+  yield* print(show(d.set(-4, -1)));
+  yield* print(show(d.get(0)));
+  yield* print(show(d.floorKey(0)));
+  yield* print(show(d.ceilingKey(0)));
+  yield* print(show(d.remove(0)));
+  yield* print(show(d.set(0, -1)));
+  yield* print(show(d.keysBetween(-5, -6)));
+  yield* print(d.fold(1, (t, _k, v) => t * 7 + v));
+  yield* print(show(d.fold("", (t, k, v) => `${t}${show(k)}:${v};`)));
+  yield* print(d === dict<Int, Int>(intOrd).set(3, 0));
+  return yield* print(show(d));
+});

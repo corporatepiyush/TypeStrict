@@ -1,0 +1,27 @@
+const keep = (v: Bytes): Bytes => v;
+const all = Do(function* () {
+  const a = keep(utf8("<a&b>"));
+  const b = keep(utf8(""));
+  const c = keep(utf8("a"));
+  const q1 = Do(function* () { const x = yield* ok<Bytes, string>(a); const y = yield* ok<Bytes, string>(b); return list<Bytes>(x, y); });
+  const q2 = Do(function* () { const x = yield* ok<Int, Bytes>(1); const y = yield* err<Bytes, Int>(c); return x + y; });
+  const q3 = Do(function* () { const x = yield* some<Bytes>(a); const y = yield* some<Bytes>(c); return list<Bytes>(y, x); });
+  const q4 = Do(function* () { const x = yield* some<Bytes>(a); const y = yield* none<Bytes>(); return list<Bytes>(y, x); });
+  yield* print(show(list<Bytes>(a, b, c)));
+  yield* print(show(q1));
+  yield* print(show(q2));
+  yield* print(show(q3));
+  yield* print(show(q4));
+  yield* print(show(collect(list(ok<Bytes, string>(a), ok<Bytes, string>(b)))));
+  yield* print(show(collect(list(ok<Bytes, string>(a), err<string, Bytes>("e1"), err<string, Bytes>("e2")))));
+  yield* print(show(somes(list(some<Bytes>(a), none<Bytes>(), some<Bytes>(c)))));
+  yield* print(show(validate({ p: ok<Bytes, string>(a), q: ok<Bytes, string>(b) })));
+  yield* print(show(validate({ p: ok<Bytes, string>(a), q: err<string, Bytes>("bad"), r: err<string, Int>("worse") })));
+  yield* print(show(validate({ p: err<Bytes, Int>(b), q: err<Bytes, Int>(c) })));
+  yield* print(show(ok<Bytes, string>(a).map((v) => list<Bytes>(v)).andThen((l) => ok<Int, string>(l.len()))));
+  yield* print(show(err<Bytes, Int>(a).mapError((e) => list<Bytes>(e))));
+  yield* print(show(some<Bytes>(a).map((v) => list<Bytes>(v, v)).orElse(list<Bytes>())));
+  yield* print(show(none<Bytes>().orElse(b)));
+  return yield* print(show(some<Bytes>(c).andThen((v) => some<Bytes>(v))));
+});
+export const main: Main = all;

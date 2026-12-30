@@ -1,0 +1,21 @@
+type Flat = { n: Int; s: string };
+const keep = (v: Flat): Flat => v;
+const all = Do(function* () {
+  const a = keep({ n: 1, s: "x y" });
+  const b = keep({ n: -2, s: "back\\slash" });
+  const c = keep({ n: -3, s: "{}" });
+  const p1 = yield* parallel(list<Flat>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<Flat>(c, b), (v) => pure(list<Flat>(v)));
+  const p3 = yield* both(pure<Flat>(a), pure<Flat>(b));
+  const p4 = yield* together({ u: pure<Flat>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<Flat>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<Flat>(x, y); }));
+  const p6 = yield* timeout(5000, pure<Flat>(c));
+  yield* print(show(list<Flat>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  return yield* print(show(p6));
+});
+export const main: Main = all;

@@ -1,0 +1,14 @@
+[some({ v: 0.125, n: 3 }), some({ v: 0.125, n: 0 }), some({ v: 1e+21, n: 1 })]
+some(some({ v: 0.125, n: 3 }))
+some(some({ v: 0.125, n: 0 }))
+some(some({ v: 1e+21, n: 1 }))
+none
+some(some({ v: 0.125, n: 0 }))
+{1: some({ v: 0.125, n: 0 }), 2: some({ v: 0.125, n: 3 }), 3: some({ v: 1e+21, n: 1 })}
+some(some({ v: 0.125, n: 3 }))
+none
+{1: some({ v: 0.125, n: 0 }), 3: some({ v: 1e+21, n: 1 })}
+some(some({ v: 1e+21, n: 1 }))
+[some(some({ v: 0.125, n: 0 })), some(some({ v: 0.125, n: 3 })), some(some({ v: 1e+21, n: 1 }))]
+[some({ v: 0.125, n: 0 }), some({ v: 0.125, n: 3 }), some({ v: 1e+21, n: 1 })]
+true

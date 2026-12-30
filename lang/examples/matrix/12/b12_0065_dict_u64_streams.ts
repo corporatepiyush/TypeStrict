@@ -1,0 +1,20 @@
+const keep = (v: Dict<Int, Integer<"u64">>): Dict<Int, Integer<"u64">> => v;
+const all = Do(function* () {
+  const a = keep(dict<Int, Integer<"u64">>().set(15, 0).set(14, 0));
+  const b = keep(dict<Int, Integer<"u64">>().set(19, 1).set(15, 9223372036854775808).set(6, 9223372036854775808));
+  const c = keep(dict<Int, Integer<"u64">>().set(17, 77).set(14, 18446744073709551615));
+  const st = stream(list<Dict<Int, Integer<"u64">>>(a, b, c));
+  yield* print(show(list<Dict<Int, Integer<"u64">>>(a, b, c)));
+  yield* print(show(st.toList()));
+  yield* print(show(st.map((v) => list<Dict<Int, Integer<"u64">>>(v)).toList()));
+  yield* print(show(st.drop(1).take(1).toList()));
+  yield* print(show(st.scan(list<Dict<Int, Integer<"u64">>>(), (acc, v) => acc.concat(list<Dict<Int, Integer<"u64">>>(v))).toList()));
+  yield* print(show(st.zip(countFrom(0)).map((z) => z.first).toList()));
+  yield* print(show(iterate(a, (v) => v).take(2).toList()));
+  yield* print(show(st.append(st.take(1)).toList()));
+  yield* print(show(st.find((_) => true)));
+  yield* print(show(st.fold(list<Dict<Int, Integer<"u64">>>(), (acc, v) => list<Dict<Int, Integer<"u64">>>(v).concat(acc))));
+  yield* print(show(st.filter((_) => true).takeWhile((_) => false).toList()));
+  return yield* print(show(unfold(0, (n) => n < 2 ? some({ item: keep(b), next: n + 1 }) : none()).take(5).toList()));
+});
+export const main: Main = all;

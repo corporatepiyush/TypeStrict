@@ -1,0 +1,25 @@
+type TgByte = { tag: "full"; v: Byte } | { tag: "empty" };
+const keep = (v: TgByte): TgByte => v;
+const all = Do(function* () {
+  const a = keep({ tag: "full", v: 217 });
+  const b = keep({ tag: "empty" });
+  const c = keep({ tag: "full", v: 255 });
+  const ch = yield* channel<TgByte>(3);
+  yield* ch.send(a).recover((_) => pure(unit));
+  yield* ch.send(b).recover((_) => pure(unit));
+  yield* ch.send(c).recover((_) => pure(unit));
+  yield* ch.close();
+  const g1 = yield* ch.receive();
+  const g2 = yield* ch.receive();
+  const g3 = yield* ch.receive();
+  const g4 = yield* ch.receive();
+  const one = yield* channel<TgByte>(0);
+  const got = yield* scoped((s) => Do(function* () { const w = yield* s.fork(one.send(b).recover((_) => pure(unit))); const v = yield* select(list(one), (m, _i) => pure(m)); yield* w.join(); return v; }));
+  yield* print(show(list<TgByte>(a, b, c)));
+  yield* print(show(g1));
+  yield* print(show(g2));
+  yield* print(show(g3));
+  yield* print(show(g4));
+  return yield* print(show(got));
+});
+export const main: Main = all;

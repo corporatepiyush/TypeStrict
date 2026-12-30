@@ -1,0 +1,22 @@
+type Tree = { v: Int; kids: List<Tree> };
+type RcTree = { x: Tree; k: Int };
+const keep = (v: RcTree): RcTree => v;
+const all = Do(function* () {
+  const a = keep({ x: { v: 7, kids: list<Tree>({ v: 7, kids: list<Tree>({ v: 1, kids: list<Tree>() }, { v: 2, kids: list<Tree>() }) }, { v: 8, kids: list<Tree>({ v: 7, kids: list<Tree>() }, { v: 1, kids: list<Tree>() }) }) }, k: 3 });
+  const b = keep({ x: { v: 3, kids: list<Tree>() }, k: 0 });
+  const c = keep({ x: { v: 8, kids: list<Tree>({ v: 9, kids: list<Tree>({ v: 3, kids: list<Tree>() }) }, { v: 0, kids: list<Tree>() }) }, k: 2 });
+  const p1 = yield* parallel(list<RcTree>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<RcTree>(c, b), (v) => pure(list<RcTree>(v)));
+  const p3 = yield* both(pure<RcTree>(a), pure<RcTree>(b));
+  const p4 = yield* together({ u: pure<RcTree>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<RcTree>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<RcTree>(x, y); }));
+  const p6 = yield* timeout(5000, pure<RcTree>(c));
+  yield* print(show(list<RcTree>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  return yield* print(show(p6));
+});
+export const main: Main = all;

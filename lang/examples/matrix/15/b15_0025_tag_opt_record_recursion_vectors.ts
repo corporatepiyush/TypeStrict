@@ -1,0 +1,27 @@
+type Flat = { n: Int; s: string };
+type TgOptRecord = { tag: "full"; v: Option<Flat> } | { tag: "empty" };
+const keep = (v: TgOptRecord): TgOptRecord => v;
+const rep = (n: Int, x: TgOptRecord, acc: List<TgOptRecord>): List<TgOptRecord> => n === 0 ? acc : rep(n - 1, x, acc.append(x));
+const last_ = (l: List<TgOptRecord>, d: TgOptRecord): TgOptRecord => match(view(l), { nil: () => d, cons: (c) => last_(c.tail, c.head) });
+const all = Do(function* () {
+  const a = keep({ tag: "full", v: none<Flat>() });
+  const b = keep({ tag: "full", v: some<Flat>({ n: 0, s: "<a&b>" }) });
+  const c = keep({ tag: "full", v: some<Flat>({ n: -2, s: "back\\slash" }) });
+  const vv = vec(a, b, c);
+  yield* print(show(list<TgOptRecord>(a, b, c)));
+  yield* print(show(rep(3, a, list<TgOptRecord>())));
+  yield* print(rep(20000, b, list<TgOptRecord>()).len());
+  yield* print(show(last_(list<TgOptRecord>(a, b, c), a)));
+  yield* print(show(last_(list<TgOptRecord>(), b)));
+  yield* print(show(rep(2000, c, list<TgOptRecord>()).filter((v) => v === c).len()));
+  yield* print(show(generate(3, (i) => i === 1 ? keep(a) : keep(b))));
+  yield* print(show(filled(2, c)));
+  yield* print(show(vv.toList()));
+  yield* print(show(vv.map((v) => list<TgOptRecord>(v)).toList()));
+  yield* print(show(vv.zip(vv).map((z) => z.second).toList()));
+  yield* print(show(vv.nth<1>(1)));
+  yield* print(show(vv.check(2).map((i) => vv.get(i))));
+  yield* print(show(vv.check(3)));
+  return yield* print(show(vv));
+});
+export const main: Main = all;

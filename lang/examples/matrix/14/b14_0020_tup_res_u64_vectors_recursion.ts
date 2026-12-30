@@ -1,0 +1,25 @@
+const keep = (v: [Result<Integer<"u64">, string>, Int]): [Result<Integer<"u64">, string>, Int] => v;
+const rep = (n: Int, x: [Result<Integer<"u64">, string>, Int], acc: List<[Result<Integer<"u64">, string>, Int]>): List<[Result<Integer<"u64">, string>, Int]> => n === 0 ? acc : rep(n - 1, x, acc.append(x));
+const last_ = (l: List<[Result<Integer<"u64">, string>, Int]>, d: [Result<Integer<"u64">, string>, Int]): [Result<Integer<"u64">, string>, Int] => match(view(l), { nil: () => d, cons: (c) => last_(c.tail, c.head) });
+const all = Do(function* () {
+  const a = keep([ok<Integer<"u64">, string>(1), 0]);
+  const b = keep([err<string, Integer<"u64">>("x y"), 3]);
+  const c = keep([ok<Integer<"u64">, string>(37), 1]);
+  const vv = vec(a, b, c);
+  yield* print(show(list<[Result<Integer<"u64">, string>, Int]>(a, b, c)));
+  yield* print(show(vv.toList()));
+  yield* print(show(vv.map((v) => list<[Result<Integer<"u64">, string>, Int]>(v)).toList()));
+  yield* print(show(vv.zip(vv).map((z) => z.second).toList()));
+  yield* print(show(vv.nth<1>(1)));
+  yield* print(show(vv.check(2).map((i) => vv.get(i))));
+  yield* print(show(vv.check(3)));
+  yield* print(show(vv));
+  yield* print(show(rep(3, a, list<[Result<Integer<"u64">, string>, Int]>())));
+  yield* print(rep(20000, b, list<[Result<Integer<"u64">, string>, Int]>()).len());
+  yield* print(show(last_(list<[Result<Integer<"u64">, string>, Int]>(a, b, c), a)));
+  yield* print(show(last_(list<[Result<Integer<"u64">, string>, Int]>(), b)));
+  yield* print(show(rep(2000, c, list<[Result<Integer<"u64">, string>, Int]>()).filter((v) => v === c).len()));
+  yield* print(show(generate(3, (i) => i === 1 ? keep(a) : keep(b))));
+  return yield* print(show(filled(2, c)));
+});
+export const main: Main = all;

@@ -1,0 +1,7 @@
+[{ tag: "num", n: -2 }, { tag: "str", s: "a" }, { tag: "str", s: "a" }]
+[{ tag: "num", n: -2 }, { tag: "str", s: "a" }, { tag: "str", s: "a" }]
+[[{ tag: "str", s: "a" }], [{ tag: "str", s: "a" }]]
+{ first: { tag: "num", n: -2 }, second: { tag: "str", s: "a" } }
+{ u: { tag: "str", s: "a" }, w: 1 }
+[{ tag: "num", n: -2 }, { tag: "str", s: "a" }]
+some({ tag: "str", s: "a" })

@@ -1,0 +1,9 @@
+[err("tab\t!"), err(2), err("tab\t!")]
+{1: err(2), 2: err("tab\t!"), 3: err("tab\t!")}
+some(err("tab\t!"))
+none
+{1: err(2), 3: err("tab\t!")}
+some(err("tab\t!"))
+[some(err(2)), some(err("tab\t!")), some(err("tab\t!"))]
+[err(2), err("tab\t!"), err("tab\t!")]
+true

@@ -1,0 +1,14 @@
+[some({}), none, some({11: "é😀"})]
+false
+true
+true
+true
+false
+false
+false
+false
+some(some({}))
+some(none)
+some(some({11: "é😀"}))
+none
+some(none)

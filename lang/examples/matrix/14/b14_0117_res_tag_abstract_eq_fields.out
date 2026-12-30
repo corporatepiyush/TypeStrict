@@ -1,0 +1,19 @@
+[err("tab\t!"), ok({ tag: "full", v: "tab\t!" }), err("tab\t!")]
+false
+true
+true
+true
+false
+false
+false
+false
+{ v: err("tab\t!"), w: [ok({ tag: "full", v: "tab\t!" })], t: [err("tab\t!"), 1], in_: { q: err("tab\t!") } }
+{ v: err("tab\t!"), w: [ok({ tag: "full", v: "tab\t!" })], t: [err("tab\t!"), 1], in_: { q: err("tab\t!") } }
+{ v: err("tab\t!"), w: [ok({ tag: "full", v: "tab\t!" }), ok({ tag: "full", v: "tab\t!" })], t: [err("tab\t!"), 1], in_: { q: err("tab\t!") } }
+{ v: err("tab\t!"), w: [ok({ tag: "full", v: "tab\t!" })], t: [ok({ tag: "full", v: "tab\t!" }), 1], in_: { q: err("tab\t!") } }
+{ v: err("tab\t!"), w: [ok({ tag: "full", v: "tab\t!" })], t: [err("tab\t!"), 1], in_: { q: err("tab\t!") } }
+{ v: ok({ tag: "full", v: "tab\t!" }), w: [ok({ tag: "full", v: "tab\t!" })], t: [err("tab\t!"), 1], in_: { q: err("tab\t!") } }
+err("tab\t!")
+err("tab\t!")
+true
+false

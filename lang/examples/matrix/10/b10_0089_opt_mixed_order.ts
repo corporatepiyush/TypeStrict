@@ -1,0 +1,22 @@
+type IntOrText = Int | string;
+const keep = (v: Option<IntOrText>): Option<IntOrText> => v;
+const all = Do(function* () {
+  const a = keep(some<IntOrText>("9"));
+  const b = keep(some<IntOrText>(-3));
+  const c = keep(some<IntOrText>("{}"));
+  const oxs = list<Option<IntOrText>>(a, b, c, a);
+  const ord = derive<Option<IntOrText>>();
+  yield* print(show(list<Option<IntOrText>>(a, b, c)));
+  yield* print(show(oxs.sortBy(ord)));
+  yield* print(show(oxs.sorted()));
+  yield* print(show(oxs.unique()));
+  yield* print(show(oxs.unique(ord)));
+  yield* print(show(nonEmpty<Option<IntOrText>>(a, b, c).max(ord)));
+  yield* print(show(nonEmpty<Option<IntOrText>>(a, b, c).min(ord)));
+  yield* print(show(oxs.groupBy((v) => v).keys()));
+  yield* print(oxs.groupBy((v) => v).size());
+  yield* print(ord.compare(a, b).tag);
+  yield* print(ord.equals(a, c));
+  return yield* print(ord.show(b));
+});
+export const main: Main = all;

@@ -1,0 +1,11 @@
+[some(unit), some(unit), some(unit)]
+{ v: some(unit), w: [some(unit)], t: [some(unit), 1], in_: { q: some(unit) } }
+{ v: some(unit), w: [some(unit)], t: [some(unit), 1], in_: { q: some(unit) } }
+{ v: some(unit), w: [some(unit), some(unit)], t: [some(unit), 1], in_: { q: some(unit) } }
+{ v: some(unit), w: [some(unit)], t: [some(unit), 1], in_: { q: some(unit) } }
+{ v: some(unit), w: [some(unit)], t: [some(unit), 1], in_: { q: some(unit) } }
+{ v: some(unit), w: [some(unit)], t: [some(unit), 1], in_: { q: some(unit) } }
+some(unit)
+some(unit)
+true
+true

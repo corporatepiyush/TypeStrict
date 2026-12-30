@@ -1,0 +1,16 @@
+[some({ v: 8, kids: [] }), some({ v: 3, kids: [{ v: 4, kids: [] }, { v: 5, kids: [] }] }), some({ v: 8, kids: [] })]
+ok([some({ v: 8, kids: [] }), some({ v: 3, kids: [{ v: 4, kids: [] }, { v: 5, kids: [] }] })])
+err(some({ v: 8, kids: [] }))
+some([some({ v: 8, kids: [] }), some({ v: 8, kids: [] })])
+none
+ok([some({ v: 8, kids: [] }), some({ v: 3, kids: [{ v: 4, kids: [] }, { v: 5, kids: [] }] })])
+err("e1")
+[some({ v: 8, kids: [] }), some({ v: 8, kids: [] })]
+ok({ p: some({ v: 8, kids: [] }), q: some({ v: 3, kids: [{ v: 4, kids: [] }, { v: 5, kids: [] }] }) })
+err(["bad", "worse"])
+err([some({ v: 3, kids: [{ v: 4, kids: [] }, { v: 5, kids: [] }] }), some({ v: 8, kids: [] })])
+ok(1)
+err([some({ v: 8, kids: [] })])
+[some({ v: 8, kids: [] }), some({ v: 8, kids: [] })]
+some({ v: 3, kids: [{ v: 4, kids: [] }, { v: 5, kids: [] }] })
+some(some({ v: 8, kids: [] }))

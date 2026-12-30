@@ -1,0 +1,7 @@
+[{ tag: "empty" }, { tag: "empty" }, { tag: "full", v: { n: -1, s: "9" } }]
+{"tag":"empty"}
+[{"tag":"empty"},{"tag":"empty"},{"tag":"full","v":{"n":-1,"s":"9"}}]
+ok({ tag: "empty" })
+ok([{ tag: "empty" }, { tag: "empty" }, { tag: "full", v: { n: -1, s: "9" } }])
+true
+syntax

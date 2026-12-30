@@ -1,0 +1,13 @@
+[ok(4), ok(7), ok(5)]
+{ok(4): 1, ok(5): 3, ok(7): 2}
+3
+some(1)
+[ok(4), ok(5), ok(7)]
+[ok(5), ok(7)]
+some(ok(4))
+some(ok(7))
+some(ok(7))
+some(ok(5))
+[ok(4)]
+[ok(4), ok(5), ok(7)]
+132

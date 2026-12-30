@@ -1,0 +1,21 @@
+const keep = (v: Integer<"u64">): Integer<"u64"> => v;
+const all = Do(function* () {
+  const a = keep(9223372036854775808);
+  const b = keep(1);
+  const c = keep(9223372036854775808);
+  const cell = yield* atomically(ref<Integer<"u64">>(a));
+  const r1 = yield* atomically(cell.read());
+  yield* atomically(cell.write(b));
+  const r2 = yield* atomically(cell.read());
+  yield* atomically(cell.update((_) => keep(c)));
+  const r3 = yield* atomically(cell.read());
+  const r4 = yield* atomically(Do(function* () { const old = yield* cell.read(); yield* cell.write(a); const now_ = yield* cell.read(); return list<Integer<"u64">>(old, now_); }));
+  const r5 = yield* atomically(cell.read().map((v) => some<Integer<"u64">>(v)));
+  yield* print(show(list<Integer<"u64">>(a, b, c)));
+  yield* print(show(r1));
+  yield* print(show(r2));
+  yield* print(show(r3));
+  yield* print(show(r4));
+  return yield* print(show(r5));
+});
+export const main: Main = all;

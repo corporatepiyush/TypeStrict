@@ -1,0 +1,21 @@
+[{ tag: "full", v: { tag: "full", v: 255 } }, { tag: "full", v: { tag: "full", v: 255 } }, { tag: "empty" }]
+true
+false
+true
+true
+false
+true
+false
+false
+{{ tag: "full", v: { tag: "full", v: 255 } }: 2, { tag: "empty" }: 3}
+2
+some(2)
+[{ tag: "full", v: { tag: "full", v: 255 } }, { tag: "empty" }]
+[{ tag: "empty" }]
+some({ tag: "full", v: { tag: "full", v: 255 } })
+some({ tag: "empty" })
+some({ tag: "full", v: { tag: "full", v: 255 } })
+some({ tag: "empty" })
+[{ tag: "full", v: { tag: "full", v: 255 } }]
+[{ tag: "full", v: { tag: "full", v: 255 } }, { tag: "empty" }]
+23

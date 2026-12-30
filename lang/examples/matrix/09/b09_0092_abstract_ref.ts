@@ -1,0 +1,23 @@
+type Tag = Abstract<string, "Tag">;
+const tags = newtype<string, "Tag">("Tag");
+const keep = (v: Tag): Tag => v;
+const all = Do(function* () {
+  const a = keep(tags.wrap("é😀"));
+  const b = keep(tags.wrap("日本"));
+  const c = keep(tags.wrap("é😀"));
+  const cell = yield* atomically(ref<Tag>(a));
+  const r1 = yield* atomically(cell.read());
+  yield* atomically(cell.write(b));
+  const r2 = yield* atomically(cell.read());
+  yield* atomically(cell.update((_) => keep(c)));
+  const r3 = yield* atomically(cell.read());
+  const r4 = yield* atomically(Do(function* () { const old = yield* cell.read(); yield* cell.write(a); const now_ = yield* cell.read(); return list<Tag>(old, now_); }));
+  const r5 = yield* atomically(cell.read().map((v) => some<Tag>(v)));
+  yield* print(show(list<Tag>(a, b, c)));
+  yield* print(show(r1));
+  yield* print(show(r2));
+  yield* print(show(r3));
+  yield* print(show(r4));
+  return yield* print(show(r5));
+});
+export const main: Main = all;

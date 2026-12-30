@@ -1,0 +1,20 @@
+const keep = (v: Option<number>): Option<number> => v;
+const all = Do(function* () {
+  const a = keep(none<number>());
+  const b = keep(some<number>(0.0));
+  const c = keep(some<number>(2.5));
+  const st = stream(list<Option<number>>(a, b, c));
+  yield* print(show(list<Option<number>>(a, b, c)));
+  yield* print(show(st.toList()));
+  yield* print(show(st.map((v) => list<Option<number>>(v)).toList()));
+  yield* print(show(st.drop(1).take(1).toList()));
+  yield* print(show(st.scan(list<Option<number>>(), (acc, v) => acc.concat(list<Option<number>>(v))).toList()));
+  yield* print(show(st.zip(countFrom(0)).map((z) => z.first).toList()));
+  yield* print(show(iterate(a, (v) => v).take(2).toList()));
+  yield* print(show(st.append(st.take(1)).toList()));
+  yield* print(show(st.find((_) => true)));
+  yield* print(show(st.fold(list<Option<number>>(), (acc, v) => list<Option<number>>(v).concat(acc))));
+  yield* print(show(st.filter((_) => true).takeWhile((_) => false).toList()));
+  return yield* print(show(unfold(0, (n) => n < 2 ? some({ item: keep(b), next: n + 1 }) : none()).take(5).toList()));
+});
+export const main: Main = all;

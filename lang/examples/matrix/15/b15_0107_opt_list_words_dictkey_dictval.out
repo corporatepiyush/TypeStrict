@@ -1,0 +1,21 @@
+[some(["aa", "zz", "mm"]), none, none]
+{none: 3, some(["aa", "zz", "mm"]): 1}
+2
+some(1)
+[none, some(["aa", "zz", "mm"])]
+[none]
+some(none)
+some(some(["aa", "zz", "mm"]))
+some(none)
+some(none)
+[some(["aa", "zz", "mm"])]
+[none, some(["aa", "zz", "mm"])]
+31
+{1: none, 2: some(["aa", "zz", "mm"]), 3: none}
+some(some(["aa", "zz", "mm"]))
+none
+{1: none, 3: none}
+some(none)
+[some(none), some(some(["aa", "zz", "mm"])), some(none)]
+[none, some(["aa", "zz", "mm"]), none]
+true

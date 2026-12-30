@@ -1,0 +1,37 @@
+[{ tag: "full", v: {-1: 0} }, { tag: "empty" }, { tag: "full", v: {6: 0, 10: 0, 14: -4} }]
+[{ tag: "full", v: {6: 0, 10: 0, 14: -4} }, { tag: "empty" }, { tag: "full", v: {-1: 0} }]
+some({ tag: "empty" })
+none
+[{ tag: "full", v: {6: 0, 10: 0, 14: -4} }, { tag: "empty" }, { tag: "full", v: {6: 0, 10: 0, 14: -4} }]
+[{ tag: "full", v: {-1: 0} }, { tag: "full", v: {6: 0, 10: 0, 14: -4} }]
+[{ tag: "full", v: {-1: 0} }, { tag: "empty" }, { tag: "full", v: {6: 0, 10: 0, 14: -4} }, { tag: "full", v: {-1: 0} }]
+[{ tag: "full", v: {6: 0, 10: 0, 14: -4} }, { tag: "empty" }, { tag: "full", v: {-1: 0} }]
+[{ tag: "full", v: {-1: 0} }, { tag: "full", v: {-1: 0} }, { tag: "full", v: {6: 0, 10: 0, 14: -4} }]
+[[{ tag: "full", v: {-1: 0} }, { tag: "empty" }], [{ tag: "full", v: {6: 0, 10: 0, 14: -4} }]]
+[{ first: { tag: "full", v: {-1: 0} }, second: 1 }, { first: { tag: "empty" }, second: 2 }]
+[{ tag: "full", v: {-1: 0} }, { tag: "empty" }, { tag: "full", v: {6: 0, 10: 0, 14: -4} }]
+6
+[{ tag: "full", v: {6: 0, 10: 0, 14: -4} }, { tag: "empty" }, { tag: "full", v: {-1: 0} }]
+some({ tag: "full", v: {-1: 0} })
+some({ tag: "full", v: {6: 0, 10: 0, 14: -4} })
+[{ tag: "empty" }]
+[{ tag: "full", v: {-1: 0} }, { tag: "empty" }]
+[{ tag: "full", v: {-1: 0} }, { tag: "empty" }, { tag: "full", v: {6: 0, 10: 0, 14: -4} }]
+[{ tag: "full", v: {-1: 0} }, { tag: "empty" }, { tag: "full", v: {6: 0, 10: 0, 14: -4} }]
+{ tag: "cons", head: { tag: "full", v: {-1: 0} }, tail: [{ tag: "empty" }, { tag: "full", v: {6: 0, 10: 0, 14: -4} }] }
+{ tag: "full", v: {-1: 0} }
+ok([{ tag: "full", v: {-1: 0} }, { tag: "empty" }])
+err({ tag: "full", v: {6: 0, 10: 0, 14: -4} })
+some([{ tag: "full", v: {6: 0, 10: 0, 14: -4} }, { tag: "full", v: {-1: 0} }])
+none
+ok([{ tag: "full", v: {-1: 0} }, { tag: "empty" }])
+err("e1")
+[{ tag: "full", v: {-1: 0} }, { tag: "full", v: {6: 0, 10: 0, 14: -4} }]
+ok({ p: { tag: "full", v: {-1: 0} }, q: { tag: "empty" } })
+err(["bad", "worse"])
+err([{ tag: "empty" }, { tag: "full", v: {6: 0, 10: 0, 14: -4} }])
+ok(1)
+err([{ tag: "full", v: {-1: 0} }])
+[{ tag: "full", v: {-1: 0} }, { tag: "full", v: {-1: 0} }]
+{ tag: "empty" }
+some({ tag: "full", v: {6: 0, 10: 0, 14: -4} })

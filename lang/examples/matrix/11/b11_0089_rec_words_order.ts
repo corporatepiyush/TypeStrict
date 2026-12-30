@@ -1,0 +1,23 @@
+type Word = "zz" | "aa" | "mm";
+type RcWords = { x: Word; k: Int };
+const keep = (v: RcWords): RcWords => v;
+const all = Do(function* () {
+  const a = keep({ x: "aa", k: 1 });
+  const b = keep({ x: "mm", k: 2 });
+  const c = keep({ x: "aa", k: 1 });
+  const oxs = list<RcWords>(a, b, c, a);
+  const ord = derive<RcWords>();
+  yield* print(show(list<RcWords>(a, b, c)));
+  yield* print(show(oxs.sortBy(ord)));
+  yield* print(show(oxs.sorted()));
+  yield* print(show(oxs.unique()));
+  yield* print(show(oxs.unique(ord)));
+  yield* print(show(nonEmpty<RcWords>(a, b, c).max(ord)));
+  yield* print(show(nonEmpty<RcWords>(a, b, c).min(ord)));
+  yield* print(show(oxs.groupBy((v) => v).keys()));
+  yield* print(oxs.groupBy((v) => v).size());
+  yield* print(ord.compare(a, b).tag);
+  yield* print(ord.equals(a, c));
+  return yield* print(ord.show(b));
+});
+export const main: Main = all;

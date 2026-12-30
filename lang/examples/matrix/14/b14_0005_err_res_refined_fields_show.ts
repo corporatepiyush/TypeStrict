@@ -1,0 +1,25 @@
+const held_ = <T>(x: T): T => x;
+type Hold = { v: Result<Int, Result<Refined<Int, "Even">, string>>; w: List<Result<Int, Result<Refined<Int, "Even">, string>>>; t: [Result<Int, Result<Refined<Int, "Even">, string>>, Int]; in_: { q: Result<Int, Result<Refined<Int, "Even">, string>> } };
+const keep = (v: Result<Int, Result<Refined<Int, "Even">, string>>): Result<Int, Result<Refined<Int, "Even">, string>> => v;
+const all = Do(function* () {
+  const a = keep(err<Result<Refined<Int, "Even">, string>, Int>(err<string, Refined<Int, "Even">>("{}")));
+  const b = keep(err<Result<Refined<Int, "Even">, string>, Int>(err<string, Refined<Int, "Even">>("B")));
+  const c = keep(err<Result<Refined<Int, "Even">, string>, Int>(err<string, Refined<Int, "Even">>("{}")));
+  const hold: Hold = { v: a, w: list<Result<Int, Result<Refined<Int, "Even">, string>>>(b), t: [c, 1], in_: { q: a } };
+  yield* print(show(list<Result<Int, Result<Refined<Int, "Even">, string>>>(a, b, c)));
+  yield* print(show(hold));
+  yield* print(show(field(hold, (h) => h.v).set(c)));
+  yield* print(show(field(hold, (h) => h.w).update((l) => l.concat(l))));
+  yield* print(show(field(hold, (h) => h.t[0]).set(b)));
+  yield* print(show(field(hold, (h) => h.in_.q).update((_) => keep(c))));
+  yield* print(show({ ...hold, v: b }));
+  yield* print(show(hold.in_.q));
+  yield* print(show(hold.t[0]));
+  yield* print(hold === held_({ ...hold, v: a }));
+  yield* print(hold === held_({ ...hold, v: b }));
+  yield* print(show(a));
+  yield* print(show(list<Result<Int, Result<Refined<Int, "Even">, string>>>(a, b, c)));
+  yield* print(show(some<Result<Int, Result<Refined<Int, "Even">, string>>>(a)));
+  return yield* print(show({ one: b }));
+});
+export const main: Main = all;

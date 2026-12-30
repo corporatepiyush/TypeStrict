@@ -1,0 +1,22 @@
+const held_ = <T>(x: T): T => x;
+type Box<T> = { v: T; n: Int };
+type Hold = { v: Box<string>; w: List<Box<string>>; t: [Box<string>, Int]; in_: { q: Box<string> } };
+const keep = (v: Box<string>): Box<string> => v;
+const all = Do(function* () {
+  const a = keep({ v: "new\nline", n: 0 });
+  const b = keep({ v: "tab\t!", n: 3 });
+  const c = keep({ v: "q\"uote", n: 3 });
+  const hold: Hold = { v: a, w: list<Box<string>>(b), t: [c, 1], in_: { q: a } };
+  yield* print(show(list<Box<string>>(a, b, c)));
+  yield* print(show(hold));
+  yield* print(show(field(hold, (h) => h.v).set(c)));
+  yield* print(show(field(hold, (h) => h.w).update((l) => l.concat(l))));
+  yield* print(show(field(hold, (h) => h.t[0]).set(b)));
+  yield* print(show(field(hold, (h) => h.in_.q).update((_) => keep(c))));
+  yield* print(show({ ...hold, v: b }));
+  yield* print(show(hold.in_.q));
+  yield* print(show(hold.t[0]));
+  yield* print(hold === held_({ ...hold, v: a }));
+  return yield* print(hold === held_({ ...hold, v: b }));
+});
+export const main: Main = all;

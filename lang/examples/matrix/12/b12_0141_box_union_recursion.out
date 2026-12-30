@@ -1,0 +1,8 @@
+[{ v: { tag: "nil" }, n: 2 }, { v: { tag: "num", n: 0 }, n: 1 }, { v: { tag: "str", s: "<a&b>" }, n: 3 }]
+[{ v: { tag: "nil" }, n: 2 }, { v: { tag: "nil" }, n: 2 }, { v: { tag: "nil" }, n: 2 }]
+20000
+{ v: { tag: "str", s: "<a&b>" }, n: 3 }
+{ v: { tag: "num", n: 0 }, n: 1 }
+2000
+[{ v: { tag: "num", n: 0 }, n: 1 }, { v: { tag: "nil" }, n: 2 }, { v: { tag: "num", n: 0 }, n: 1 }]
+[{ v: { tag: "str", s: "<a&b>" }, n: 3 }, { v: { tag: "str", s: "<a&b>" }, n: 3 }]

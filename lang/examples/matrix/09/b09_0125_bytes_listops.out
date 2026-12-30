@@ -1,0 +1,22 @@
+[bytes(626565), bytes(626565), bytes(626565)]
+[bytes(626565), bytes(626565), bytes(626565)]
+some(bytes(626565))
+none
+[bytes(626565), bytes(626565), bytes(626565)]
+[bytes(626565), bytes(626565)]
+[bytes(626565), bytes(626565), bytes(626565), bytes(626565)]
+[bytes(626565), bytes(626565), bytes(626565)]
+[bytes(626565), bytes(626565), bytes(626565)]
+[[bytes(626565), bytes(626565)], [bytes(626565)]]
+[{ first: bytes(626565), second: 1 }, { first: bytes(626565), second: 2 }]
+[bytes(626565), bytes(626565), bytes(626565)]
+6
+[bytes(626565), bytes(626565), bytes(626565)]
+some(bytes(626565))
+some(bytes(626565))
+[bytes(626565)]
+[bytes(626565), bytes(626565)]
+[bytes(626565), bytes(626565), bytes(626565)]
+[bytes(626565), bytes(626565), bytes(626565)]
+{ tag: "cons", head: bytes(626565), tail: [bytes(626565), bytes(626565)] }
+bytes(626565)

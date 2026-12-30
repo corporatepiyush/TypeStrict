@@ -1,0 +1,22 @@
+[unit, unit, unit]
+[unit, unit, unit]
+some(unit)
+none
+[unit, unit, unit]
+[unit, unit]
+[unit, unit, unit, unit]
+[unit, unit, unit]
+[unit, unit, unit]
+[[unit, unit], [unit]]
+[{ first: unit, second: 1 }, { first: unit, second: 2 }]
+[unit, unit, unit]
+6
+[unit, unit, unit]
+some(unit)
+some(unit)
+[unit]
+[unit, unit]
+[unit, unit, unit]
+[unit, unit, unit]
+{ tag: "cons", head: unit, tail: [unit, unit] }
+unit

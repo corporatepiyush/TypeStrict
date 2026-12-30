@@ -1,0 +1,22 @@
+type Un = { tag: "num"; n: Int } | { tag: "str"; s: string } | { tag: "nil" };
+const keep = (v: Un): Un => v;
+const all = Do(function* () {
+  const a = keep({ tag: "nil" });
+  const b = keep({ tag: "num", n: 1 });
+  const c = keep({ tag: "num", n: 3 });
+  const cell = yield* atomically(ref<Un>(a));
+  const r1 = yield* atomically(cell.read());
+  yield* atomically(cell.write(b));
+  const r2 = yield* atomically(cell.read());
+  yield* atomically(cell.update((_) => keep(c)));
+  const r3 = yield* atomically(cell.read());
+  const r4 = yield* atomically(Do(function* () { const old = yield* cell.read(); yield* cell.write(a); const now_ = yield* cell.read(); return list<Un>(old, now_); }));
+  const r5 = yield* atomically(cell.read().map((v) => some<Un>(v)));
+  yield* print(show(list<Un>(a, b, c)));
+  yield* print(show(r1));
+  yield* print(show(r2));
+  yield* print(show(r3));
+  yield* print(show(r4));
+  return yield* print(show(r5));
+});
+export const main: Main = all;

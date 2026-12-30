@@ -1,0 +1,5 @@
+[[{ tag: "str", s: "日本" }, 0], [{ tag: "num", n: 0 }, 2], [{ tag: "str", s: "x y" }, 1]]
+ok([[{ tag: "str", s: "日本" }, 0]])
+ok([[{ tag: "str", s: "日本" }, 0], [{ tag: "num", n: 0 }, 2]])
+ok([])
+ok([[{ tag: "num", n: 0 }, 2]])

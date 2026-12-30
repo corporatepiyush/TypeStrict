@@ -1,0 +1,27 @@
+const keep = (v: Integer<"i8">): Integer<"i8"> => v;
+const all = Do(function* () {
+  const a = keep(127);
+  const b = keep(-128);
+  const c = keep(-1);
+  const q1 = Do(function* () { const x = yield* ok<Integer<"i8">, string>(a); const y = yield* ok<Integer<"i8">, string>(b); return list<Integer<"i8">>(x, y); });
+  const q2 = Do(function* () { const x = yield* ok<Int, Integer<"i8">>(1); const y = yield* err<Integer<"i8">, Int>(c); return x + y; });
+  const q3 = Do(function* () { const x = yield* some<Integer<"i8">>(a); const y = yield* some<Integer<"i8">>(c); return list<Integer<"i8">>(y, x); });
+  const q4 = Do(function* () { const x = yield* some<Integer<"i8">>(a); const y = yield* none<Integer<"i8">>(); return list<Integer<"i8">>(y, x); });
+  yield* print(show(list<Integer<"i8">>(a, b, c)));
+  yield* print(show(q1));
+  yield* print(show(q2));
+  yield* print(show(q3));
+  yield* print(show(q4));
+  yield* print(show(collect(list(ok<Integer<"i8">, string>(a), ok<Integer<"i8">, string>(b)))));
+  yield* print(show(collect(list(ok<Integer<"i8">, string>(a), err<string, Integer<"i8">>("e1"), err<string, Integer<"i8">>("e2")))));
+  yield* print(show(somes(list(some<Integer<"i8">>(a), none<Integer<"i8">>(), some<Integer<"i8">>(c)))));
+  yield* print(show(validate({ p: ok<Integer<"i8">, string>(a), q: ok<Integer<"i8">, string>(b) })));
+  yield* print(show(validate({ p: ok<Integer<"i8">, string>(a), q: err<string, Integer<"i8">>("bad"), r: err<string, Int>("worse") })));
+  yield* print(show(validate({ p: err<Integer<"i8">, Int>(b), q: err<Integer<"i8">, Int>(c) })));
+  yield* print(show(ok<Integer<"i8">, string>(a).map((v) => list<Integer<"i8">>(v)).andThen((l) => ok<Int, string>(l.len()))));
+  yield* print(show(err<Integer<"i8">, Int>(a).mapError((e) => list<Integer<"i8">>(e))));
+  yield* print(show(some<Integer<"i8">>(a).map((v) => list<Integer<"i8">>(v, v)).orElse(list<Integer<"i8">>())));
+  yield* print(show(none<Integer<"i8">>().orElse(b)));
+  return yield* print(show(some<Integer<"i8">>(c).andThen((v) => some<Integer<"i8">>(v))));
+});
+export const main: Main = all;

@@ -1,0 +1,5 @@
+[[{ v: 7, kids: [] }, 2], [{ v: 0, kids: [{ v: 4, kids: [] }, { v: 3, kids: [{ v: 5, kids: [] }, { v: 3, kids: [] }] }] }, 1], [{ v: 1, kids: [{ v: 4, kids: [{ v: 7, kids: [] }, { v: 1, kids: [] }] }] }, 1]]
+[{ v: 7, kids: [] }, 2]
+[[{ v: 7, kids: [] }, 2], [{ v: 0, kids: [{ v: 4, kids: [] }, { v: 3, kids: [{ v: 5, kids: [] }, { v: 3, kids: [] }] }] }, 1], [{ v: 1, kids: [{ v: 4, kids: [{ v: 7, kids: [] }, { v: 1, kids: [] }] }] }, 1]]
+some([{ v: 7, kids: [] }, 2])
+{ one: [{ v: 0, kids: [{ v: 4, kids: [] }, { v: 3, kids: [{ v: 5, kids: [] }, { v: 3, kids: [] }] }] }, 1] }

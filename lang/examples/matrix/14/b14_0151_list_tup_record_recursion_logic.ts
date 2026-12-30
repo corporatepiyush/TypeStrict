@@ -1,0 +1,24 @@
+import { allOf, anyOf, fresh, known, same, solve } from "std/logic";
+type Flat = { n: Int; s: string };
+const keep = (v: List<[Flat, Int]>): List<[Flat, Int]> => v;
+const rep = (n: Int, x: List<[Flat, Int]>, acc: List<List<[Flat, Int]>>): List<List<[Flat, Int]>> => n === 0 ? acc : rep(n - 1, x, acc.append(x));
+const last_ = (l: List<List<[Flat, Int]>>, d: List<[Flat, Int]>): List<[Flat, Int]> => match(view(l), { nil: () => d, cons: (c) => last_(c.tail, c.head) });
+const sc = schema<List<[Flat, Int]>>();
+const all = Do(function* () {
+  const a = keep(list<[Flat, Int]>());
+  const b = keep(list<[Flat, Int]>([{ n: 3, s: "{}" }, 2], [{ n: -1, s: "a" }, 1]));
+  const c = keep(list<[Flat, Int]>());
+  yield* print(show(list<List<[Flat, Int]>>(a, b, c)));
+  yield* print(show(rep(3, a, list<List<[Flat, Int]>>())));
+  yield* print(rep(20000, b, list<List<[Flat, Int]>>()).len());
+  yield* print(show(last_(list<List<[Flat, Int]>>(a, b, c), a)));
+  yield* print(show(last_(list<List<[Flat, Int]>>(), b)));
+  yield* print(show(rep(2000, c, list<List<[Flat, Int]>>()).filter((v) => v === c).len()));
+  yield* print(show(generate(3, (i) => i === 1 ? keep(a) : keep(b))));
+  yield* print(show(filled(2, c)));
+  yield* print(show(solve(sc, 3, 100, (q) => same(q, known(sc, a)))));
+  yield* print(show(solve(sc, 3, 100, (q) => anyOf(same(q, known(sc, a)), same(q, known(sc, b))))));
+  yield* print(show(solve(sc, 3, 100, (q) => allOf(same(q, known(sc, a)), same(q, known(sc, c))))));
+  return yield* print(show(solve(sc, 3, 100, (q) => fresh<List<[Flat, Int]>>((m) => allOf(same(m, known(sc, b)), same(q, m))))));
+});
+export const main: Main = all;

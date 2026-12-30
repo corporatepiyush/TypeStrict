@@ -1,0 +1,20 @@
+[some({ x: 9, k: 2 }), none, none]
+none
+none
+true
+some({ x: 9, k: 2 })
+ok([some({ x: 9, k: 2 }), none])
+err(none)
+some([none, some({ x: 9, k: 2 })])
+none
+ok([some({ x: 9, k: 2 }), none])
+err("e1")
+[some({ x: 9, k: 2 }), none]
+ok({ p: some({ x: 9, k: 2 }), q: none })
+err(["bad", "worse"])
+err([none, none])
+ok(1)
+err([some({ x: 9, k: 2 })])
+[some({ x: 9, k: 2 }), some({ x: 9, k: 2 })]
+none
+some(none)

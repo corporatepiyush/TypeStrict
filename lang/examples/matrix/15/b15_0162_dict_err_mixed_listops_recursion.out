@@ -1,0 +1,29 @@
+[{11: err(""), 17: ok(9)}, {7: err(-3), 9: err("new\nline")}, {11: err(""), 17: ok(9)}]
+[{11: err(""), 17: ok(9)}, {7: err(-3), 9: err("new\nline")}, {11: err(""), 17: ok(9)}]
+some({7: err(-3), 9: err("new\nline")})
+none
+[{11: err(""), 17: ok(9)}, {7: err(-3), 9: err("new\nline")}, {11: err(""), 17: ok(9)}]
+[{11: err(""), 17: ok(9)}, {11: err(""), 17: ok(9)}]
+[{11: err(""), 17: ok(9)}, {7: err(-3), 9: err("new\nline")}, {11: err(""), 17: ok(9)}, {11: err(""), 17: ok(9)}]
+[{11: err(""), 17: ok(9)}, {7: err(-3), 9: err("new\nline")}, {11: err(""), 17: ok(9)}]
+[{11: err(""), 17: ok(9)}, {11: err(""), 17: ok(9)}, {11: err(""), 17: ok(9)}]
+[[{11: err(""), 17: ok(9)}, {7: err(-3), 9: err("new\nline")}], [{11: err(""), 17: ok(9)}]]
+[{ first: {11: err(""), 17: ok(9)}, second: 1 }, { first: {7: err(-3), 9: err("new\nline")}, second: 2 }]
+[{11: err(""), 17: ok(9)}, {7: err(-3), 9: err("new\nline")}, {11: err(""), 17: ok(9)}]
+6
+[{11: err(""), 17: ok(9)}, {7: err(-3), 9: err("new\nline")}, {11: err(""), 17: ok(9)}]
+some({11: err(""), 17: ok(9)})
+some({11: err(""), 17: ok(9)})
+[{7: err(-3), 9: err("new\nline")}]
+[{11: err(""), 17: ok(9)}, {7: err(-3), 9: err("new\nline")}]
+[{11: err(""), 17: ok(9)}, {7: err(-3), 9: err("new\nline")}, {11: err(""), 17: ok(9)}]
+[{11: err(""), 17: ok(9)}, {7: err(-3), 9: err("new\nline")}, {11: err(""), 17: ok(9)}]
+{ tag: "cons", head: {11: err(""), 17: ok(9)}, tail: [{7: err(-3), 9: err("new\nline")}, {11: err(""), 17: ok(9)}] }
+{11: err(""), 17: ok(9)}
+[{11: err(""), 17: ok(9)}, {11: err(""), 17: ok(9)}, {11: err(""), 17: ok(9)}]
+20000
+{11: err(""), 17: ok(9)}
+{7: err(-3), 9: err("new\nline")}
+2000
+[{7: err(-3), 9: err("new\nline")}, {11: err(""), 17: ok(9)}, {7: err(-3), 9: err("new\nline")}]
+[{11: err(""), 17: ok(9)}, {11: err(""), 17: ok(9)}]

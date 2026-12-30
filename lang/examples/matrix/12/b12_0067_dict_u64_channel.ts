@@ -1,0 +1,24 @@
+const keep = (v: Dict<Int, Integer<"u64">>): Dict<Int, Integer<"u64">> => v;
+const all = Do(function* () {
+  const a = keep(dict<Int, Integer<"u64">>().set(11, 1).set(7, 62));
+  const b = keep(dict<Int, Integer<"u64">>().set(13, 1).set(-2, 99));
+  const c = keep(dict<Int, Integer<"u64">>().set(11, 1).set(7, 62));
+  const ch = yield* channel<Dict<Int, Integer<"u64">>>(3);
+  yield* ch.send(a).recover((_) => pure(unit));
+  yield* ch.send(b).recover((_) => pure(unit));
+  yield* ch.send(c).recover((_) => pure(unit));
+  yield* ch.close();
+  const g1 = yield* ch.receive();
+  const g2 = yield* ch.receive();
+  const g3 = yield* ch.receive();
+  const g4 = yield* ch.receive();
+  const one = yield* channel<Dict<Int, Integer<"u64">>>(0);
+  const got = yield* scoped((s) => Do(function* () { const w = yield* s.fork(one.send(b).recover((_) => pure(unit))); const v = yield* select(list(one), (m, _i) => pure(m)); yield* w.join(); return v; }));
+  yield* print(show(list<Dict<Int, Integer<"u64">>>(a, b, c)));
+  yield* print(show(g1));
+  yield* print(show(g2));
+  yield* print(show(g3));
+  yield* print(show(g4));
+  return yield* print(show(got));
+});
+export const main: Main = all;

@@ -1,0 +1,22 @@
+type Tag = Abstract<string, "Tag">;
+const tags = newtype<string, "Tag">("Tag");
+const keep = (v: Tag): Tag => v;
+const all = Do(function* () {
+  const a = keep(tags.wrap("a"));
+  const b = keep(tags.wrap("日本"));
+  const c = keep(tags.wrap("back\\slash"));
+  const p1 = yield* parallel(list<Tag>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<Tag>(c, b), (v) => pure(list<Tag>(v)));
+  const p3 = yield* both(pure<Tag>(a), pure<Tag>(b));
+  const p4 = yield* together({ u: pure<Tag>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<Tag>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<Tag>(x, y); }));
+  const p6 = yield* timeout(5000, pure<Tag>(c));
+  yield* print(show(list<Tag>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  return yield* print(show(p6));
+});
+export const main: Main = all;

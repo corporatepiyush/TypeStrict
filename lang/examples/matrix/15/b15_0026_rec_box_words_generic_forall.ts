@@ -1,0 +1,25 @@
+type Word = "zz" | "aa" | "mm";
+type RcBoxWords = { x: Box<Word>; k: Int };
+type Box<T> = { v: T; n: Int };
+const keep = (v: RcBoxWords): RcBoxWords => v;
+const pick = <A>(first: boolean, x: A, y: A): A => first ? x : y;
+const pair = <A>(x: A, y: A): List<A> => list(x, y);
+const apply = <A, B>(f: (x: A) => B, x: A): B => f(x);
+const twice = <A>(f: (x: A) => A, x: A): A => f(f(x));
+const all = Do(function* () {
+  const a = keep({ x: { v: "aa", n: 2 }, k: 3 });
+  const b = keep({ x: { v: "aa", n: 0 }, k: 0 });
+  const c = keep({ x: { v: "aa", n: 2 }, k: 3 });
+  yield* print(show(list<RcBoxWords>(a, b, c)));
+  yield* print(show(pick<RcBoxWords>(true, a, b)));
+  yield* print(show(pick<RcBoxWords>(false, a, b)));
+  yield* print(show(pair<RcBoxWords>(b, c)));
+  yield* print(show(apply<RcBoxWords, List<RcBoxWords>>((x) => list<RcBoxWords>(x, x), a)));
+  yield* print(show(twice<RcBoxWords>((x) => x, c)));
+  yield* print(show(pair<RcBoxWords>(a, b).map((x) => pick<RcBoxWords>(true, x, c))));
+  yield* print(show(counterexample((v: RcBoxWords) => v === v)));
+  yield* print(show(counterexample((v: RcBoxWords) => list<RcBoxWords>(v).len() === 1)));
+  yield* print(counterexample((v: RcBoxWords) => show(v) === show(v)) === none());
+  return yield* print(show(a));
+});
+export const main: Main = all;

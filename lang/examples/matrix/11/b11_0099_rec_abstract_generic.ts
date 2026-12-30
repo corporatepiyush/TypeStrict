@@ -1,0 +1,21 @@
+type Tag = Abstract<string, "Tag">;
+type RcAbstract = { x: Tag; k: Int };
+const tags = newtype<string, "Tag">("Tag");
+const keep = (v: RcAbstract): RcAbstract => v;
+const pick = <A>(first: boolean, x: A, y: A): A => first ? x : y;
+const pair = <A>(x: A, y: A): List<A> => list(x, y);
+const apply = <A, B>(f: (x: A) => B, x: A): B => f(x);
+const twice = <A>(f: (x: A) => A, x: A): A => f(f(x));
+const all = Do(function* () {
+  const a = keep({ x: tags.wrap("日本"), k: 2 });
+  const b = keep({ x: tags.wrap("x y"), k: 1 });
+  const c = keep({ x: tags.wrap("日本"), k: 2 });
+  yield* print(show(list<RcAbstract>(a, b, c)));
+  yield* print(show(pick<RcAbstract>(true, a, b)));
+  yield* print(show(pick<RcAbstract>(false, a, b)));
+  yield* print(show(pair<RcAbstract>(b, c)));
+  yield* print(show(apply<RcAbstract, List<RcAbstract>>((x) => list<RcAbstract>(x, x), a)));
+  yield* print(show(twice<RcAbstract>((x) => x, c)));
+  return yield* print(show(pair<RcAbstract>(a, b).map((x) => pick<RcAbstract>(true, x, c))));
+});
+export const main: Main = all;

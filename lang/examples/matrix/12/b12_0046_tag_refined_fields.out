@@ -1,0 +1,11 @@
+[{ tag: "full", v: 8 }, { tag: "full", v: 8 }, { tag: "full", v: -8 }]
+{ v: { tag: "full", v: 8 }, w: [{ tag: "full", v: 8 }], t: [{ tag: "full", v: -8 }, 1], in_: { q: { tag: "full", v: 8 } } }
+{ v: { tag: "full", v: -8 }, w: [{ tag: "full", v: 8 }], t: [{ tag: "full", v: -8 }, 1], in_: { q: { tag: "full", v: 8 } } }
+{ v: { tag: "full", v: 8 }, w: [{ tag: "full", v: 8 }, { tag: "full", v: 8 }], t: [{ tag: "full", v: -8 }, 1], in_: { q: { tag: "full", v: 8 } } }
+{ v: { tag: "full", v: 8 }, w: [{ tag: "full", v: 8 }], t: [{ tag: "full", v: 8 }, 1], in_: { q: { tag: "full", v: 8 } } }
+{ v: { tag: "full", v: 8 }, w: [{ tag: "full", v: 8 }], t: [{ tag: "full", v: -8 }, 1], in_: { q: { tag: "full", v: -8 } } }
+{ v: { tag: "full", v: 8 }, w: [{ tag: "full", v: 8 }], t: [{ tag: "full", v: -8 }, 1], in_: { q: { tag: "full", v: 8 } } }
+{ tag: "full", v: 8 }
+{ tag: "full", v: -8 }
+true
+true

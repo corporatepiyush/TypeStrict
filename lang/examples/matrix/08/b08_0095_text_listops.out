@@ -1,0 +1,22 @@
+["back\\slash", "bee", "{}"]
+["{}", "bee", "back\\slash"]
+some("bee")
+none
+["{}", "bee", "{}"]
+["back\\slash", "{}"]
+["back\\slash", "bee", "{}", "back\\slash"]
+["{}", "bee", "back\\slash"]
+["back\\slash", "back\\slash", "{}"]
+[["back\\slash", "bee"], ["{}"]]
+[{ first: "back\\slash", second: 1 }, { first: "bee", second: 2 }]
+["back\\slash", "bee", "{}"]
+6
+["{}", "bee", "back\\slash"]
+some("back\\slash")
+some("{}")
+["bee"]
+["back\\slash", "bee"]
+["back\\slash", "bee", "{}"]
+["back\\slash", "bee", "{}"]
+{ tag: "cons", head: "back\\slash", tail: ["bee", "{}"] }
+"back\\slash"

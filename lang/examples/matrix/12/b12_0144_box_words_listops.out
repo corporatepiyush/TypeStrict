@@ -1,0 +1,22 @@
+[{ v: "mm", n: 0 }, { v: "zz", n: 0 }, { v: "mm", n: 2 }]
+[{ v: "mm", n: 2 }, { v: "zz", n: 0 }, { v: "mm", n: 0 }]
+some({ v: "zz", n: 0 })
+none
+[{ v: "mm", n: 2 }, { v: "zz", n: 0 }, { v: "mm", n: 2 }]
+[{ v: "mm", n: 0 }, { v: "mm", n: 2 }]
+[{ v: "mm", n: 0 }, { v: "zz", n: 0 }, { v: "mm", n: 2 }, { v: "mm", n: 0 }]
+[{ v: "mm", n: 2 }, { v: "zz", n: 0 }, { v: "mm", n: 0 }]
+[{ v: "mm", n: 0 }, { v: "mm", n: 0 }, { v: "mm", n: 2 }]
+[[{ v: "mm", n: 0 }, { v: "zz", n: 0 }], [{ v: "mm", n: 2 }]]
+[{ first: { v: "mm", n: 0 }, second: 1 }, { first: { v: "zz", n: 0 }, second: 2 }]
+[{ v: "mm", n: 0 }, { v: "zz", n: 0 }, { v: "mm", n: 2 }]
+6
+[{ v: "mm", n: 2 }, { v: "zz", n: 0 }, { v: "mm", n: 0 }]
+some({ v: "mm", n: 0 })
+some({ v: "mm", n: 2 })
+[{ v: "zz", n: 0 }]
+[{ v: "mm", n: 0 }, { v: "zz", n: 0 }]
+[{ v: "mm", n: 0 }, { v: "zz", n: 0 }, { v: "mm", n: 2 }]
+[{ v: "mm", n: 0 }, { v: "zz", n: 0 }, { v: "mm", n: 2 }]
+{ tag: "cons", head: { v: "mm", n: 0 }, tail: [{ v: "zz", n: 0 }, { v: "mm", n: 2 }] }
+{ v: "mm", n: 0 }

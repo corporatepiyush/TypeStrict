@@ -1,0 +1,23 @@
+type Tag = Abstract<string, "Tag">;
+type RcAbstract = { x: Tag; k: Int };
+const tags = newtype<string, "Tag">("Tag");
+const keep = (v: RcAbstract): RcAbstract => v;
+const all = Do(function* () {
+  const a = keep({ x: tags.wrap("back\\slash"), k: 2 });
+  const b = keep({ x: tags.wrap(""), k: 2 });
+  const c = keep({ x: tags.wrap(""), k: 2 });
+  const p1 = yield* parallel(list<RcAbstract>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<RcAbstract>(c, b), (v) => pure(list<RcAbstract>(v)));
+  const p3 = yield* both(pure<RcAbstract>(a), pure<RcAbstract>(b));
+  const p4 = yield* together({ u: pure<RcAbstract>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<RcAbstract>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<RcAbstract>(x, y); }));
+  const p6 = yield* timeout(5000, pure<RcAbstract>(c));
+  yield* print(show(list<RcAbstract>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  return yield* print(show(p6));
+});
+export const main: Main = all;

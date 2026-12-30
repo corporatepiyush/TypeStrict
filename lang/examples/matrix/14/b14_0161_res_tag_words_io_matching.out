@@ -1,0 +1,17 @@
+[ok({ tag: "full", v: "aa" }), ok({ tag: "full", v: "zz" }), ok({ tag: "full", v: "mm" })]
+[ok({ tag: "full", v: "zz" }), ok({ tag: "full", v: "aa" })]
+err(ok({ tag: "full", v: "zz" }))
+ok({ tag: "full", v: "mm" })
+err([ok({ tag: "full", v: "aa" }), ok({ tag: "full", v: "aa" })])
+ok(ok({ tag: "full", v: "zz" }))
+5
+err(ok({ tag: "full", v: "aa" }))
+[ok({ tag: "full", v: "aa" }), ok({ tag: "full", v: "zz" }), ok({ tag: "full", v: "mm" })]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: ok({ tag: "full", v: "aa" }) }
+false
+["right", "left"]
+ok({ tag: "full", v: "aa" })
+ok({ tag: "full", v: "zz" })
+ok({ tag: "full", v: "mm" })
+ok({ tag: "full", v: "aa" })

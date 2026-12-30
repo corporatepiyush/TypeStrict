@@ -1,0 +1,11 @@
+[{ v: 6, kids: [{ v: 2, kids: [{ v: 8, kids: [] }, { v: 1, kids: [] }] }] }, { v: 0, kids: [] }, { v: 1, kids: [] }]
+{ v: { v: 6, kids: [{ v: 2, kids: [{ v: 8, kids: [] }, { v: 1, kids: [] }] }] }, w: [{ v: 0, kids: [] }], t: [{ v: 1, kids: [] }, 1], in_: { q: { v: 6, kids: [{ v: 2, kids: [{ v: 8, kids: [] }, { v: 1, kids: [] }] }] } } }
+{ v: { v: 1, kids: [] }, w: [{ v: 0, kids: [] }], t: [{ v: 1, kids: [] }, 1], in_: { q: { v: 6, kids: [{ v: 2, kids: [{ v: 8, kids: [] }, { v: 1, kids: [] }] }] } } }
+{ v: { v: 6, kids: [{ v: 2, kids: [{ v: 8, kids: [] }, { v: 1, kids: [] }] }] }, w: [{ v: 0, kids: [] }, { v: 0, kids: [] }], t: [{ v: 1, kids: [] }, 1], in_: { q: { v: 6, kids: [{ v: 2, kids: [{ v: 8, kids: [] }, { v: 1, kids: [] }] }] } } }
+{ v: { v: 6, kids: [{ v: 2, kids: [{ v: 8, kids: [] }, { v: 1, kids: [] }] }] }, w: [{ v: 0, kids: [] }], t: [{ v: 0, kids: [] }, 1], in_: { q: { v: 6, kids: [{ v: 2, kids: [{ v: 8, kids: [] }, { v: 1, kids: [] }] }] } } }
+{ v: { v: 6, kids: [{ v: 2, kids: [{ v: 8, kids: [] }, { v: 1, kids: [] }] }] }, w: [{ v: 0, kids: [] }], t: [{ v: 1, kids: [] }, 1], in_: { q: { v: 1, kids: [] } } }
+{ v: { v: 0, kids: [] }, w: [{ v: 0, kids: [] }], t: [{ v: 1, kids: [] }, 1], in_: { q: { v: 6, kids: [{ v: 2, kids: [{ v: 8, kids: [] }, { v: 1, kids: [] }] }] } } }
+{ v: 6, kids: [{ v: 2, kids: [{ v: 8, kids: [] }, { v: 1, kids: [] }] }] }
+{ v: 1, kids: [] }
+true
+false

@@ -1,0 +1,9 @@
+[{ tag: "full", v: "mm" }, { tag: "full", v: "mm" }, { tag: "full", v: "mm" }]
+{1: { tag: "full", v: "mm" }, 2: { tag: "full", v: "mm" }, 3: { tag: "full", v: "mm" }}
+some({ tag: "full", v: "mm" })
+none
+{1: { tag: "full", v: "mm" }, 3: { tag: "full", v: "mm" }}
+some({ tag: "full", v: "mm" })
+[some({ tag: "full", v: "mm" }), some({ tag: "full", v: "mm" }), some({ tag: "full", v: "mm" })]
+[{ tag: "full", v: "mm" }, { tag: "full", v: "mm" }, { tag: "full", v: "mm" }]
+true

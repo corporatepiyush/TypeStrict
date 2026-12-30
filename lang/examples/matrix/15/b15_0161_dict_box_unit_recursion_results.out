@@ -1,0 +1,23 @@
+[{-3: { v: unit, n: 3 }, 14: { v: unit, n: 2 }}, {0: { v: unit, n: 3 }, 13: { v: unit, n: 0 }}, {0: { v: unit, n: 0 }}]
+[{-3: { v: unit, n: 3 }, 14: { v: unit, n: 2 }}, {-3: { v: unit, n: 3 }, 14: { v: unit, n: 2 }}, {-3: { v: unit, n: 3 }, 14: { v: unit, n: 2 }}]
+20000
+{0: { v: unit, n: 0 }}
+{0: { v: unit, n: 3 }, 13: { v: unit, n: 0 }}
+2000
+[{0: { v: unit, n: 3 }, 13: { v: unit, n: 0 }}, {-3: { v: unit, n: 3 }, 14: { v: unit, n: 2 }}, {0: { v: unit, n: 3 }, 13: { v: unit, n: 0 }}]
+[{0: { v: unit, n: 0 }}, {0: { v: unit, n: 0 }}]
+ok([{-3: { v: unit, n: 3 }, 14: { v: unit, n: 2 }}, {0: { v: unit, n: 3 }, 13: { v: unit, n: 0 }}])
+err({0: { v: unit, n: 0 }})
+some([{0: { v: unit, n: 0 }}, {-3: { v: unit, n: 3 }, 14: { v: unit, n: 2 }}])
+none
+ok([{-3: { v: unit, n: 3 }, 14: { v: unit, n: 2 }}, {0: { v: unit, n: 3 }, 13: { v: unit, n: 0 }}])
+err("e1")
+[{-3: { v: unit, n: 3 }, 14: { v: unit, n: 2 }}, {0: { v: unit, n: 0 }}]
+ok({ p: {-3: { v: unit, n: 3 }, 14: { v: unit, n: 2 }}, q: {0: { v: unit, n: 3 }, 13: { v: unit, n: 0 }} })
+err(["bad", "worse"])
+err([{0: { v: unit, n: 3 }, 13: { v: unit, n: 0 }}, {0: { v: unit, n: 0 }}])
+ok(1)
+err([{-3: { v: unit, n: 3 }, 14: { v: unit, n: 2 }}])
+[{-3: { v: unit, n: 3 }, 14: { v: unit, n: 2 }}, {-3: { v: unit, n: 3 }, 14: { v: unit, n: 2 }}]
+{0: { v: unit, n: 3 }, 13: { v: unit, n: 0 }}
+some({0: { v: unit, n: 0 }})

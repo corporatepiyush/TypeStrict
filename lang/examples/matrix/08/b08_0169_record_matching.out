@@ -1,0 +1,10 @@
+[{ n: 1, s: "bee" }, { n: 0, s: "back\\slash" }, { n: 0, s: "new\nline" }]
+[{ n: 1, s: "bee" }, { n: 0, s: "back\\slash" }, { n: 0, s: "new\nline" }]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: { n: 1, s: "bee" } }
+false
+["right", "left"]
+{ n: 1, s: "bee" }
+{ n: 0, s: "back\\slash" }
+{ n: 0, s: "new\nline" }
+{ n: 1, s: "bee" }

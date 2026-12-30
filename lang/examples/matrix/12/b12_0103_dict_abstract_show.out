@@ -1,0 +1,5 @@
+[{14: "new\nline", 17: "q\"uote"}, {}, {19: "x y"}]
+{14: "new\nline", 17: "q\"uote"}
+[{14: "new\nline", 17: "q\"uote"}, {}, {19: "x y"}]
+some({14: "new\nline", 17: "q\"uote"})
+{ one: {} }

@@ -1,0 +1,18 @@
+[[{ v: [0, "new\nline"], n: 3 }, 1], [{ v: [-3, "new\nline"], n: 1 }, 3], [{ v: [-3, "new\nline"], n: 0 }, 0]]
+[[{ v: [0, "new\nline"], n: 3 }, 1], [{ v: [-3, "new\nline"], n: 1 }, 3], [{ v: [-3, "new\nline"], n: 0 }, 0]]
+[[[{ v: [-3, "new\nline"], n: 0 }, 0]], [[{ v: [-3, "new\nline"], n: 1 }, 3]]]
+{ first: [{ v: [0, "new\nline"], n: 3 }, 1], second: [{ v: [-3, "new\nline"], n: 1 }, 3] }
+{ u: [{ v: [-3, "new\nline"], n: 0 }, 0], w: 1 }
+[[{ v: [0, "new\nline"], n: 3 }, 1], [{ v: [-3, "new\nline"], n: 1 }, 3]]
+some([{ v: [-3, "new\nline"], n: 0 }, 0])
+[[{ v: [0, "new\nline"], n: 3 }, 1], [{ v: [-3, "new\nline"], n: 1 }, 3], [{ v: [-3, "new\nline"], n: 0 }, 0]]
+[[[{ v: [0, "new\nline"], n: 3 }, 1]], [[{ v: [-3, "new\nline"], n: 1 }, 3]], [[{ v: [-3, "new\nline"], n: 0 }, 0]]]
+[[{ v: [-3, "new\nline"], n: 1 }, 3]]
+[[[{ v: [0, "new\nline"], n: 3 }, 1]], [[{ v: [0, "new\nline"], n: 3 }, 1], [{ v: [-3, "new\nline"], n: 1 }, 3]], [[{ v: [0, "new\nline"], n: 3 }, 1], [{ v: [-3, "new\nline"], n: 1 }, 3], [{ v: [-3, "new\nline"], n: 0 }, 0]]]
+[[{ v: [0, "new\nline"], n: 3 }, 1], [{ v: [-3, "new\nline"], n: 1 }, 3], [{ v: [-3, "new\nline"], n: 0 }, 0]]
+[[{ v: [0, "new\nline"], n: 3 }, 1], [{ v: [0, "new\nline"], n: 3 }, 1]]
+[[{ v: [0, "new\nline"], n: 3 }, 1], [{ v: [-3, "new\nline"], n: 1 }, 3], [{ v: [-3, "new\nline"], n: 0 }, 0], [{ v: [0, "new\nline"], n: 3 }, 1]]
+some([{ v: [0, "new\nline"], n: 3 }, 1])
+[[{ v: [-3, "new\nline"], n: 0 }, 0], [{ v: [-3, "new\nline"], n: 1 }, 3], [{ v: [0, "new\nline"], n: 3 }, 1]]
+[]
+[[{ v: [-3, "new\nline"], n: 1 }, 3], [{ v: [-3, "new\nline"], n: 1 }, 3]]

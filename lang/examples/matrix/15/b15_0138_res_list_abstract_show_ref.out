@@ -1,0 +1,10 @@
+[ok(["", "10", "new\nline"]), ok(["new\nline", "a"]), ok(["", "10", "new\nline"])]
+ok(["", "10", "new\nline"])
+[ok(["", "10", "new\nline"]), ok(["new\nline", "a"]), ok(["", "10", "new\nline"])]
+some(ok(["", "10", "new\nline"]))
+{ one: ok(["new\nline", "a"]) }
+ok(["", "10", "new\nline"])
+ok(["new\nline", "a"])
+ok(["", "10", "new\nline"])
+[ok(["", "10", "new\nline"]), ok(["", "10", "new\nline"])]
+some(ok(["", "10", "new\nline"]))

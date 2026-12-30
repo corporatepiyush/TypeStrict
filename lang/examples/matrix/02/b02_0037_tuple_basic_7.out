@@ -1,0 +1,8 @@
+[21, "x y", false, -0.75]
+21
+x y
+[-0.75, false, "x y", 21]
+false
+true
+42
+[1000, "x y", false, -0.75]

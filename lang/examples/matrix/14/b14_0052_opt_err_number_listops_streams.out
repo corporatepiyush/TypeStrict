@@ -1,0 +1,33 @@
+[some(ok(8)), some(err(0.125)), some(ok(8))]
+[some(ok(8)), some(err(0.125)), some(ok(8))]
+some(some(err(0.125)))
+none
+[some(ok(8)), some(err(0.125)), some(ok(8))]
+[some(ok(8)), some(ok(8))]
+[some(ok(8)), some(err(0.125)), some(ok(8)), some(ok(8))]
+[some(ok(8)), some(err(0.125)), some(ok(8))]
+[some(ok(8)), some(ok(8)), some(ok(8))]
+[[some(ok(8)), some(err(0.125))], [some(ok(8))]]
+[{ first: some(ok(8)), second: 1 }, { first: some(err(0.125)), second: 2 }]
+[some(ok(8)), some(err(0.125)), some(ok(8))]
+6
+[some(ok(8)), some(err(0.125)), some(ok(8))]
+some(some(ok(8)))
+some(some(ok(8)))
+[some(err(0.125))]
+[some(ok(8)), some(err(0.125))]
+[some(ok(8)), some(err(0.125)), some(ok(8))]
+[some(ok(8)), some(err(0.125)), some(ok(8))]
+{ tag: "cons", head: some(ok(8)), tail: [some(err(0.125)), some(ok(8))] }
+some(ok(8))
+[some(ok(8)), some(err(0.125)), some(ok(8))]
+[[some(ok(8))], [some(err(0.125))], [some(ok(8))]]
+[some(err(0.125))]
+[[some(ok(8))], [some(ok(8)), some(err(0.125))], [some(ok(8)), some(err(0.125)), some(ok(8))]]
+[some(ok(8)), some(err(0.125)), some(ok(8))]
+[some(ok(8)), some(ok(8))]
+[some(ok(8)), some(err(0.125)), some(ok(8)), some(ok(8))]
+some(some(ok(8)))
+[some(ok(8)), some(err(0.125)), some(ok(8))]
+[]
+[some(err(0.125)), some(err(0.125))]

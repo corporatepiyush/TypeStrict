@@ -1,0 +1,6 @@
+["mm", "aa", "zz"]
+"mm"
+"aa"
+"zz"
+["zz", "mm"]
+some("mm")

@@ -1,0 +1,6 @@
+order 7: 4 of 2 shapes, 25 each, no note {"id":7,"quantity":4,"shapes":[{"r":3,"tag":"circle"},{"side":2,"tag":"square"}]}
+invalid quantity
+invalid shapes[0].tag
+missing shapes[0].tag
+invalid shapes[0].r
+unexpected shapes[0].side

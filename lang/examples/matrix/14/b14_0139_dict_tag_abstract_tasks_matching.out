@@ -1,0 +1,16 @@
+[{1: { tag: "full", v: "tab\t!" }, 8: { tag: "full", v: "10" }, 9: { tag: "empty" }}, {}, {10: { tag: "empty" }, 13: { tag: "empty" }}]
+[{1: { tag: "full", v: "tab\t!" }, 8: { tag: "full", v: "10" }, 9: { tag: "empty" }}, {}, {10: { tag: "empty" }, 13: { tag: "empty" }}]
+[[{10: { tag: "empty" }, 13: { tag: "empty" }}], [{}]]
+{ first: {1: { tag: "full", v: "tab\t!" }, 8: { tag: "full", v: "10" }, 9: { tag: "empty" }}, second: {} }
+{ u: {10: { tag: "empty" }, 13: { tag: "empty" }}, w: 1 }
+[{1: { tag: "full", v: "tab\t!" }, 8: { tag: "full", v: "10" }, 9: { tag: "empty" }}, {}]
+some({10: { tag: "empty" }, 13: { tag: "empty" }})
+[{1: { tag: "full", v: "tab\t!" }, 8: { tag: "full", v: "10" }, 9: { tag: "empty" }}, {}, {10: { tag: "empty" }, 13: { tag: "empty" }}]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: {1: { tag: "full", v: "tab\t!" }, 8: { tag: "full", v: "10" }, 9: { tag: "empty" }} }
+false
+["right", "left"]
+{1: { tag: "full", v: "tab\t!" }, 8: { tag: "full", v: "10" }, 9: { tag: "empty" }}
+{}
+{10: { tag: "empty" }, 13: { tag: "empty" }}
+{1: { tag: "full", v: "tab\t!" }, 8: { tag: "full", v: "10" }, 9: { tag: "empty" }}

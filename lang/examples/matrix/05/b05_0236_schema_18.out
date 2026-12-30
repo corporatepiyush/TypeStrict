@@ -1,0 +1,11 @@
+ok({ f0: -9223372036854775808, f1: 8, f2: { x: 7, y: "s" }, f3: true })
+ok({ f0: -9223372036854775808, f1: 8, f2: { x: 7, y: "s" }, f3: true })
+{"f0":-9223372036854775808,"f1":8,"f2":{"x":7,"y":"s"},"f3":true}
+err({ tag: "syntax" })
+err({ tag: "wrongType", field: "" })
+err({ tag: "syntax" })
+err({ tag: "missing", field: "f1" })
+err({ tag: "unexpected", field: "zz" })
+err({ tag: "wrongType", field: "f1" })
+err({ tag: "invalid", field: "f1" })
+err({ tag: "invalid", field: "f1" })

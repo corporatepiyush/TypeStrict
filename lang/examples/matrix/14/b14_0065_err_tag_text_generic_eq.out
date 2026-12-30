@@ -1,0 +1,15 @@
+[err({ tag: "empty" }), err({ tag: "full", v: "é😀" }), err({ tag: "empty" })]
+err({ tag: "empty" })
+err({ tag: "full", v: "é😀" })
+[err({ tag: "full", v: "é😀" }), err({ tag: "empty" })]
+[err({ tag: "empty" }), err({ tag: "empty" })]
+err({ tag: "empty" })
+[err({ tag: "empty" }), err({ tag: "full", v: "é😀" })]
+false
+true
+true
+true
+false
+false
+false
+false

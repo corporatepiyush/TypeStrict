@@ -1,0 +1,22 @@
+[{ x: some("a"), k: 2 }, { x: some("日本"), k: 0 }, { x: some("é😀"), k: 3 }]
+ok([{ x: some("a"), k: 2 }, { x: some("日本"), k: 0 }])
+err({ x: some("é😀"), k: 3 })
+some([{ x: some("é😀"), k: 3 }, { x: some("a"), k: 2 }])
+none
+ok([{ x: some("a"), k: 2 }, { x: some("日本"), k: 0 }])
+err("e1")
+[{ x: some("a"), k: 2 }, { x: some("é😀"), k: 3 }]
+ok({ p: { x: some("a"), k: 2 }, q: { x: some("日本"), k: 0 } })
+err(["bad", "worse"])
+err([{ x: some("日本"), k: 0 }, { x: some("é😀"), k: 3 }])
+ok(1)
+err([{ x: some("a"), k: 2 }])
+[{ x: some("a"), k: 2 }, { x: some("a"), k: 2 }]
+{ x: some("日本"), k: 0 }
+some({ x: some("é😀"), k: 3 })
+{"k":2,"x":"a"}
+[{"k":2,"x":"a"},{"k":0,"x":"日本"},{"k":3,"x":"é😀"}]
+ok({ x: some("a"), k: 2 })
+ok([{ x: some("a"), k: 2 }, { x: some("日本"), k: 0 }, { x: some("é😀"), k: 3 }])
+true
+syntax

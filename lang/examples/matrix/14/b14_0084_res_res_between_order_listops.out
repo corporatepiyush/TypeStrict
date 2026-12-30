@@ -1,0 +1,33 @@
+[err(""), ok(ok(0)), err("")]
+[err(""), err(""), err(""), ok(ok(0))]
+[err(""), err(""), err(""), ok(ok(0))]
+[err(""), ok(ok(0))]
+[err(""), ok(ok(0))]
+ok(ok(0))
+err("")
+[err(""), ok(ok(0))]
+2
+less
+true
+ok(ok(0))
+[err(""), ok(ok(0)), err("")]
+some(ok(ok(0)))
+none
+[err(""), ok(ok(0)), err("")]
+[err(""), err("")]
+[err(""), ok(ok(0)), err(""), err("")]
+[err(""), ok(ok(0)), err("")]
+[err(""), err(""), err("")]
+[[err(""), ok(ok(0))], [err("")]]
+[{ first: err(""), second: 1 }, { first: ok(ok(0)), second: 2 }]
+[err(""), ok(ok(0)), err("")]
+6
+[err(""), ok(ok(0)), err("")]
+some(err(""))
+some(err(""))
+[ok(ok(0))]
+[err(""), ok(ok(0))]
+[err(""), ok(ok(0)), err("")]
+[err(""), ok(ok(0)), err("")]
+{ tag: "cons", head: err(""), tail: [ok(ok(0)), err("")] }
+err("")

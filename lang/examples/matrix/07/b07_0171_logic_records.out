@@ -1,0 +1,4 @@
+ok([{ tag: "add", l: 1, r: 2 }])
+ok([8])
+ok([true, false])
+ok([])

@@ -1,0 +1,22 @@
+const even = newtype<Int, "Even">("Even", (n) => n % 2 === 0);
+const mkEven = (n: Int): Refined<Int, "Even"> => match(even.parse(n), { some: (s) => s.value, none: () => mkEven(n + 1) });
+const keep = (v: Refined<Int, "Even">): Refined<Int, "Even"> => v;
+const all = Do(function* () {
+  const a = keep(mkEven(6));
+  const b = keep(mkEven(6));
+  const c = keep(mkEven(-6));
+  const p1 = yield* parallel(list<Refined<Int, "Even">>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<Refined<Int, "Even">>(c, b), (v) => pure(list<Refined<Int, "Even">>(v)));
+  const p3 = yield* both(pure<Refined<Int, "Even">>(a), pure<Refined<Int, "Even">>(b));
+  const p4 = yield* together({ u: pure<Refined<Int, "Even">>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<Refined<Int, "Even">>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<Refined<Int, "Even">>(x, y); }));
+  const p6 = yield* timeout(5000, pure<Refined<Int, "Even">>(c));
+  yield* print(show(list<Refined<Int, "Even">>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  return yield* print(show(p6));
+});
+export const main: Main = all;

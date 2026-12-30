@@ -1,0 +1,16 @@
+[[], [unit, unit], []]
+ok([[], [unit, unit]])
+err([])
+some([[], []])
+none
+ok([[], [unit, unit]])
+err("e1")
+[[], []]
+ok({ p: [], q: [unit, unit] })
+err(["bad", "worse"])
+err([[unit, unit], []])
+ok(1)
+err([[]])
+[[], []]
+[unit, unit]
+some([])

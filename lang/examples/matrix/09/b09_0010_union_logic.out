@@ -1,0 +1,5 @@
+[{ tag: "str", s: "bee" }, { tag: "num", n: 3 }, { tag: "num", n: -1 }]
+ok([{ tag: "str", s: "bee" }])
+ok([{ tag: "str", s: "bee" }, { tag: "num", n: 3 }])
+ok([])
+ok([{ tag: "num", n: 3 }])

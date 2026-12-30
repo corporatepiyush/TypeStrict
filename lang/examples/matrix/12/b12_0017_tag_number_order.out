@@ -1,0 +1,12 @@
+[{ tag: "full", v: -2.5 }, { tag: "empty" }, { tag: "full", v: -2.5 }]
+[{ tag: "full", v: -2.5 }, { tag: "full", v: -2.5 }, { tag: "full", v: -2.5 }, { tag: "empty" }]
+[{ tag: "full", v: -2.5 }, { tag: "full", v: -2.5 }, { tag: "full", v: -2.5 }, { tag: "empty" }]
+[{ tag: "full", v: -2.5 }, { tag: "empty" }]
+[{ tag: "full", v: -2.5 }, { tag: "empty" }]
+{ tag: "empty" }
+{ tag: "full", v: -2.5 }
+[{ tag: "full", v: -2.5 }, { tag: "empty" }]
+2
+less
+true
+{ tag: "empty" }

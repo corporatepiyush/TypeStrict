@@ -1,0 +1,6 @@
+["<a&b>", "10", "back\\slash"]
+some("<a&b>")
+some("10")
+some("back\\slash")
+none
+some("10")

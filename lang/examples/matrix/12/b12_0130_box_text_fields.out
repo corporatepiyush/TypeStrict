@@ -1,0 +1,11 @@
+[{ v: "new\nline", n: 0 }, { v: "tab\t!", n: 3 }, { v: "q\"uote", n: 3 }]
+{ v: { v: "new\nline", n: 0 }, w: [{ v: "tab\t!", n: 3 }], t: [{ v: "q\"uote", n: 3 }, 1], in_: { q: { v: "new\nline", n: 0 } } }
+{ v: { v: "q\"uote", n: 3 }, w: [{ v: "tab\t!", n: 3 }], t: [{ v: "q\"uote", n: 3 }, 1], in_: { q: { v: "new\nline", n: 0 } } }
+{ v: { v: "new\nline", n: 0 }, w: [{ v: "tab\t!", n: 3 }, { v: "tab\t!", n: 3 }], t: [{ v: "q\"uote", n: 3 }, 1], in_: { q: { v: "new\nline", n: 0 } } }
+{ v: { v: "new\nline", n: 0 }, w: [{ v: "tab\t!", n: 3 }], t: [{ v: "tab\t!", n: 3 }, 1], in_: { q: { v: "new\nline", n: 0 } } }
+{ v: { v: "new\nline", n: 0 }, w: [{ v: "tab\t!", n: 3 }], t: [{ v: "q\"uote", n: 3 }, 1], in_: { q: { v: "q\"uote", n: 3 } } }
+{ v: { v: "tab\t!", n: 3 }, w: [{ v: "tab\t!", n: 3 }], t: [{ v: "q\"uote", n: 3 }, 1], in_: { q: { v: "new\nline", n: 0 } } }
+{ v: "new\nline", n: 0 }
+{ v: "q\"uote", n: 3 }
+true
+false

@@ -1,0 +1,12 @@
+[[["new\nline", 2]], [], [["bee", 2], ["x y", 1]]]
+[[["new\nline", 2]], [], [["bee", 2], ["x y", 1]]]
+[[[["bee", 2], ["x y", 1]]], [[]]]
+{ first: [["new\nline", 2]], second: [] }
+{ u: [["bee", 2], ["x y", 1]], w: 1 }
+[[["new\nline", 2]], []]
+some([["bee", 2], ["x y", 1]])
+[["new\nline", 2]]
+[]
+[["bee", 2], ["x y", 1]]
+[[["bee", 2], ["x y", 1]], [["new\nline", 2]]]
+some([["new\nline", 2]])

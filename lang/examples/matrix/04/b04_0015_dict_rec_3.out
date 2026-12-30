@@ -1,0 +1,25 @@
+{{ a: 2, b: true }: 2, { a: 3, b: false }: 1}
+2
+[{ a: 2, b: true }, { a: 3, b: false }]
+some({ a: 2, b: true })
+some({ a: 3, b: false })
+some(2)
+some({ a: 2, b: true })
+some({ a: 2, b: true })
+{{ a: 3, b: false }: 1}
+{{ a: 2, b: true }: -1, { a: 3, b: false }: 1}
+some(1)
+some({ a: 3, b: false })
+some({ a: 3, b: false })
+{{ a: 2, b: true }: 2}
+{{ a: 2, b: true }: 2, { a: 3, b: false }: -1}
+some(2)
+some({ a: 2, b: true })
+some({ a: 2, b: true })
+{{ a: 3, b: false }: 1}
+{{ a: 2, b: true }: -1, { a: 3, b: false }: 1}
+[{ a: 3, b: false }]
+64
+"{ a: 2, b: true }:2;{ a: 3, b: false }:1;"
+true
+{{ a: 2, b: true }: 2, { a: 3, b: false }: 1}

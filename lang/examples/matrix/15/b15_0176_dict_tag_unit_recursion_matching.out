@@ -1,0 +1,17 @@
+[{14: { tag: "full", v: unit }, 19: { tag: "full", v: unit }}, {1: { tag: "empty" }, 9: { tag: "full", v: unit }, 19: { tag: "full", v: unit }}, {14: { tag: "full", v: unit }, 19: { tag: "full", v: unit }}]
+[{14: { tag: "full", v: unit }, 19: { tag: "full", v: unit }}, {14: { tag: "full", v: unit }, 19: { tag: "full", v: unit }}, {14: { tag: "full", v: unit }, 19: { tag: "full", v: unit }}]
+20000
+{14: { tag: "full", v: unit }, 19: { tag: "full", v: unit }}
+{1: { tag: "empty" }, 9: { tag: "full", v: unit }, 19: { tag: "full", v: unit }}
+2000
+[{1: { tag: "empty" }, 9: { tag: "full", v: unit }, 19: { tag: "full", v: unit }}, {14: { tag: "full", v: unit }, 19: { tag: "full", v: unit }}, {1: { tag: "empty" }, 9: { tag: "full", v: unit }, 19: { tag: "full", v: unit }}]
+[{14: { tag: "full", v: unit }, 19: { tag: "full", v: unit }}, {14: { tag: "full", v: unit }, 19: { tag: "full", v: unit }}]
+[{14: { tag: "full", v: unit }, 19: { tag: "full", v: unit }}, {1: { tag: "empty" }, 9: { tag: "full", v: unit }, 19: { tag: "full", v: unit }}, {14: { tag: "full", v: unit }, 19: { tag: "full", v: unit }}]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: {14: { tag: "full", v: unit }, 19: { tag: "full", v: unit }} }
+false
+["right", "left"]
+{14: { tag: "full", v: unit }, 19: { tag: "full", v: unit }}
+{1: { tag: "empty" }, 9: { tag: "full", v: unit }, 19: { tag: "full", v: unit }}
+{14: { tag: "full", v: unit }, 19: { tag: "full", v: unit }}
+{14: { tag: "full", v: unit }, 19: { tag: "full", v: unit }}

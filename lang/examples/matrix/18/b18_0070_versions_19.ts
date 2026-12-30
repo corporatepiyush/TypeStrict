@@ -1,0 +1,20 @@
+export const main: Main = Do(function* () {
+const v0 = list(1, 2, 3);
+const v1 = v0.update(1, (x) => x * 10);
+const v2 = v1.update(2, (x) => x * 10);
+const v3 = v0.insertAt(4, 3);
+const v4 = v1.update(1, (x) => x * 10);
+const v5 = v4.set(3, 5);
+const v6 = v5.append(6);
+const v7 = v1.removeAt(3);
+const v8 = v6.removeAt(3);
+  yield* print(show(v0));
+  yield* print(show(v1));
+  yield* print(show(v2));
+  yield* print(show(v3));
+  yield* print(show(v4));
+  yield* print(show(v5));
+  yield* print(show(v6));
+  yield* print(show(v7));
+  return yield* print(show(v8));
+});

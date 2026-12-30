@@ -1,0 +1,20 @@
+type Tag = Abstract<string, "Tag">;
+type TgAbstract = { tag: "full"; v: Tag } | { tag: "empty" };
+const tags = newtype<string, "Tag">("Tag");
+const keep = (v: TgAbstract): TgAbstract => v;
+const all = Do(function* () {
+  const a = keep({ tag: "full", v: tags.wrap("tab\t!") });
+  const b = keep({ tag: "empty" });
+  const c = keep({ tag: "empty" });
+  const dv = dict<Int, TgAbstract>().set(2, a).set(1, b).set(3, c);
+  yield* print(show(list<TgAbstract>(a, b, c)));
+  yield* print(show(dv));
+  yield* print(show(dv.get(2)));
+  yield* print(show(dv.get(9)));
+  yield* print(show(dv.remove(2)));
+  yield* print(show(dv.set(2, c).get(2)));
+  yield* print(show(dv.keys().map((n) => dv.get(n))));
+  yield* print(show(dv.fold(list<TgAbstract>(), (acc, _n, v) => acc.concat(list<TgAbstract>(v)))));
+  return yield* print(dv === dict<Int, TgAbstract>().set(1, b).set(2, a).set(3, c));
+});
+export const main: Main = all;

@@ -1,0 +1,14 @@
+[{ v: [{ tag: "str", s: "{}" }, 3], n: 2 }, { v: [{ tag: "num", n: -3 }, 3], n: 1 }, { v: [{ tag: "str", s: "é😀" }, 2], n: 3 }]
+none
+none
+true
+{ v: [{ tag: "str", s: "{}" }, 3], n: 2 }
+[{ v: [{ tag: "str", s: "{}" }, 3], n: 2 }, { v: [{ tag: "num", n: -3 }, 3], n: 1 }, { v: [{ tag: "str", s: "é😀" }, 2], n: 3 }]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: { v: [{ tag: "str", s: "{}" }, 3], n: 2 } }
+false
+["right", "left"]
+{ v: [{ tag: "str", s: "{}" }, 3], n: 2 }
+{ v: [{ tag: "num", n: -3 }, 3], n: 1 }
+{ v: [{ tag: "str", s: "é😀" }, 2], n: 3 }
+{ v: [{ tag: "str", s: "{}" }, 3], n: 2 }

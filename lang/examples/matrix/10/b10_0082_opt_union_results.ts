@@ -1,0 +1,28 @@
+type Un = { tag: "num"; n: Int } | { tag: "str"; s: string } | { tag: "nil" };
+const keep = (v: Option<Un>): Option<Un> => v;
+const all = Do(function* () {
+  const a = keep(some<Un>({ tag: "nil" }));
+  const b = keep(some<Un>({ tag: "str", s: "back\\slash" }));
+  const c = keep(none<Un>());
+  const q1 = Do(function* () { const x = yield* ok<Option<Un>, string>(a); const y = yield* ok<Option<Un>, string>(b); return list<Option<Un>>(x, y); });
+  const q2 = Do(function* () { const x = yield* ok<Int, Option<Un>>(1); const y = yield* err<Option<Un>, Int>(c); return x + y; });
+  const q3 = Do(function* () { const x = yield* some<Option<Un>>(a); const y = yield* some<Option<Un>>(c); return list<Option<Un>>(y, x); });
+  const q4 = Do(function* () { const x = yield* some<Option<Un>>(a); const y = yield* none<Option<Un>>(); return list<Option<Un>>(y, x); });
+  yield* print(show(list<Option<Un>>(a, b, c)));
+  yield* print(show(q1));
+  yield* print(show(q2));
+  yield* print(show(q3));
+  yield* print(show(q4));
+  yield* print(show(collect(list(ok<Option<Un>, string>(a), ok<Option<Un>, string>(b)))));
+  yield* print(show(collect(list(ok<Option<Un>, string>(a), err<string, Option<Un>>("e1"), err<string, Option<Un>>("e2")))));
+  yield* print(show(somes(list(some<Option<Un>>(a), none<Option<Un>>(), some<Option<Un>>(c)))));
+  yield* print(show(validate({ p: ok<Option<Un>, string>(a), q: ok<Option<Un>, string>(b) })));
+  yield* print(show(validate({ p: ok<Option<Un>, string>(a), q: err<string, Option<Un>>("bad"), r: err<string, Int>("worse") })));
+  yield* print(show(validate({ p: err<Option<Un>, Int>(b), q: err<Option<Un>, Int>(c) })));
+  yield* print(show(ok<Option<Un>, string>(a).map((v) => list<Option<Un>>(v)).andThen((l) => ok<Int, string>(l.len()))));
+  yield* print(show(err<Option<Un>, Int>(a).mapError((e) => list<Option<Un>>(e))));
+  yield* print(show(some<Option<Un>>(a).map((v) => list<Option<Un>>(v, v)).orElse(list<Option<Un>>())));
+  yield* print(show(none<Option<Un>>().orElse(b)));
+  return yield* print(show(some<Option<Un>>(c).andThen((v) => some<Option<Un>>(v))));
+});
+export const main: Main = all;

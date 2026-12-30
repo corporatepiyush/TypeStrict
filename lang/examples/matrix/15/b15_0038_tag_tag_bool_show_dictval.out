@@ -1,0 +1,13 @@
+[{ tag: "full", v: { tag: "full", v: false } }, { tag: "full", v: { tag: "full", v: true } }, { tag: "full", v: { tag: "full", v: false } }]
+{ tag: "full", v: { tag: "full", v: false } }
+[{ tag: "full", v: { tag: "full", v: false } }, { tag: "full", v: { tag: "full", v: true } }, { tag: "full", v: { tag: "full", v: false } }]
+some({ tag: "full", v: { tag: "full", v: false } })
+{ one: { tag: "full", v: { tag: "full", v: true } } }
+{1: { tag: "full", v: { tag: "full", v: true } }, 2: { tag: "full", v: { tag: "full", v: false } }, 3: { tag: "full", v: { tag: "full", v: false } }}
+some({ tag: "full", v: { tag: "full", v: false } })
+none
+{1: { tag: "full", v: { tag: "full", v: true } }, 3: { tag: "full", v: { tag: "full", v: false } }}
+some({ tag: "full", v: { tag: "full", v: false } })
+[some({ tag: "full", v: { tag: "full", v: true } }), some({ tag: "full", v: { tag: "full", v: false } }), some({ tag: "full", v: { tag: "full", v: false } })]
+[{ tag: "full", v: { tag: "full", v: true } }, { tag: "full", v: { tag: "full", v: false } }, { tag: "full", v: { tag: "full", v: false } }]
+true

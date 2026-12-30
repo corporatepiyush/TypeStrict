@@ -1,0 +1,12 @@
+[some(1), some(23), some(1)]
+[some(1), some(1), some(1), some(23)]
+[some(1), some(1), some(1), some(23)]
+[some(1), some(23)]
+[some(1), some(23)]
+some(23)
+some(1)
+[some(1), some(23)]
+2
+less
+true
+some(23)

@@ -1,0 +1,29 @@
+[ok(7), ok(9), ok(7)]
+[ok(7), ok(9), ok(7)]
+some(ok(9))
+none
+[ok(7), ok(9), ok(7)]
+[ok(7), ok(7)]
+[ok(7), ok(9), ok(7), ok(7)]
+[ok(7), ok(9), ok(7)]
+[ok(7), ok(7), ok(7)]
+[[ok(7), ok(9)], [ok(7)]]
+[{ first: ok(7), second: 1 }, { first: ok(9), second: 2 }]
+[ok(7), ok(9), ok(7)]
+6
+[ok(7), ok(9), ok(7)]
+some(ok(7))
+some(ok(7))
+[ok(9)]
+[ok(7), ok(9)]
+[ok(7), ok(9), ok(7)]
+[ok(7), ok(9), ok(7)]
+{ tag: "cons", head: ok(7), tail: [ok(9), ok(7)] }
+ok(7)
+[ok(7), ok(7), ok(7)]
+20000
+ok(7)
+ok(9)
+2000
+[ok(9), ok(7), ok(9)]
+[ok(7), ok(7)]

@@ -1,0 +1,28 @@
+[none, none, none]
+ok([none, none])
+err(none)
+some([none, none])
+none
+ok([none, none])
+err("e1")
+[none, none]
+ok({ p: none, q: none })
+err(["bad", "worse"])
+err([none, none])
+ok(1)
+err([none])
+[none, none]
+none
+some(none)
+{none: 3}
+1
+some(3)
+[none]
+[]
+some(none)
+some(none)
+some(none)
+some(none)
+[none]
+[none]
+3

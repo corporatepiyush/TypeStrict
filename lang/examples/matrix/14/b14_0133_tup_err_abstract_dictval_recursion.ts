@@ -1,0 +1,28 @@
+type Tag = Abstract<string, "Tag">;
+const tags = newtype<string, "Tag">("Tag");
+const keep = (v: [Result<Int, Tag>, Int]): [Result<Int, Tag>, Int] => v;
+const rep = (n: Int, x: [Result<Int, Tag>, Int], acc: List<[Result<Int, Tag>, Int]>): List<[Result<Int, Tag>, Int]> => n === 0 ? acc : rep(n - 1, x, acc.append(x));
+const last_ = (l: List<[Result<Int, Tag>, Int]>, d: [Result<Int, Tag>, Int]): [Result<Int, Tag>, Int] => match(view(l), { nil: () => d, cons: (c) => last_(c.tail, c.head) });
+const all = Do(function* () {
+  const a = keep([ok<Int, Tag>(8), 1]);
+  const b = keep([err<Tag, Int>(tags.wrap("")), 2]);
+  const c = keep([err<Tag, Int>(tags.wrap("new\nline")), 1]);
+  const dv = dict<Int, [Result<Int, Tag>, Int]>().set(2, a).set(1, b).set(3, c);
+  yield* print(show(list<[Result<Int, Tag>, Int]>(a, b, c)));
+  yield* print(show(dv));
+  yield* print(show(dv.get(2)));
+  yield* print(show(dv.get(9)));
+  yield* print(show(dv.remove(2)));
+  yield* print(show(dv.set(2, c).get(2)));
+  yield* print(show(dv.keys().map((n) => dv.get(n))));
+  yield* print(show(dv.fold(list<[Result<Int, Tag>, Int]>(), (acc, _n, v) => acc.concat(list<[Result<Int, Tag>, Int]>(v)))));
+  yield* print(dv === dict<Int, [Result<Int, Tag>, Int]>().set(1, b).set(2, a).set(3, c));
+  yield* print(show(rep(3, a, list<[Result<Int, Tag>, Int]>())));
+  yield* print(rep(20000, b, list<[Result<Int, Tag>, Int]>()).len());
+  yield* print(show(last_(list<[Result<Int, Tag>, Int]>(a, b, c), a)));
+  yield* print(show(last_(list<[Result<Int, Tag>, Int]>(), b)));
+  yield* print(show(rep(2000, c, list<[Result<Int, Tag>, Int]>()).filter((v) => v === c).len()));
+  yield* print(show(generate(3, (i) => i === 1 ? keep(a) : keep(b))));
+  return yield* print(show(filled(2, c)));
+});
+export const main: Main = all;

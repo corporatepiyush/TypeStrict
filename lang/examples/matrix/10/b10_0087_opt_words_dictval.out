@@ -1,0 +1,9 @@
+[some("mm"), none, none]
+{1: none, 2: some("mm"), 3: none}
+some(some("mm"))
+none
+{1: none, 3: none}
+some(none)
+[some(none), some(some("mm")), some(none)]
+[none, some("mm"), none]
+true

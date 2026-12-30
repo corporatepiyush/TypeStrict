@@ -1,0 +1,13 @@
+[{ tag: "str", s: "日本" }, { tag: "str", s: "10" }, { tag: "str", s: "a" }]
+{{ tag: "str", s: "10" }: 2, { tag: "str", s: "a" }: 3, { tag: "str", s: "日本" }: 1}
+3
+some(1)
+[{ tag: "str", s: "10" }, { tag: "str", s: "a" }, { tag: "str", s: "日本" }]
+[{ tag: "str", s: "10" }, { tag: "str", s: "a" }]
+some({ tag: "str", s: "10" })
+some({ tag: "str", s: "日本" })
+some({ tag: "str", s: "10" })
+some({ tag: "str", s: "a" })
+[{ tag: "str", s: "日本" }]
+[{ tag: "str", s: "10" }, { tag: "str", s: "a" }, { tag: "str", s: "日本" }]
+231

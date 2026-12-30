@@ -1,0 +1,16 @@
+[{ v: { v: { tag: "nil" }, n: 3 }, n: 0 }, { v: { v: { tag: "nil" }, n: 3 }, n: 2 }, { v: { v: { tag: "nil" }, n: 3 }, n: 0 }]
+none
+none
+true
+{ v: { v: { tag: "nil" }, n: 3 }, n: 0 }
+[{ v: { v: { tag: "nil" }, n: 3 }, n: 0 }, { v: { v: { tag: "nil" }, n: 3 }, n: 0 }, { v: { v: { tag: "nil" }, n: 3 }, n: 0 }, { v: { v: { tag: "nil" }, n: 3 }, n: 2 }]
+[{ v: { v: { tag: "nil" }, n: 3 }, n: 0 }, { v: { v: { tag: "nil" }, n: 3 }, n: 0 }, { v: { v: { tag: "nil" }, n: 3 }, n: 0 }, { v: { v: { tag: "nil" }, n: 3 }, n: 2 }]
+[{ v: { v: { tag: "nil" }, n: 3 }, n: 0 }, { v: { v: { tag: "nil" }, n: 3 }, n: 2 }]
+[{ v: { v: { tag: "nil" }, n: 3 }, n: 0 }, { v: { v: { tag: "nil" }, n: 3 }, n: 2 }]
+{ v: { v: { tag: "nil" }, n: 3 }, n: 2 }
+{ v: { v: { tag: "nil" }, n: 3 }, n: 0 }
+[{ v: { v: { tag: "nil" }, n: 3 }, n: 0 }, { v: { v: { tag: "nil" }, n: 3 }, n: 2 }]
+2
+less
+true
+{ v: { v: { tag: "nil" }, n: 3 }, n: 2 }

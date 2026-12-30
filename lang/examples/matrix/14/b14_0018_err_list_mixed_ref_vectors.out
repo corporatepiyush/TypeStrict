@@ -1,0 +1,13 @@
+[err([]), err([-3]), err([-1])]
+err([])
+err([-3])
+err([-1])
+[err([-1]), err([])]
+some(err([]))
+[err([]), err([-3]), err([-1])]
+[[err([])], [err([-3])], [err([-1])]]
+[err([]), err([-3]), err([-1])]
+err([-3])
+some(err([-1]))
+none
+[err([]), err([-3]), err([-1])]

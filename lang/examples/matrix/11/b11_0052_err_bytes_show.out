@@ -1,0 +1,5 @@
+[err(bytes(42)), ok(0), ok(0)]
+err(bytes(42))
+[err(bytes(42)), ok(0), ok(0)]
+some(err(bytes(42)))
+{ one: ok(0) }

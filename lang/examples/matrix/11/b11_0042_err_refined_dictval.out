@@ -1,0 +1,9 @@
+[err(-6), ok(2), err(8)]
+{1: ok(2), 2: err(-6), 3: err(8)}
+some(err(-6))
+none
+{1: ok(2), 3: err(8)}
+some(err(8))
+[some(ok(2)), some(err(-6)), some(err(8))]
+[ok(2), err(-6), err(8)]
+true

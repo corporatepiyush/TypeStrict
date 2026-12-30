@@ -1,0 +1,16 @@
+[err({ v: "mm", n: 3 }), err({ v: "zz", n: 0 }), err({ v: "mm", n: 3 })]
+some(err({ v: "mm", n: 3 }))
+some(err({ v: "zz", n: 0 }))
+some(err({ v: "mm", n: 3 }))
+none
+some(err({ v: "zz", n: 0 }))
+{ v: err({ v: "mm", n: 3 }), w: [err({ v: "zz", n: 0 })], t: [err({ v: "mm", n: 3 }), 1], in_: { q: err({ v: "mm", n: 3 }) } }
+{ v: err({ v: "mm", n: 3 }), w: [err({ v: "zz", n: 0 })], t: [err({ v: "mm", n: 3 }), 1], in_: { q: err({ v: "mm", n: 3 }) } }
+{ v: err({ v: "mm", n: 3 }), w: [err({ v: "zz", n: 0 }), err({ v: "zz", n: 0 })], t: [err({ v: "mm", n: 3 }), 1], in_: { q: err({ v: "mm", n: 3 }) } }
+{ v: err({ v: "mm", n: 3 }), w: [err({ v: "zz", n: 0 })], t: [err({ v: "zz", n: 0 }), 1], in_: { q: err({ v: "mm", n: 3 }) } }
+{ v: err({ v: "mm", n: 3 }), w: [err({ v: "zz", n: 0 })], t: [err({ v: "mm", n: 3 }), 1], in_: { q: err({ v: "mm", n: 3 }) } }
+{ v: err({ v: "zz", n: 0 }), w: [err({ v: "zz", n: 0 })], t: [err({ v: "mm", n: 3 }), 1], in_: { q: err({ v: "mm", n: 3 }) } }
+err({ v: "mm", n: 3 })
+err({ v: "mm", n: 3 })
+true
+false

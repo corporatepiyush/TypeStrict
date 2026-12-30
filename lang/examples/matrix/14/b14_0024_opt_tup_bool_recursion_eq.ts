@@ -1,0 +1,26 @@
+const held_ = <T>(x: T): T => x;
+const keep = (v: Option<[boolean, Int]>): Option<[boolean, Int]> => v;
+const rep = (n: Int, x: Option<[boolean, Int]>, acc: List<Option<[boolean, Int]>>): List<Option<[boolean, Int]>> => n === 0 ? acc : rep(n - 1, x, acc.append(x));
+const last_ = (l: List<Option<[boolean, Int]>>, d: Option<[boolean, Int]>): Option<[boolean, Int]> => match(view(l), { nil: () => d, cons: (c) => last_(c.tail, c.head) });
+const all = Do(function* () {
+  const a = keep(some<[boolean, Int]>([true, 1]));
+  const b = keep(some<[boolean, Int]>([false, 1]));
+  const c = keep(some<[boolean, Int]>([true, 1]));
+  yield* print(show(list<Option<[boolean, Int]>>(a, b, c)));
+  yield* print(show(rep(3, a, list<Option<[boolean, Int]>>())));
+  yield* print(rep(20000, b, list<Option<[boolean, Int]>>()).len());
+  yield* print(show(last_(list<Option<[boolean, Int]>>(a, b, c), a)));
+  yield* print(show(last_(list<Option<[boolean, Int]>>(), b)));
+  yield* print(show(rep(2000, c, list<Option<[boolean, Int]>>()).filter((v) => v === c).len()));
+  yield* print(show(generate(3, (i) => i === 1 ? keep(a) : keep(b))));
+  yield* print(show(filled(2, c)));
+  yield* print(a === b);
+  yield* print(a !== b);
+  yield* print(a === a);
+  yield* print(a === keep(some<[boolean, Int]>([true, 1])));
+  yield* print(list<Option<[boolean, Int]>>(a, b) === list<Option<[boolean, Int]>>(a, c));
+  yield* print(some<Option<[boolean, Int]>>(a) === some<Option<[boolean, Int]>>(b));
+  yield* print(some<Option<[boolean, Int]>>(c) === none<Option<[boolean, Int]>>());
+  return yield* print(held_({ p: a, q: b }) === held_({ p: a, q: c }));
+});
+export const main: Main = all;

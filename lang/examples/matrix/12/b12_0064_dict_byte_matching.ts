@@ -1,0 +1,25 @@
+type Two = { tag: "left"; v: Dict<Int, Byte> } | { tag: "right"; v: Dict<Int, Byte>; n: Int };
+const keep = (v: Dict<Int, Byte>): Dict<Int, Byte> => v;
+const choose = (t: Two): Dict<Int, Byte> => match(t, { left: (x) => x.v, right: (x) => x.v });
+const which = (t: Two): string => match(t).case({ tag: "left" }, (_) => "L").case({ tag: "right", n: 0 }, (_) => "R0").when({ tag: "right" }, (x) => x.n > 1, (_) => "R+").else((_) => "R");
+const all = Do(function* () {
+  const a = keep(dict<Int, Byte>().set(18, 255).set(17, 169).set(4, 0));
+  const b = keep(dict<Int, Byte>());
+  const c = keep(dict<Int, Byte>().set(18, 255).set(17, 169).set(4, 0));
+  const m1: Two = { tag: "left", v: a };
+  const m2: Two = { tag: "right", v: b, n: 0 };
+  const m3: Two = { tag: "right", v: c, n: 5 };
+  const m4: Two = { tag: "right", v: c, n: 1 };
+  const m5: [Dict<Int, Byte>, Int] = [a, list<Dict<Int, Byte>>(b, c).len()];
+  yield* print(show(list<Dict<Int, Byte>>(a, b, c)));
+  yield* print(show(list<Two>(m1, m2, m3).map(choose)));
+  yield* print(show(list<Two>(m1, m2, m3, m4).map(which)));
+  yield* print(show(m1));
+  yield* print(list<Two>(m1) === list<Two>(m2));
+  yield* print(show(list<Two>(m3, m1).map((t) => t.tag)));
+  yield* print(match(some<Dict<Int, Byte>>(a), { some: (s) => show(s.value), none: () => "-" }));
+  yield* print(match(ok<Dict<Int, Byte>, Int>(b), { ok: (r) => show(r.value), err: (_) => "-" }));
+  yield* print(match(err<Dict<Int, Byte>, Int>(c), { ok: (_) => "-", err: (r) => show(r.error) }));
+  return yield* print(match(m5).case([anything, 1], (_) => "one").case([anything, 2], ([v, _n]) => show(v)).else((_) => "other"));
+});
+export const main: Main = all;

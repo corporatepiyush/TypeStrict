@@ -1,0 +1,10 @@
+[some("B"), none, some("é😀")]
+[some("B"), none, some("é😀")]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: some("B") }
+false
+["right", "left"]
+some("B")
+none
+some("é😀")
+some("B")

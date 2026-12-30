@@ -1,0 +1,22 @@
+[{ tag: "full", v: bytes(7461620921) }, { tag: "full", v: bytes(6261636b5c736c617368) }, { tag: "full", v: bytes(7461620921) }]
+[{ tag: "full", v: bytes(7461620921) }, { tag: "full", v: bytes(6261636b5c736c617368) }, { tag: "full", v: bytes(7461620921) }]
+some({ tag: "full", v: bytes(6261636b5c736c617368) })
+none
+[{ tag: "full", v: bytes(7461620921) }, { tag: "full", v: bytes(6261636b5c736c617368) }, { tag: "full", v: bytes(7461620921) }]
+[{ tag: "full", v: bytes(7461620921) }, { tag: "full", v: bytes(7461620921) }]
+[{ tag: "full", v: bytes(7461620921) }, { tag: "full", v: bytes(6261636b5c736c617368) }, { tag: "full", v: bytes(7461620921) }, { tag: "full", v: bytes(7461620921) }]
+[{ tag: "full", v: bytes(7461620921) }, { tag: "full", v: bytes(6261636b5c736c617368) }, { tag: "full", v: bytes(7461620921) }]
+[{ tag: "full", v: bytes(7461620921) }, { tag: "full", v: bytes(7461620921) }, { tag: "full", v: bytes(7461620921) }]
+[[{ tag: "full", v: bytes(7461620921) }, { tag: "full", v: bytes(6261636b5c736c617368) }], [{ tag: "full", v: bytes(7461620921) }]]
+[{ first: { tag: "full", v: bytes(7461620921) }, second: 1 }, { first: { tag: "full", v: bytes(6261636b5c736c617368) }, second: 2 }]
+[{ tag: "full", v: bytes(7461620921) }, { tag: "full", v: bytes(6261636b5c736c617368) }, { tag: "full", v: bytes(7461620921) }]
+6
+[{ tag: "full", v: bytes(7461620921) }, { tag: "full", v: bytes(6261636b5c736c617368) }, { tag: "full", v: bytes(7461620921) }]
+some({ tag: "full", v: bytes(7461620921) })
+some({ tag: "full", v: bytes(7461620921) })
+[{ tag: "full", v: bytes(6261636b5c736c617368) }]
+[{ tag: "full", v: bytes(7461620921) }, { tag: "full", v: bytes(6261636b5c736c617368) }]
+[{ tag: "full", v: bytes(7461620921) }, { tag: "full", v: bytes(6261636b5c736c617368) }, { tag: "full", v: bytes(7461620921) }]
+[{ tag: "full", v: bytes(7461620921) }, { tag: "full", v: bytes(6261636b5c736c617368) }, { tag: "full", v: bytes(7461620921) }]
+{ tag: "cons", head: { tag: "full", v: bytes(7461620921) }, tail: [{ tag: "full", v: bytes(6261636b5c736c617368) }, { tag: "full", v: bytes(7461620921) }] }
+{ tag: "full", v: bytes(7461620921) }

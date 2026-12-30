@@ -1,0 +1,8 @@
+.git
+**/node_modules
+**/.build
+**/.DS_Store
+**/*.log
+**/*.pgo
+**/*.prof
+lang/main

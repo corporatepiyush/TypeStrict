@@ -1,0 +1,10 @@
+2
+[{ k: 3, w: "c" }, { k: 1, w: "c" }]
+none
+some({ k: 3, w: "c" })
+some({ k: 1, w: "c" })
+some({ k: 1, w: "c" })
+none
+none
+{ k: 3, w: "c" }
+{ k: 1, w: "c" }

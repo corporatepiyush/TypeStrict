@@ -1,0 +1,14 @@
+[[none, 0], [none, 3], [none, 0]]
+[[none, 0], [none, 0], [none, 0]]
+20000
+[none, 0]
+[none, 3]
+2000
+[[none, 3], [none, 0], [none, 3]]
+[[none, 0], [none, 0]]
+[[none, 0], [none, 3], [none, 0]]
+[[[none, 0]], [[none, 3]]]
+{ first: [none, 0], second: [none, 3] }
+{ u: [none, 0], w: 1 }
+[[none, 0], [none, 3]]
+some([none, 0])

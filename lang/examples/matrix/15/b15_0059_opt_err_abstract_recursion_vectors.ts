@@ -1,0 +1,27 @@
+type Tag = Abstract<string, "Tag">;
+const tags = newtype<string, "Tag">("Tag");
+const keep = (v: Option<Result<Int, Tag>>): Option<Result<Int, Tag>> => v;
+const rep = (n: Int, x: Option<Result<Int, Tag>>, acc: List<Option<Result<Int, Tag>>>): List<Option<Result<Int, Tag>>> => n === 0 ? acc : rep(n - 1, x, acc.append(x));
+const last_ = (l: List<Option<Result<Int, Tag>>>, d: Option<Result<Int, Tag>>): Option<Result<Int, Tag>> => match(view(l), { nil: () => d, cons: (c) => last_(c.tail, c.head) });
+const all = Do(function* () {
+  const a = keep(some<Result<Int, Tag>>(err<Tag, Int>(tags.wrap("9"))));
+  const b = keep(some<Result<Int, Tag>>(ok<Int, Tag>(8)));
+  const c = keep(some<Result<Int, Tag>>(err<Tag, Int>(tags.wrap("9"))));
+  const vv = vec(a, b, c);
+  yield* print(show(list<Option<Result<Int, Tag>>>(a, b, c)));
+  yield* print(show(rep(3, a, list<Option<Result<Int, Tag>>>())));
+  yield* print(rep(20000, b, list<Option<Result<Int, Tag>>>()).len());
+  yield* print(show(last_(list<Option<Result<Int, Tag>>>(a, b, c), a)));
+  yield* print(show(last_(list<Option<Result<Int, Tag>>>(), b)));
+  yield* print(show(rep(2000, c, list<Option<Result<Int, Tag>>>()).filter((v) => v === c).len()));
+  yield* print(show(generate(3, (i) => i === 1 ? keep(a) : keep(b))));
+  yield* print(show(filled(2, c)));
+  yield* print(show(vv.toList()));
+  yield* print(show(vv.map((v) => list<Option<Result<Int, Tag>>>(v)).toList()));
+  yield* print(show(vv.zip(vv).map((z) => z.second).toList()));
+  yield* print(show(vv.nth<1>(1)));
+  yield* print(show(vv.check(2).map((i) => vv.get(i))));
+  yield* print(show(vv.check(3)));
+  return yield* print(show(vv));
+});
+export const main: Main = all;

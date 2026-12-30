@@ -1,0 +1,25 @@
+type Tree = { v: Int; kids: List<Tree> };
+const keep = (v: Option<Result<Int, Tree>>): Option<Result<Int, Tree>> => v;
+const all = Do(function* () {
+  const a = keep(some<Result<Int, Tree>>(err<Tree, Int>({ v: 6, kids: list<Tree>({ v: 1, kids: list<Tree>({ v: 1, kids: list<Tree>() }) }, { v: 8, kids: list<Tree>({ v: 1, kids: list<Tree>() }, { v: 7, kids: list<Tree>() }) }) })));
+  const b = keep(some<Result<Int, Tree>>(ok<Int, Tree>(2)));
+  const c = keep(some<Result<Int, Tree>>(ok<Int, Tree>(8)));
+  const p1 = yield* parallel(list<Option<Result<Int, Tree>>>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<Option<Result<Int, Tree>>>(c, b), (v) => pure(list<Option<Result<Int, Tree>>>(v)));
+  const p3 = yield* both(pure<Option<Result<Int, Tree>>>(a), pure<Option<Result<Int, Tree>>>(b));
+  const p4 = yield* together({ u: pure<Option<Result<Int, Tree>>>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<Option<Result<Int, Tree>>>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<Option<Result<Int, Tree>>>(x, y); }));
+  const p6 = yield* timeout(5000, pure<Option<Result<Int, Tree>>>(c));
+  yield* print(show(list<Option<Result<Int, Tree>>>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  yield* print(show(p6));
+  yield* print(show(a));
+  yield* print(show(list<Option<Result<Int, Tree>>>(a, b, c)));
+  yield* print(show(some<Option<Result<Int, Tree>>>(a)));
+  return yield* print(show({ one: b }));
+});
+export const main: Main = all;

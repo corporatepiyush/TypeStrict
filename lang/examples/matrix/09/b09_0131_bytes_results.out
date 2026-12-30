@@ -1,0 +1,16 @@
+[bytes(3c6126623e), bytes(), bytes(61)]
+ok([bytes(3c6126623e), bytes()])
+err(bytes(61))
+some([bytes(61), bytes(3c6126623e)])
+none
+ok([bytes(3c6126623e), bytes()])
+err("e1")
+[bytes(3c6126623e), bytes(61)]
+ok({ p: bytes(3c6126623e), q: bytes() })
+err(["bad", "worse"])
+err([bytes(), bytes(61)])
+ok(1)
+err([bytes(3c6126623e)])
+[bytes(3c6126623e), bytes(3c6126623e)]
+bytes()
+some(bytes(61))

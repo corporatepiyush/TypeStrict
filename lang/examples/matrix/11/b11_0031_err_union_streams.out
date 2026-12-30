@@ -1,0 +1,12 @@
+[err({ tag: "str", s: "é😀" }), err({ tag: "nil" }), ok(2)]
+[err({ tag: "str", s: "é😀" }), err({ tag: "nil" }), ok(2)]
+[[err({ tag: "str", s: "é😀" })], [err({ tag: "nil" })], [ok(2)]]
+[err({ tag: "nil" })]
+[[err({ tag: "str", s: "é😀" })], [err({ tag: "str", s: "é😀" }), err({ tag: "nil" })], [err({ tag: "str", s: "é😀" }), err({ tag: "nil" }), ok(2)]]
+[err({ tag: "str", s: "é😀" }), err({ tag: "nil" }), ok(2)]
+[err({ tag: "str", s: "é😀" }), err({ tag: "str", s: "é😀" })]
+[err({ tag: "str", s: "é😀" }), err({ tag: "nil" }), ok(2), err({ tag: "str", s: "é😀" })]
+some(err({ tag: "str", s: "é😀" }))
+[ok(2), err({ tag: "nil" }), err({ tag: "str", s: "é😀" })]
+[]
+[err({ tag: "nil" }), err({ tag: "nil" })]

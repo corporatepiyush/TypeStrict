@@ -1,0 +1,26 @@
+[[ok(2), 1], [ok(6), 2], [err("tab\t!"), 1]]
+ok([[ok(2), 1], [ok(6), 2]])
+err([err("tab\t!"), 1])
+some([[err("tab\t!"), 1], [ok(2), 1]])
+none
+ok([[ok(2), 1], [ok(6), 2]])
+err("e1")
+[[ok(2), 1], [err("tab\t!"), 1]]
+ok({ p: [ok(2), 1], q: [ok(6), 2] })
+err(["bad", "worse"])
+err([[ok(6), 2], [err("tab\t!"), 1]])
+ok(1)
+err([[ok(2), 1]])
+[[ok(2), 1], [ok(2), 1]]
+[ok(6), 2]
+some([err("tab\t!"), 1])
+{ v: [ok(2), 1], w: [[ok(6), 2]], t: [[err("tab\t!"), 1], 1], in_: { q: [ok(2), 1] } }
+{ v: [err("tab\t!"), 1], w: [[ok(6), 2]], t: [[err("tab\t!"), 1], 1], in_: { q: [ok(2), 1] } }
+{ v: [ok(2), 1], w: [[ok(6), 2], [ok(6), 2]], t: [[err("tab\t!"), 1], 1], in_: { q: [ok(2), 1] } }
+{ v: [ok(2), 1], w: [[ok(6), 2]], t: [[ok(6), 2], 1], in_: { q: [ok(2), 1] } }
+{ v: [ok(2), 1], w: [[ok(6), 2]], t: [[err("tab\t!"), 1], 1], in_: { q: [err("tab\t!"), 1] } }
+{ v: [ok(6), 2], w: [[ok(6), 2]], t: [[err("tab\t!"), 1], 1], in_: { q: [ok(2), 1] } }
+[ok(2), 1]
+[err("tab\t!"), 1]
+true
+false

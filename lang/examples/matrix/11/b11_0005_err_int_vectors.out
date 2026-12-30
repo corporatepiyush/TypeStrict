@@ -1,0 +1,8 @@
+[err(-7), err(-7), ok(9)]
+[err(-7), err(-7), ok(9)]
+[[err(-7)], [err(-7)], [ok(9)]]
+[err(-7), err(-7), ok(9)]
+err(-7)
+some(ok(9))
+none
+[err(-7), err(-7), ok(9)]

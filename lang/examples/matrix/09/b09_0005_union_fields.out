@@ -1,0 +1,11 @@
+[{ tag: "str", s: "日本" }, { tag: "nil" }, { tag: "nil" }]
+{ v: { tag: "str", s: "日本" }, w: [{ tag: "nil" }], t: [{ tag: "nil" }, 1], in_: { q: { tag: "str", s: "日本" } } }
+{ v: { tag: "nil" }, w: [{ tag: "nil" }], t: [{ tag: "nil" }, 1], in_: { q: { tag: "str", s: "日本" } } }
+{ v: { tag: "str", s: "日本" }, w: [{ tag: "nil" }, { tag: "nil" }], t: [{ tag: "nil" }, 1], in_: { q: { tag: "str", s: "日本" } } }
+{ v: { tag: "str", s: "日本" }, w: [{ tag: "nil" }], t: [{ tag: "nil" }, 1], in_: { q: { tag: "str", s: "日本" } } }
+{ v: { tag: "str", s: "日本" }, w: [{ tag: "nil" }], t: [{ tag: "nil" }, 1], in_: { q: { tag: "nil" } } }
+{ v: { tag: "nil" }, w: [{ tag: "nil" }], t: [{ tag: "nil" }, 1], in_: { q: { tag: "str", s: "日本" } } }
+{ tag: "str", s: "日本" }
+{ tag: "nil" }
+true
+false

@@ -1,0 +1,10 @@
+ok({ f0: "green" })
+ok({ f0: "green" })
+{"f0":"green"}
+err({ tag: "syntax" })
+err({ tag: "wrongType", field: "" })
+err({ tag: "syntax" })
+err({ tag: "missing", field: "f0" })
+err({ tag: "unexpected", field: "zz" })
+err({ tag: "wrongType", field: "f0" })
+err({ tag: "invalid", field: "f0" })

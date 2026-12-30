@@ -1,0 +1,23 @@
+[[{ tag: "empty" }, { tag: "empty" }], [{ tag: "full", v: "aa" }, { tag: "empty" }], [{ tag: "empty" }, { tag: "empty" }]]
+{[{ tag: "full", v: "aa" }, { tag: "empty" }]: 2, [{ tag: "empty" }, { tag: "empty" }]: 3}
+2
+some(3)
+[[{ tag: "full", v: "aa" }, { tag: "empty" }], [{ tag: "empty" }, { tag: "empty" }]]
+[[{ tag: "full", v: "aa" }, { tag: "empty" }]]
+some([{ tag: "full", v: "aa" }, { tag: "empty" }])
+some([{ tag: "empty" }, { tag: "empty" }])
+some([{ tag: "full", v: "aa" }, { tag: "empty" }])
+some([{ tag: "empty" }, { tag: "empty" }])
+[[{ tag: "empty" }, { tag: "empty" }]]
+[[{ tag: "full", v: "aa" }, { tag: "empty" }], [{ tag: "empty" }, { tag: "empty" }]]
+23
+{ v: [{ tag: "empty" }, { tag: "empty" }], w: [[{ tag: "full", v: "aa" }, { tag: "empty" }]], t: [[{ tag: "empty" }, { tag: "empty" }], 1], in_: { q: [{ tag: "empty" }, { tag: "empty" }] } }
+{ v: [{ tag: "empty" }, { tag: "empty" }], w: [[{ tag: "full", v: "aa" }, { tag: "empty" }]], t: [[{ tag: "empty" }, { tag: "empty" }], 1], in_: { q: [{ tag: "empty" }, { tag: "empty" }] } }
+{ v: [{ tag: "empty" }, { tag: "empty" }], w: [[{ tag: "full", v: "aa" }, { tag: "empty" }], [{ tag: "full", v: "aa" }, { tag: "empty" }]], t: [[{ tag: "empty" }, { tag: "empty" }], 1], in_: { q: [{ tag: "empty" }, { tag: "empty" }] } }
+{ v: [{ tag: "empty" }, { tag: "empty" }], w: [[{ tag: "full", v: "aa" }, { tag: "empty" }]], t: [[{ tag: "full", v: "aa" }, { tag: "empty" }], 1], in_: { q: [{ tag: "empty" }, { tag: "empty" }] } }
+{ v: [{ tag: "empty" }, { tag: "empty" }], w: [[{ tag: "full", v: "aa" }, { tag: "empty" }]], t: [[{ tag: "empty" }, { tag: "empty" }], 1], in_: { q: [{ tag: "empty" }, { tag: "empty" }] } }
+{ v: [{ tag: "full", v: "aa" }, { tag: "empty" }], w: [[{ tag: "full", v: "aa" }, { tag: "empty" }]], t: [[{ tag: "empty" }, { tag: "empty" }], 1], in_: { q: [{ tag: "empty" }, { tag: "empty" }] } }
+[{ tag: "empty" }, { tag: "empty" }]
+[{ tag: "empty" }, { tag: "empty" }]
+true
+false

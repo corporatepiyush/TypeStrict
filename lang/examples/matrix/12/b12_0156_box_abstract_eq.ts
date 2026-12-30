@@ -1,0 +1,20 @@
+const held_ = <T>(x: T): T => x;
+type Tag = Abstract<string, "Tag">;
+type Box<T> = { v: T; n: Int };
+const tags = newtype<string, "Tag">("Tag");
+const keep = (v: Box<Tag>): Box<Tag> => v;
+const all = Do(function* () {
+  const a = keep({ v: tags.wrap("q\"uote"), n: 0 });
+  const b = keep({ v: tags.wrap("q\"uote"), n: 0 });
+  const c = keep({ v: tags.wrap("q\"uote"), n: 0 });
+  yield* print(show(list<Box<Tag>>(a, b, c)));
+  yield* print(a === b);
+  yield* print(a !== b);
+  yield* print(a === a);
+  yield* print(a === keep({ v: tags.wrap("q\"uote"), n: 0 }));
+  yield* print(list<Box<Tag>>(a, b) === list<Box<Tag>>(a, c));
+  yield* print(some<Box<Tag>>(a) === some<Box<Tag>>(b));
+  yield* print(some<Box<Tag>>(c) === none<Box<Tag>>());
+  return yield* print(held_({ p: a, q: b }) === held_({ p: a, q: c }));
+});
+export const main: Main = all;

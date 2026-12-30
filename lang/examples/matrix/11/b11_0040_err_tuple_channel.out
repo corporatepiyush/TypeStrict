@@ -1,0 +1,6 @@
+[ok(1), err([-1, "<a&b>"]), ok(1)]
+some(ok(1))
+some(err([-1, "<a&b>"]))
+some(ok(1))
+none
+some(err([-1, "<a&b>"]))

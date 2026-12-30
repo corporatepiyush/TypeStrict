@@ -1,0 +1,26 @@
+[{ x: ok(6), k: 1 }, { x: ok(3), k: 3 }, { x: err({ n: -3, s: "bee" }), k: 2 }]
+[{ x: err({ n: -3, s: "bee" }), k: 2 }, { x: ok(3), k: 3 }, { x: ok(6), k: 1 }]
+some({ x: ok(3), k: 3 })
+none
+[{ x: err({ n: -3, s: "bee" }), k: 2 }, { x: ok(3), k: 3 }, { x: err({ n: -3, s: "bee" }), k: 2 }]
+[{ x: ok(6), k: 1 }, { x: err({ n: -3, s: "bee" }), k: 2 }]
+[{ x: ok(6), k: 1 }, { x: ok(3), k: 3 }, { x: err({ n: -3, s: "bee" }), k: 2 }, { x: ok(6), k: 1 }]
+[{ x: err({ n: -3, s: "bee" }), k: 2 }, { x: ok(3), k: 3 }, { x: ok(6), k: 1 }]
+[{ x: ok(6), k: 1 }, { x: ok(6), k: 1 }, { x: err({ n: -3, s: "bee" }), k: 2 }]
+[[{ x: ok(6), k: 1 }, { x: ok(3), k: 3 }], [{ x: err({ n: -3, s: "bee" }), k: 2 }]]
+[{ first: { x: ok(6), k: 1 }, second: 1 }, { first: { x: ok(3), k: 3 }, second: 2 }]
+[{ x: ok(6), k: 1 }, { x: ok(3), k: 3 }, { x: err({ n: -3, s: "bee" }), k: 2 }]
+6
+[{ x: err({ n: -3, s: "bee" }), k: 2 }, { x: ok(3), k: 3 }, { x: ok(6), k: 1 }]
+some({ x: ok(6), k: 1 })
+some({ x: err({ n: -3, s: "bee" }), k: 2 })
+[{ x: ok(3), k: 3 }]
+[{ x: ok(6), k: 1 }, { x: ok(3), k: 3 }]
+[{ x: ok(6), k: 1 }, { x: ok(3), k: 3 }, { x: err({ n: -3, s: "bee" }), k: 2 }]
+[{ x: ok(6), k: 1 }, { x: ok(3), k: 3 }, { x: err({ n: -3, s: "bee" }), k: 2 }]
+{ tag: "cons", head: { x: ok(6), k: 1 }, tail: [{ x: ok(3), k: 3 }, { x: err({ n: -3, s: "bee" }), k: 2 }] }
+{ x: ok(6), k: 1 }
+{ x: ok(6), k: 1 }
+[{ x: ok(6), k: 1 }, { x: ok(3), k: 3 }, { x: err({ n: -3, s: "bee" }), k: 2 }]
+some({ x: ok(6), k: 1 })
+{ one: { x: ok(3), k: 3 } }

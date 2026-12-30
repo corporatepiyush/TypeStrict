@@ -1,0 +1,23 @@
+type Un = { tag: "num"; n: Int } | { tag: "str"; s: string } | { tag: "nil" };
+type TgUnion = { tag: "full"; v: Un } | { tag: "empty" };
+const keep = (v: TgUnion): TgUnion => v;
+const all = Do(function* () {
+  const a = keep({ tag: "empty" });
+  const b = keep({ tag: "full", v: { tag: "str", s: "日本" } });
+  const c = keep({ tag: "empty" });
+  const oxs = list<TgUnion>(a, b, c, a);
+  const ord = derive<TgUnion>();
+  yield* print(show(list<TgUnion>(a, b, c)));
+  yield* print(show(oxs.sortBy(ord)));
+  yield* print(show(oxs.sorted()));
+  yield* print(show(oxs.unique()));
+  yield* print(show(oxs.unique(ord)));
+  yield* print(show(nonEmpty<TgUnion>(a, b, c).max(ord)));
+  yield* print(show(nonEmpty<TgUnion>(a, b, c).min(ord)));
+  yield* print(show(oxs.groupBy((v) => v).keys()));
+  yield* print(oxs.groupBy((v) => v).size());
+  yield* print(ord.compare(a, b).tag);
+  yield* print(ord.equals(a, c));
+  return yield* print(ord.show(b));
+});
+export const main: Main = all;

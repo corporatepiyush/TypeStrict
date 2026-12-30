@@ -1,0 +1,16 @@
+[none, some("new\nline"), none]
+ok([none, some("new\nline")])
+err(none)
+some([none, none])
+none
+ok([none, some("new\nline")])
+err("e1")
+[none, none]
+ok({ p: none, q: some("new\nline") })
+err(["bad", "worse"])
+err([some("new\nline"), none])
+ok(1)
+err([none])
+[none, none]
+some("new\nline")
+some(none)

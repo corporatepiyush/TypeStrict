@@ -1,0 +1,16 @@
+[{ tag: "empty" }, { tag: "full", v: { tag: "full", v: -8 } }, { tag: "empty" }]
+[{ tag: "empty" }, { tag: "full", v: { tag: "full", v: -8 } }, { tag: "empty" }]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: { tag: "empty" } }
+false
+["right", "left"]
+{ tag: "empty" }
+{ tag: "full", v: { tag: "full", v: -8 } }
+{ tag: "empty" }
+{ tag: "empty" }
+[{ tag: "empty" }, { tag: "full", v: { tag: "full", v: -8 } }, { tag: "empty" }]
+[[{ tag: "empty" }], [{ tag: "full", v: { tag: "full", v: -8 } }]]
+{ first: { tag: "empty" }, second: { tag: "full", v: { tag: "full", v: -8 } } }
+{ u: { tag: "empty" }, w: 1 }
+[{ tag: "empty" }, { tag: "full", v: { tag: "full", v: -8 } }]
+some({ tag: "empty" })

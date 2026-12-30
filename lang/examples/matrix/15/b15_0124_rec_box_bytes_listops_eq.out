@@ -1,0 +1,22 @@
+[{ x: { v: bytes(3130), n: 3 }, k: 3 }, { x: { v: bytes(39), n: 0 }, k: 3 }, { x: { v: bytes(c3a9f09f9880), n: 2 }, k: 0 }]
+[{ x: { v: bytes(c3a9f09f9880), n: 2 }, k: 0 }, { x: { v: bytes(39), n: 0 }, k: 3 }, { x: { v: bytes(3130), n: 3 }, k: 3 }]
+some({ x: { v: bytes(39), n: 0 }, k: 3 })
+none
+[{ x: { v: bytes(c3a9f09f9880), n: 2 }, k: 0 }, { x: { v: bytes(39), n: 0 }, k: 3 }, { x: { v: bytes(c3a9f09f9880), n: 2 }, k: 0 }]
+[{ x: { v: bytes(3130), n: 3 }, k: 3 }, { x: { v: bytes(c3a9f09f9880), n: 2 }, k: 0 }]
+[{ x: { v: bytes(3130), n: 3 }, k: 3 }, { x: { v: bytes(39), n: 0 }, k: 3 }, { x: { v: bytes(c3a9f09f9880), n: 2 }, k: 0 }, { x: { v: bytes(3130), n: 3 }, k: 3 }]
+[{ x: { v: bytes(c3a9f09f9880), n: 2 }, k: 0 }, { x: { v: bytes(39), n: 0 }, k: 3 }, { x: { v: bytes(3130), n: 3 }, k: 3 }]
+[{ x: { v: bytes(3130), n: 3 }, k: 3 }, { x: { v: bytes(3130), n: 3 }, k: 3 }, { x: { v: bytes(c3a9f09f9880), n: 2 }, k: 0 }]
+[[{ x: { v: bytes(3130), n: 3 }, k: 3 }, { x: { v: bytes(39), n: 0 }, k: 3 }], [{ x: { v: bytes(c3a9f09f9880), n: 2 }, k: 0 }]]
+[{ first: { x: { v: bytes(3130), n: 3 }, k: 3 }, second: 1 }, { first: { x: { v: bytes(39), n: 0 }, k: 3 }, second: 2 }]
+[{ x: { v: bytes(3130), n: 3 }, k: 3 }, { x: { v: bytes(39), n: 0 }, k: 3 }, { x: { v: bytes(c3a9f09f9880), n: 2 }, k: 0 }]
+6
+[{ x: { v: bytes(c3a9f09f9880), n: 2 }, k: 0 }, { x: { v: bytes(39), n: 0 }, k: 3 }, { x: { v: bytes(3130), n: 3 }, k: 3 }]
+some({ x: { v: bytes(3130), n: 3 }, k: 3 })
+some({ x: { v: bytes(c3a9f09f9880), n: 2 }, k: 0 })
+[{ x: { v: bytes(39), n: 0 }, k: 3 }]
+[{ x: { v: bytes(3130), n: 3 }, k: 3 }, { x: { v: bytes(39), n: 0 }, k: 3 }]
+[{ x: { v: bytes(3130), n: 3 }, k: 3 }, { x: { v: bytes(39), n: 0 }, k: 3 }, { x: { v: bytes(c3a9f09f9880), n: 2 }, k: 0 }]
+[{ x: { v: bytes(3130), n: 3 }, k: 3 }, { x: { v: bytes(39), n: 0 }, k: 3 }, { x: { v: bytes(c3a9f09f9880), n: 2 }, k: 0 }]
+{ tag: "cons", head: { x: { v: bytes(3130), n: 3 }, k: 3 }, tail: [{ x: { v: bytes(39), n: 0 }, k: 3 }, { x: { v: bytes(c3a9f09f9880), n: 2 }, k: 0 }] }
+{ x: { v: bytes(3130), n: 3 }, k: 3 }

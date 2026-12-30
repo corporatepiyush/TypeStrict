@@ -1,0 +1,24 @@
+[some({ v: 255, n: 2 }), some({ v: 1, n: 0 }), none]
+[some({ v: 255, n: 2 }), some({ v: 1, n: 0 }), none]
+[[some({ v: 255, n: 2 })], [some({ v: 1, n: 0 })], [none]]
+[some({ v: 1, n: 0 })]
+[[some({ v: 255, n: 2 })], [some({ v: 255, n: 2 }), some({ v: 1, n: 0 })], [some({ v: 255, n: 2 }), some({ v: 1, n: 0 }), none]]
+[some({ v: 255, n: 2 }), some({ v: 1, n: 0 }), none]
+[some({ v: 255, n: 2 }), some({ v: 255, n: 2 })]
+[some({ v: 255, n: 2 }), some({ v: 1, n: 0 }), none, some({ v: 255, n: 2 })]
+some(some({ v: 255, n: 2 }))
+[none, some({ v: 1, n: 0 }), some({ v: 255, n: 2 })]
+[]
+[some({ v: 1, n: 0 }), some({ v: 1, n: 0 })]
+{none: 3, some({ v: 1, n: 0 }): 2, some({ v: 255, n: 2 }): 1}
+3
+some(1)
+[none, some({ v: 1, n: 0 }), some({ v: 255, n: 2 })]
+[none, some({ v: 1, n: 0 })]
+some(none)
+some(some({ v: 255, n: 2 }))
+some(some({ v: 1, n: 0 }))
+some(none)
+[some({ v: 255, n: 2 })]
+[none, some({ v: 1, n: 0 }), some({ v: 255, n: 2 })]
+321

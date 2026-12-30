@@ -1,0 +1,21 @@
+const keep = (v: Option<Dict<Int, Byte>>): Option<Dict<Int, Byte>> => v;
+const all = Do(function* () {
+  const a = keep(some<Dict<Int, Byte>>(dict<Int, Byte>().set(17, 113)));
+  const b = keep(none<Dict<Int, Byte>>());
+  const c = keep(some<Dict<Int, Byte>>(dict<Int, Byte>().set(12, 127).set(4, 232).set(-5, 128)));
+  const dv = dict<Int, Option<Dict<Int, Byte>>>().set(2, a).set(1, b).set(3, c);
+  yield* print(show(list<Option<Dict<Int, Byte>>>(a, b, c)));
+  yield* print(show(dv));
+  yield* print(show(dv.get(2)));
+  yield* print(show(dv.get(9)));
+  yield* print(show(dv.remove(2)));
+  yield* print(show(dv.set(2, c).get(2)));
+  yield* print(show(dv.keys().map((n) => dv.get(n))));
+  yield* print(show(dv.fold(list<Option<Dict<Int, Byte>>>(), (acc, _n, v) => acc.concat(list<Option<Dict<Int, Byte>>>(v)))));
+  yield* print(dv === dict<Int, Option<Dict<Int, Byte>>>().set(1, b).set(2, a).set(3, c));
+  yield* print(show(a));
+  yield* print(show(list<Option<Dict<Int, Byte>>>(a, b, c)));
+  yield* print(show(some<Option<Dict<Int, Byte>>>(a)));
+  return yield* print(show({ one: b }));
+});
+export const main: Main = all;

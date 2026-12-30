@@ -1,0 +1,16 @@
+[err("B"), err("日本"), err("B")]
+[err("B"), err("日本"), err("B")]
+[[err("B")], [err("日本")], [err("B")]]
+[err("日本")]
+[[err("B")], [err("B"), err("日本")], [err("B"), err("日本"), err("B")]]
+[err("B"), err("日本"), err("B")]
+[err("B"), err("B")]
+[err("B"), err("日本"), err("B"), err("B")]
+some(err("B"))
+[err("B"), err("日本"), err("B")]
+[]
+[err("日本"), err("日本")]
+err("B")
+[err("B"), err("日本"), err("B")]
+some(err("B"))
+{ one: err("日本") }

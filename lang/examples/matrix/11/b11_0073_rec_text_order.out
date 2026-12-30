@@ -1,0 +1,12 @@
+[{ x: "back\\slash", k: 1 }, { x: "q\"uote", k: 1 }, { x: "new\nline", k: 0 }]
+[{ x: "back\\slash", k: 1 }, { x: "back\\slash", k: 1 }, { x: "new\nline", k: 0 }, { x: "q\"uote", k: 1 }]
+[{ x: "back\\slash", k: 1 }, { x: "back\\slash", k: 1 }, { x: "new\nline", k: 0 }, { x: "q\"uote", k: 1 }]
+[{ x: "back\\slash", k: 1 }, { x: "new\nline", k: 0 }, { x: "q\"uote", k: 1 }]
+[{ x: "back\\slash", k: 1 }, { x: "new\nline", k: 0 }, { x: "q\"uote", k: 1 }]
+{ x: "q\"uote", k: 1 }
+{ x: "back\\slash", k: 1 }
+[{ x: "back\\slash", k: 1 }, { x: "new\nline", k: 0 }, { x: "q\"uote", k: 1 }]
+3
+less
+false
+{ x: "q\"uote", k: 1 }

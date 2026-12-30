@@ -1,0 +1,6 @@
+[ok("{}"), err("tab\t!"), ok("日本")]
+some(ok("{}"))
+some(err("tab\t!"))
+some(ok("日本"))
+none
+some(err("tab\t!"))

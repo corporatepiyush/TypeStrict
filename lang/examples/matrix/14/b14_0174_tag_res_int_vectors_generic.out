@@ -1,0 +1,14 @@
+[{ tag: "empty" }, { tag: "full", v: ok(-7) }, { tag: "empty" }]
+[{ tag: "empty" }, { tag: "full", v: ok(-7) }, { tag: "empty" }]
+[[{ tag: "empty" }], [{ tag: "full", v: ok(-7) }], [{ tag: "empty" }]]
+[{ tag: "empty" }, { tag: "full", v: ok(-7) }, { tag: "empty" }]
+{ tag: "full", v: ok(-7) }
+some({ tag: "empty" })
+none
+[{ tag: "empty" }, { tag: "full", v: ok(-7) }, { tag: "empty" }]
+{ tag: "empty" }
+{ tag: "full", v: ok(-7) }
+[{ tag: "full", v: ok(-7) }, { tag: "empty" }]
+[{ tag: "empty" }, { tag: "empty" }]
+{ tag: "empty" }
+[{ tag: "empty" }, { tag: "full", v: ok(-7) }]

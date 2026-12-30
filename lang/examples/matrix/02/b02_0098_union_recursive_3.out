@@ -1,0 +1,6 @@
+360
+(1 * (((5 + 1) * (5 * -3)) * -(4)))
+{ tag: "mul", l: { tag: "lit", n: 1 }, r: { tag: "mul", l: { tag: "mul", l: { tag: "add", l: { tag: "lit", n: 5 }, r: { tag: "lit", n: 1 } }, r: { tag: "mul", l: { tag: "lit", n: 5 }, r: { tag: "lit", n: -3 } } }, r: { tag: "neg", e: { tag: "lit", n: 4 } } } }
+360
+true
+{ tag: "mul", l: { tag: "lit", n: 1 }, r: { tag: "mul", l: { tag: "mul", l: { tag: "add", l: { tag: "lit", n: 5 }, r: { tag: "lit", n: 1 } }, r: { tag: "mul", l: { tag: "lit", n: 5 }, r: { tag: "lit", n: -3 } } }, r: { tag: "neg", e: { tag: "lit", n: 4 } } } }

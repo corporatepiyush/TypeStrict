@@ -1,0 +1,14 @@
+[err(""), err(""), err("")]
+[err(""), err(""), err("")]
+20000
+err("")
+err("")
+2000
+[err(""), err(""), err("")]
+[err(""), err("")]
+[err(""), err(""), err("")]
+[[err("")], [err("")]]
+{ first: err(""), second: err("") }
+{ u: err(""), w: 1 }
+[err(""), err("")]
+some(err(""))

@@ -1,0 +1,21 @@
+const held_ = <T>(x: T): T => x;
+type Hold = { v: Unit; w: List<Unit>; t: [Unit, Int]; in_: { q: Unit } };
+const keep = (v: Unit): Unit => v;
+const all = Do(function* () {
+  const a = keep(unit);
+  const b = keep(unit);
+  const c = keep(unit);
+  const hold: Hold = { v: a, w: list<Unit>(b), t: [c, 1], in_: { q: a } };
+  yield* print(show(list<Unit>(a, b, c)));
+  yield* print(show(hold));
+  yield* print(show(field(hold, (h) => h.v).set(c)));
+  yield* print(show(field(hold, (h) => h.w).update((l) => l.concat(l))));
+  yield* print(show(field(hold, (h) => h.t[0]).set(b)));
+  yield* print(show(field(hold, (h) => h.in_.q).update((_) => keep(c))));
+  yield* print(show({ ...hold, v: b }));
+  yield* print(show(hold.in_.q));
+  yield* print(show(hold.t[0]));
+  yield* print(hold === held_({ ...hold, v: a }));
+  return yield* print(hold === held_({ ...hold, v: b }));
+});
+export const main: Main = all;

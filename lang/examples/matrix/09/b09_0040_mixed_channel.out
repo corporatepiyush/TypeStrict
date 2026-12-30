@@ -1,0 +1,6 @@
+[-3, "a", "bee"]
+some(-3)
+some("a")
+some("bee")
+none
+some("a")

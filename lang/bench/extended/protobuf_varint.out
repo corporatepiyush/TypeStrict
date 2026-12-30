@@ -1,0 +1,1 @@
+msgs=6000 wire1=1770539 wire2=1683800 valid=5976 invalid=24 skipped=8000 ok=6000 sampleSum=1376202592 deltaSum=-399620178 checksum=1681984365 errs=eof,varintOverflow,badWireType

@@ -1,0 +1,28 @@
+type Un = { tag: "num"; n: Int } | { tag: "str"; s: string } | { tag: "nil" };
+type TgRecUnion = { tag: "full"; v: RcUnion } | { tag: "empty" };
+type RcUnion = { x: Un; k: Int };
+const keep = (v: TgRecUnion): TgRecUnion => v;
+const all = Do(function* () {
+  const a = keep({ tag: "full", v: { x: { tag: "num", n: 3 }, k: 0 } });
+  const b = keep({ tag: "empty" });
+  const c = keep({ tag: "full", v: { x: { tag: "num", n: 2 }, k: 2 } });
+  const vv = vec(a, b, c);
+  const dv = dict<Int, TgRecUnion>().set(2, a).set(1, b).set(3, c);
+  yield* print(show(list<TgRecUnion>(a, b, c)));
+  yield* print(show(vv.toList()));
+  yield* print(show(vv.map((v) => list<TgRecUnion>(v)).toList()));
+  yield* print(show(vv.zip(vv).map((z) => z.second).toList()));
+  yield* print(show(vv.nth<1>(1)));
+  yield* print(show(vv.check(2).map((i) => vv.get(i))));
+  yield* print(show(vv.check(3)));
+  yield* print(show(vv));
+  yield* print(show(dv));
+  yield* print(show(dv.get(2)));
+  yield* print(show(dv.get(9)));
+  yield* print(show(dv.remove(2)));
+  yield* print(show(dv.set(2, c).get(2)));
+  yield* print(show(dv.keys().map((n) => dv.get(n))));
+  yield* print(show(dv.fold(list<TgRecUnion>(), (acc, _n, v) => acc.concat(list<TgRecUnion>(v)))));
+  return yield* print(dv === dict<Int, TgRecUnion>().set(1, b).set(2, a).set(3, c));
+});
+export const main: Main = all;

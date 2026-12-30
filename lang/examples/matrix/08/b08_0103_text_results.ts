@@ -1,0 +1,27 @@
+const keep = (v: string): string => v;
+const all = Do(function* () {
+  const a = keep("");
+  const b = keep("9");
+  const c = keep("tab\t!");
+  const q1 = Do(function* () { const x = yield* ok<string, string>(a); const y = yield* ok<string, string>(b); return list<string>(x, y); });
+  const q2 = Do(function* () { const x = yield* ok<Int, string>(1); const y = yield* err<string, Int>(c); return x + y; });
+  const q3 = Do(function* () { const x = yield* some<string>(a); const y = yield* some<string>(c); return list<string>(y, x); });
+  const q4 = Do(function* () { const x = yield* some<string>(a); const y = yield* none<string>(); return list<string>(y, x); });
+  yield* print(show(list<string>(a, b, c)));
+  yield* print(show(q1));
+  yield* print(show(q2));
+  yield* print(show(q3));
+  yield* print(show(q4));
+  yield* print(show(collect(list(ok<string, string>(a), ok<string, string>(b)))));
+  yield* print(show(collect(list(ok<string, string>(a), err<string, string>("e1"), err<string, string>("e2")))));
+  yield* print(show(somes(list(some<string>(a), none<string>(), some<string>(c)))));
+  yield* print(show(validate({ p: ok<string, string>(a), q: ok<string, string>(b) })));
+  yield* print(show(validate({ p: ok<string, string>(a), q: err<string, string>("bad"), r: err<string, Int>("worse") })));
+  yield* print(show(validate({ p: err<string, Int>(b), q: err<string, Int>(c) })));
+  yield* print(show(ok<string, string>(a).map((v) => list<string>(v)).andThen((l) => ok<Int, string>(l.len()))));
+  yield* print(show(err<string, Int>(a).mapError((e) => list<string>(e))));
+  yield* print(show(some<string>(a).map((v) => list<string>(v, v)).orElse(list<string>())));
+  yield* print(show(none<string>().orElse(b)));
+  return yield* print(show(some<string>(c).andThen((v) => some<string>(v))));
+});
+export const main: Main = all;

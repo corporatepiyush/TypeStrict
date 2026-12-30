@@ -1,0 +1,16 @@
+[{ n: 1, s: "back\\slash" }, { n: 3, s: "tab\t!" }, { n: 1, s: "back\\slash" }]
+ok([{ n: 1, s: "back\\slash" }, { n: 3, s: "tab\t!" }])
+err({ n: 1, s: "back\\slash" })
+some([{ n: 1, s: "back\\slash" }, { n: 1, s: "back\\slash" }])
+none
+ok([{ n: 1, s: "back\\slash" }, { n: 3, s: "tab\t!" }])
+err("e1")
+[{ n: 1, s: "back\\slash" }, { n: 1, s: "back\\slash" }]
+ok({ p: { n: 1, s: "back\\slash" }, q: { n: 3, s: "tab\t!" } })
+err(["bad", "worse"])
+err([{ n: 3, s: "tab\t!" }, { n: 1, s: "back\\slash" }])
+ok(1)
+err([{ n: 1, s: "back\\slash" }])
+[{ n: 1, s: "back\\slash" }, { n: 1, s: "back\\slash" }]
+{ n: 3, s: "tab\t!" }
+some({ n: 1, s: "back\\slash" })

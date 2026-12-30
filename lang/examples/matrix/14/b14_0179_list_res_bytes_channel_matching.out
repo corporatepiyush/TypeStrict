@@ -1,0 +1,14 @@
+[[ok(bytes(42))], [ok(bytes(e697a5e69cac)), err("back\\slash")], [err(""), ok(bytes(626565)), ok(bytes(c3a9f09f9880))]]
+some([ok(bytes(42))])
+some([ok(bytes(e697a5e69cac)), err("back\\slash")])
+some([err(""), ok(bytes(626565)), ok(bytes(c3a9f09f9880))])
+none
+some([ok(bytes(e697a5e69cac)), err("back\\slash")])
+[[ok(bytes(42))], [ok(bytes(e697a5e69cac)), err("back\\slash")], [err(""), ok(bytes(626565)), ok(bytes(c3a9f09f9880))]]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: [ok(bytes(42))] }
+["right", "left"]
+[ok(bytes(42))]
+[ok(bytes(e697a5e69cac)), err("back\\slash")]
+[err(""), ok(bytes(626565)), ok(bytes(c3a9f09f9880))]
+[ok(bytes(42))]

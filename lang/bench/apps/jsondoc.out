@@ -1,0 +1,14 @@
+bytes=1130054 values=96001 sum=33377827.00 letters=274180 same=true
+ok {"a":[1,2.5,-300,true,false,null]}
+ok "é😀\n/"
+ok []
+ok {}
+at 3: not a value
+at 5: expected :
+at 1: expected a name
+at 5: the string does not end
+at 3: expected , or ]
+at 0: not a value
+at 2: something follows the value
+at 1: no such escape
+at 1: a bad \u escape

@@ -1,0 +1,6 @@
+-29
+((5 + (-(-2) * (-4 * -3))) * -1)
+{ tag: "mul", l: { tag: "add", l: { tag: "lit", n: 5 }, r: { tag: "mul", l: { tag: "neg", e: { tag: "lit", n: -2 } }, r: { tag: "mul", l: { tag: "lit", n: -4 }, r: { tag: "lit", n: -3 } } } }, r: { tag: "lit", n: -1 } }
+-29
+true
+{ tag: "mul", l: { tag: "add", l: { tag: "lit", n: 5 }, r: { tag: "mul", l: { tag: "neg", e: { tag: "lit", n: -2 } }, r: { tag: "mul", l: { tag: "lit", n: -4 }, r: { tag: "lit", n: -3 } } } }, r: { tag: "lit", n: -1 } }

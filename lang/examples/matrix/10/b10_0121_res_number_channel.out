@@ -1,0 +1,6 @@
+[ok(1234567.5), ok(0), err("back\\slash")]
+some(ok(1234567.5))
+some(ok(0))
+some(err("back\\slash"))
+none
+some(ok(0))

@@ -1,0 +1,14 @@
+[some(err(127)), some(err(-1)), some(ok(7))]
+[some(err(-1)), some(err(127))]
+err(some(err(-1)))
+some(ok(7))
+err([some(err(127)), some(err(127))])
+ok(some(err(-1)))
+5
+err(some(err(127)))
+some(err(127))
+some(err(-1))
+[some(err(-1)), some(ok(7))]
+[some(err(127)), some(err(127))]
+some(ok(7))
+[some(err(127)), some(err(-1))]

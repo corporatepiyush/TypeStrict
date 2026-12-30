@@ -1,0 +1,6 @@
+-2
+(0 + -2)
+{ tag: "lit", n: -2 }
+-2
+false
+{ tag: "add", l: { tag: "lit", n: 0 }, r: { tag: "lit", n: -2 } }

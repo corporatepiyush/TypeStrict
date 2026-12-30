@@ -1,0 +1,27 @@
+const held_ = <T>(x: T): T => x;
+type TgTupTuple = { tag: "full"; v: [[Int, string], Int] } | { tag: "empty" };
+const keep = (v: TgTupTuple): TgTupTuple => v;
+const rep = (n: Int, x: TgTupTuple, acc: List<TgTupTuple>): List<TgTupTuple> => n === 0 ? acc : rep(n - 1, x, acc.append(x));
+const last_ = (l: List<TgTupTuple>, d: TgTupTuple): TgTupTuple => match(view(l), { nil: () => d, cons: (c) => last_(c.tail, c.head) });
+const all = Do(function* () {
+  const a = keep({ tag: "full", v: [[2, ""], 3] });
+  const b = keep({ tag: "full", v: [[-2, "10"], 2] });
+  const c = keep({ tag: "empty" });
+  yield* print(show(list<TgTupTuple>(a, b, c)));
+  yield* print(a === b);
+  yield* print(a !== b);
+  yield* print(a === a);
+  yield* print(a === keep({ tag: "full", v: [[2, ""], 3] }));
+  yield* print(list<TgTupTuple>(a, b) === list<TgTupTuple>(a, c));
+  yield* print(some<TgTupTuple>(a) === some<TgTupTuple>(b));
+  yield* print(some<TgTupTuple>(c) === none<TgTupTuple>());
+  yield* print(held_({ p: a, q: b }) === held_({ p: a, q: c }));
+  yield* print(show(rep(3, a, list<TgTupTuple>())));
+  yield* print(rep(20000, b, list<TgTupTuple>()).len());
+  yield* print(show(last_(list<TgTupTuple>(a, b, c), a)));
+  yield* print(show(last_(list<TgTupTuple>(), b)));
+  yield* print(show(rep(2000, c, list<TgTupTuple>()).filter((v) => v === c).len()));
+  yield* print(show(generate(3, (i) => i === 1 ? keep(a) : keep(b))));
+  return yield* print(show(filled(2, c)));
+});
+export const main: Main = all;

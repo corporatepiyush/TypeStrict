@@ -1,0 +1,8 @@
+[0, -2, "back\\slash"]
+[0, -2, "back\\slash"]
+[[0], [-2], ["back\\slash"]]
+[0, -2, "back\\slash"]
+-2
+some("back\\slash")
+none
+[0, -2, "back\\slash"]

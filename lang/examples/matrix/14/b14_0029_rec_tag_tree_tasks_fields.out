@@ -1,0 +1,17 @@
+[{ x: { tag: "full", v: { v: 3, kids: [] } }, k: 1 }, { x: { tag: "full", v: { v: 6, kids: [{ v: 5, kids: [] }, { v: 4, kids: [] }] } }, k: 0 }, { x: { tag: "empty" }, k: 0 }]
+[{ x: { tag: "full", v: { v: 3, kids: [] } }, k: 1 }, { x: { tag: "full", v: { v: 6, kids: [{ v: 5, kids: [] }, { v: 4, kids: [] }] } }, k: 0 }, { x: { tag: "empty" }, k: 0 }]
+[[{ x: { tag: "empty" }, k: 0 }], [{ x: { tag: "full", v: { v: 6, kids: [{ v: 5, kids: [] }, { v: 4, kids: [] }] } }, k: 0 }]]
+{ first: { x: { tag: "full", v: { v: 3, kids: [] } }, k: 1 }, second: { x: { tag: "full", v: { v: 6, kids: [{ v: 5, kids: [] }, { v: 4, kids: [] }] } }, k: 0 } }
+{ u: { x: { tag: "empty" }, k: 0 }, w: 1 }
+[{ x: { tag: "full", v: { v: 3, kids: [] } }, k: 1 }, { x: { tag: "full", v: { v: 6, kids: [{ v: 5, kids: [] }, { v: 4, kids: [] }] } }, k: 0 }]
+some({ x: { tag: "empty" }, k: 0 })
+{ v: { x: { tag: "full", v: { v: 3, kids: [] } }, k: 1 }, w: [{ x: { tag: "full", v: { v: 6, kids: [{ v: 5, kids: [] }, { v: 4, kids: [] }] } }, k: 0 }], t: [{ x: { tag: "empty" }, k: 0 }, 1], in_: { q: { x: { tag: "full", v: { v: 3, kids: [] } }, k: 1 } } }
+{ v: { x: { tag: "empty" }, k: 0 }, w: [{ x: { tag: "full", v: { v: 6, kids: [{ v: 5, kids: [] }, { v: 4, kids: [] }] } }, k: 0 }], t: [{ x: { tag: "empty" }, k: 0 }, 1], in_: { q: { x: { tag: "full", v: { v: 3, kids: [] } }, k: 1 } } }
+{ v: { x: { tag: "full", v: { v: 3, kids: [] } }, k: 1 }, w: [{ x: { tag: "full", v: { v: 6, kids: [{ v: 5, kids: [] }, { v: 4, kids: [] }] } }, k: 0 }, { x: { tag: "full", v: { v: 6, kids: [{ v: 5, kids: [] }, { v: 4, kids: [] }] } }, k: 0 }], t: [{ x: { tag: "empty" }, k: 0 }, 1], in_: { q: { x: { tag: "full", v: { v: 3, kids: [] } }, k: 1 } } }
+{ v: { x: { tag: "full", v: { v: 3, kids: [] } }, k: 1 }, w: [{ x: { tag: "full", v: { v: 6, kids: [{ v: 5, kids: [] }, { v: 4, kids: [] }] } }, k: 0 }], t: [{ x: { tag: "full", v: { v: 6, kids: [{ v: 5, kids: [] }, { v: 4, kids: [] }] } }, k: 0 }, 1], in_: { q: { x: { tag: "full", v: { v: 3, kids: [] } }, k: 1 } } }
+{ v: { x: { tag: "full", v: { v: 3, kids: [] } }, k: 1 }, w: [{ x: { tag: "full", v: { v: 6, kids: [{ v: 5, kids: [] }, { v: 4, kids: [] }] } }, k: 0 }], t: [{ x: { tag: "empty" }, k: 0 }, 1], in_: { q: { x: { tag: "empty" }, k: 0 } } }
+{ v: { x: { tag: "full", v: { v: 6, kids: [{ v: 5, kids: [] }, { v: 4, kids: [] }] } }, k: 0 }, w: [{ x: { tag: "full", v: { v: 6, kids: [{ v: 5, kids: [] }, { v: 4, kids: [] }] } }, k: 0 }], t: [{ x: { tag: "empty" }, k: 0 }, 1], in_: { q: { x: { tag: "full", v: { v: 3, kids: [] } }, k: 1 } } }
+{ x: { tag: "full", v: { v: 3, kids: [] } }, k: 1 }
+{ x: { tag: "empty" }, k: 0 }
+true
+false

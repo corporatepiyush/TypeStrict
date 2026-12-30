@@ -1,0 +1,8 @@
+[[], ["new\nline", "10"], ["B", "q\"uote", "é😀"]]
+[[], ["new\nline", "10"], ["B", "q\"uote", "é😀"]]
+[[[]], [["new\nline", "10"]], [["B", "q\"uote", "é😀"]]]
+[[], ["new\nline", "10"], ["B", "q\"uote", "é😀"]]
+["new\nline", "10"]
+some(["B", "q\"uote", "é😀"])
+none
+[[], ["new\nline", "10"], ["B", "q\"uote", "é😀"]]

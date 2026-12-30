@@ -1,0 +1,12 @@
+[some([]), none, some([])]
+[some([]), some([]), some([])]
+20000
+some([])
+none
+2000
+[none, some([]), none]
+[some([]), some([])]
+some([])
+[some([]), none, some([])]
+some(some([]))
+{ one: none }

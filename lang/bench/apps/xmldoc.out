@@ -1,0 +1,8 @@
+bytes=906803 books=6000 fiction=489277 logic=242084 systems=246788 same=true
+ok <a x="1"><b/>t &amp; u&lt;raw&gt;</a>
+at 6: </a> closes <b>
+at 3: <a> is never closed
+at 4: expected = and a quoted value
+at 5: the value does not end
+at 0: expected an element
+at 3: a comment does not end

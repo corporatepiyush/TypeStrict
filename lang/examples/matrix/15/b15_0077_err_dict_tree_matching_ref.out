@@ -1,0 +1,15 @@
+[err({-4: { v: 9, kids: [{ v: 4, kids: [{ v: 9, kids: [] }] }] }, 15: { v: 0, kids: [{ v: 3, kids: [{ v: 2, kids: [] }, { v: 1, kids: [] }] }, { v: 5, kids: [] }] }}), err({3: { v: 2, kids: [] }}), err({})]
+[err({-4: { v: 9, kids: [{ v: 4, kids: [{ v: 9, kids: [] }] }] }, 15: { v: 0, kids: [{ v: 3, kids: [{ v: 2, kids: [] }, { v: 1, kids: [] }] }, { v: 5, kids: [] }] }}), err({3: { v: 2, kids: [] }}), err({})]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: err({-4: { v: 9, kids: [{ v: 4, kids: [{ v: 9, kids: [] }] }] }, 15: { v: 0, kids: [{ v: 3, kids: [{ v: 2, kids: [] }, { v: 1, kids: [] }] }, { v: 5, kids: [] }] }}) }
+false
+["right", "left"]
+err({-4: { v: 9, kids: [{ v: 4, kids: [{ v: 9, kids: [] }] }] }, 15: { v: 0, kids: [{ v: 3, kids: [{ v: 2, kids: [] }, { v: 1, kids: [] }] }, { v: 5, kids: [] }] }})
+err({3: { v: 2, kids: [] }})
+err({})
+err({-4: { v: 9, kids: [{ v: 4, kids: [{ v: 9, kids: [] }] }] }, 15: { v: 0, kids: [{ v: 3, kids: [{ v: 2, kids: [] }, { v: 1, kids: [] }] }, { v: 5, kids: [] }] }})
+err({-4: { v: 9, kids: [{ v: 4, kids: [{ v: 9, kids: [] }] }] }, 15: { v: 0, kids: [{ v: 3, kids: [{ v: 2, kids: [] }, { v: 1, kids: [] }] }, { v: 5, kids: [] }] }})
+err({3: { v: 2, kids: [] }})
+err({})
+[err({}), err({-4: { v: 9, kids: [{ v: 4, kids: [{ v: 9, kids: [] }] }] }, 15: { v: 0, kids: [{ v: 3, kids: [{ v: 2, kids: [] }, { v: 1, kids: [] }] }, { v: 5, kids: [] }] }})]
+some(err({-4: { v: 9, kids: [{ v: 4, kids: [{ v: 9, kids: [] }] }] }, 15: { v: 0, kids: [{ v: 3, kids: [{ v: 2, kids: [] }, { v: 1, kids: [] }] }, { v: 5, kids: [] }] }}))

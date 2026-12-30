@@ -1,0 +1,31 @@
+[{ x: { tag: "full", v: "tab\t!" }, k: 3 }, { x: { tag: "full", v: "tab\t!" }, k: 0 }, { x: { tag: "full", v: "tab\t!" }, k: 1 }]
+[{ x: { tag: "full", v: "tab\t!" }, k: 1 }, { x: { tag: "full", v: "tab\t!" }, k: 0 }, { x: { tag: "full", v: "tab\t!" }, k: 3 }]
+some({ x: { tag: "full", v: "tab\t!" }, k: 0 })
+none
+[{ x: { tag: "full", v: "tab\t!" }, k: 1 }, { x: { tag: "full", v: "tab\t!" }, k: 0 }, { x: { tag: "full", v: "tab\t!" }, k: 1 }]
+[{ x: { tag: "full", v: "tab\t!" }, k: 3 }, { x: { tag: "full", v: "tab\t!" }, k: 1 }]
+[{ x: { tag: "full", v: "tab\t!" }, k: 3 }, { x: { tag: "full", v: "tab\t!" }, k: 0 }, { x: { tag: "full", v: "tab\t!" }, k: 1 }, { x: { tag: "full", v: "tab\t!" }, k: 3 }]
+[{ x: { tag: "full", v: "tab\t!" }, k: 1 }, { x: { tag: "full", v: "tab\t!" }, k: 0 }, { x: { tag: "full", v: "tab\t!" }, k: 3 }]
+[{ x: { tag: "full", v: "tab\t!" }, k: 3 }, { x: { tag: "full", v: "tab\t!" }, k: 3 }, { x: { tag: "full", v: "tab\t!" }, k: 1 }]
+[[{ x: { tag: "full", v: "tab\t!" }, k: 3 }, { x: { tag: "full", v: "tab\t!" }, k: 0 }], [{ x: { tag: "full", v: "tab\t!" }, k: 1 }]]
+[{ first: { x: { tag: "full", v: "tab\t!" }, k: 3 }, second: 1 }, { first: { x: { tag: "full", v: "tab\t!" }, k: 0 }, second: 2 }]
+[{ x: { tag: "full", v: "tab\t!" }, k: 3 }, { x: { tag: "full", v: "tab\t!" }, k: 0 }, { x: { tag: "full", v: "tab\t!" }, k: 1 }]
+6
+[{ x: { tag: "full", v: "tab\t!" }, k: 1 }, { x: { tag: "full", v: "tab\t!" }, k: 0 }, { x: { tag: "full", v: "tab\t!" }, k: 3 }]
+some({ x: { tag: "full", v: "tab\t!" }, k: 3 })
+some({ x: { tag: "full", v: "tab\t!" }, k: 1 })
+[{ x: { tag: "full", v: "tab\t!" }, k: 0 }]
+[{ x: { tag: "full", v: "tab\t!" }, k: 3 }, { x: { tag: "full", v: "tab\t!" }, k: 0 }]
+[{ x: { tag: "full", v: "tab\t!" }, k: 3 }, { x: { tag: "full", v: "tab\t!" }, k: 0 }, { x: { tag: "full", v: "tab\t!" }, k: 1 }]
+[{ x: { tag: "full", v: "tab\t!" }, k: 3 }, { x: { tag: "full", v: "tab\t!" }, k: 0 }, { x: { tag: "full", v: "tab\t!" }, k: 1 }]
+{ tag: "cons", head: { x: { tag: "full", v: "tab\t!" }, k: 3 }, tail: [{ x: { tag: "full", v: "tab\t!" }, k: 0 }, { x: { tag: "full", v: "tab\t!" }, k: 1 }] }
+{ x: { tag: "full", v: "tab\t!" }, k: 3 }
+[{ x: { tag: "full", v: "tab\t!" }, k: 3 }, { x: { tag: "full", v: "tab\t!" }, k: 0 }, { x: { tag: "full", v: "tab\t!" }, k: 1 }]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: { x: { tag: "full", v: "tab\t!" }, k: 3 } }
+false
+["right", "left"]
+{ x: { tag: "full", v: "tab\t!" }, k: 3 }
+{ x: { tag: "full", v: "tab\t!" }, k: 0 }
+{ x: { tag: "full", v: "tab\t!" }, k: 1 }
+{ x: { tag: "full", v: "tab\t!" }, k: 3 }

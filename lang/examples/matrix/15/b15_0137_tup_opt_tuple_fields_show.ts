@@ -1,0 +1,25 @@
+const held_ = <T>(x: T): T => x;
+type Hold = { v: [Option<[Int, string]>, Int]; w: List<[Option<[Int, string]>, Int]>; t: [[Option<[Int, string]>, Int], Int]; in_: { q: [Option<[Int, string]>, Int] } };
+const keep = (v: [Option<[Int, string]>, Int]): [Option<[Int, string]>, Int] => v;
+const all = Do(function* () {
+  const a = keep([none<[Int, string]>(), 1]);
+  const b = keep([none<[Int, string]>(), 3]);
+  const c = keep([none<[Int, string]>(), 1]);
+  const hold: Hold = { v: a, w: list<[Option<[Int, string]>, Int]>(b), t: [c, 1], in_: { q: a } };
+  yield* print(show(list<[Option<[Int, string]>, Int]>(a, b, c)));
+  yield* print(show(hold));
+  yield* print(show(field(hold, (h) => h.v).set(c)));
+  yield* print(show(field(hold, (h) => h.w).update((l) => l.concat(l))));
+  yield* print(show(field(hold, (h) => h.t[0]).set(b)));
+  yield* print(show(field(hold, (h) => h.in_.q).update((_) => keep(c))));
+  yield* print(show({ ...hold, v: b }));
+  yield* print(show(hold.in_.q));
+  yield* print(show(hold.t[0]));
+  yield* print(hold === held_({ ...hold, v: a }));
+  yield* print(hold === held_({ ...hold, v: b }));
+  yield* print(show(a));
+  yield* print(show(list<[Option<[Int, string]>, Int]>(a, b, c)));
+  yield* print(show(some<[Option<[Int, string]>, Int]>(a)));
+  return yield* print(show({ one: b }));
+});
+export const main: Main = all;

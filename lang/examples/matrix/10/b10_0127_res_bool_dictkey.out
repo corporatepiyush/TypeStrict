@@ -1,0 +1,13 @@
+[err("日本"), err("日本"), err("日本")]
+{err("日本"): 3}
+1
+some(3)
+[err("日本")]
+[]
+some(err("日本"))
+some(err("日本"))
+some(err("日本"))
+some(err("日本"))
+[err("日本")]
+[err("日本")]
+3

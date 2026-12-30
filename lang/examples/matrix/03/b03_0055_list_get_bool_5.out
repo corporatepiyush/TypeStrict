@@ -1,0 +1,10 @@
+5
+[true, true, false, true, true]
+none
+some(true)
+some(false)
+some(true)
+none
+none
+true
+true

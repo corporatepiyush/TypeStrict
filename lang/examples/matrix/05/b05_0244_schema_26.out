@@ -1,0 +1,9 @@
+ok({ f0: [0, "t"], f1: 9, f2: false, f3: 9223372036854775807 })
+ok({ f0: [0, "t"], f1: 9, f2: false, f3: 9223372036854775807 })
+{"f0":[0,"t"],"f1":9,"f2":false,"f3":9223372036854775807}
+err({ tag: "syntax" })
+err({ tag: "wrongType", field: "" })
+err({ tag: "syntax" })
+err({ tag: "missing", field: "f3" })
+err({ tag: "unexpected", field: "zz" })
+err({ tag: "wrongType", field: "f3" })

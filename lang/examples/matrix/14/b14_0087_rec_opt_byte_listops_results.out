@@ -1,0 +1,37 @@
+[{ x: some(253), k: 0 }, { x: some(127), k: 1 }, { x: some(0), k: 2 }]
+[{ x: some(0), k: 2 }, { x: some(127), k: 1 }, { x: some(253), k: 0 }]
+some({ x: some(127), k: 1 })
+none
+[{ x: some(0), k: 2 }, { x: some(127), k: 1 }, { x: some(0), k: 2 }]
+[{ x: some(253), k: 0 }, { x: some(0), k: 2 }]
+[{ x: some(253), k: 0 }, { x: some(127), k: 1 }, { x: some(0), k: 2 }, { x: some(253), k: 0 }]
+[{ x: some(0), k: 2 }, { x: some(127), k: 1 }, { x: some(253), k: 0 }]
+[{ x: some(253), k: 0 }, { x: some(253), k: 0 }, { x: some(0), k: 2 }]
+[[{ x: some(253), k: 0 }, { x: some(127), k: 1 }], [{ x: some(0), k: 2 }]]
+[{ first: { x: some(253), k: 0 }, second: 1 }, { first: { x: some(127), k: 1 }, second: 2 }]
+[{ x: some(253), k: 0 }, { x: some(127), k: 1 }, { x: some(0), k: 2 }]
+6
+[{ x: some(0), k: 2 }, { x: some(127), k: 1 }, { x: some(253), k: 0 }]
+some({ x: some(253), k: 0 })
+some({ x: some(0), k: 2 })
+[{ x: some(127), k: 1 }]
+[{ x: some(253), k: 0 }, { x: some(127), k: 1 }]
+[{ x: some(253), k: 0 }, { x: some(127), k: 1 }, { x: some(0), k: 2 }]
+[{ x: some(253), k: 0 }, { x: some(127), k: 1 }, { x: some(0), k: 2 }]
+{ tag: "cons", head: { x: some(253), k: 0 }, tail: [{ x: some(127), k: 1 }, { x: some(0), k: 2 }] }
+{ x: some(253), k: 0 }
+ok([{ x: some(253), k: 0 }, { x: some(127), k: 1 }])
+err({ x: some(0), k: 2 })
+some([{ x: some(0), k: 2 }, { x: some(253), k: 0 }])
+none
+ok([{ x: some(253), k: 0 }, { x: some(127), k: 1 }])
+err("e1")
+[{ x: some(253), k: 0 }, { x: some(0), k: 2 }]
+ok({ p: { x: some(253), k: 0 }, q: { x: some(127), k: 1 } })
+err(["bad", "worse"])
+err([{ x: some(127), k: 1 }, { x: some(0), k: 2 }])
+ok(1)
+err([{ x: some(253), k: 0 }])
+[{ x: some(253), k: 0 }, { x: some(253), k: 0 }]
+{ x: some(127), k: 1 }
+some({ x: some(0), k: 2 })

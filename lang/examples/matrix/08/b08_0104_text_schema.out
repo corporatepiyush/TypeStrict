@@ -1,0 +1,7 @@
+["new\nline", "<a&b>", "10"]
+"new\nline"
+["new\nline","<a&b>","10"]
+ok("new\nline")
+ok(["new\nline", "<a&b>", "10"])
+true
+syntax

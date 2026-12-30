@@ -1,0 +1,26 @@
+const held_ = <T>(x: T): T => x;
+const keep = (v: [Result<number, string>, Int]): [Result<number, string>, Int] => v;
+const all = Do(function* () {
+  const a = keep([err<string, number>("new\nline"), 0]);
+  const b = keep([ok<number, string>(1000000000000000000000.000000), 3]);
+  const c = keep([err<string, number>("tab\t!"), 3]);
+  const dv = dict<Int, [Result<number, string>, Int]>().set(2, a).set(1, b).set(3, c);
+  yield* print(show(list<[Result<number, string>, Int]>(a, b, c)));
+  yield* print(show(dv));
+  yield* print(show(dv.get(2)));
+  yield* print(show(dv.get(9)));
+  yield* print(show(dv.remove(2)));
+  yield* print(show(dv.set(2, c).get(2)));
+  yield* print(show(dv.keys().map((n) => dv.get(n))));
+  yield* print(show(dv.fold(list<[Result<number, string>, Int]>(), (acc, _n, v) => acc.concat(list<[Result<number, string>, Int]>(v)))));
+  yield* print(dv === dict<Int, [Result<number, string>, Int]>().set(1, b).set(2, a).set(3, c));
+  yield* print(a === b);
+  yield* print(a !== b);
+  yield* print(a === a);
+  yield* print(a === keep([err<string, number>("new\nline"), 0]));
+  yield* print(list<[Result<number, string>, Int]>(a, b) === list<[Result<number, string>, Int]>(a, c));
+  yield* print(some<[Result<number, string>, Int]>(a) === some<[Result<number, string>, Int]>(b));
+  yield* print(some<[Result<number, string>, Int]>(c) === none<[Result<number, string>, Int]>());
+  return yield* print(held_({ p: a, q: b }) === held_({ p: a, q: c }));
+});
+export const main: Main = all;

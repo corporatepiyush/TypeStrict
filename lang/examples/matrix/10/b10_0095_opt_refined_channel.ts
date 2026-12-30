@@ -1,0 +1,26 @@
+const even = newtype<Int, "Even">("Even", (n) => n % 2 === 0);
+const mkEven = (n: Int): Refined<Int, "Even"> => match(even.parse(n), { some: (s) => s.value, none: () => mkEven(n + 1) });
+const keep = (v: Option<Refined<Int, "Even">>): Option<Refined<Int, "Even">> => v;
+const all = Do(function* () {
+  const a = keep(some<Refined<Int, "Even">>(mkEven(-8)));
+  const b = keep(some<Refined<Int, "Even">>(mkEven(2)));
+  const c = keep(none<Refined<Int, "Even">>());
+  const ch = yield* channel<Option<Refined<Int, "Even">>>(3);
+  yield* ch.send(a).recover((_) => pure(unit));
+  yield* ch.send(b).recover((_) => pure(unit));
+  yield* ch.send(c).recover((_) => pure(unit));
+  yield* ch.close();
+  const g1 = yield* ch.receive();
+  const g2 = yield* ch.receive();
+  const g3 = yield* ch.receive();
+  const g4 = yield* ch.receive();
+  const one = yield* channel<Option<Refined<Int, "Even">>>(0);
+  const got = yield* scoped((s) => Do(function* () { const w = yield* s.fork(one.send(b).recover((_) => pure(unit))); const v = yield* select(list(one), (m, _i) => pure(m)); yield* w.join(); return v; }));
+  yield* print(show(list<Option<Refined<Int, "Even">>>(a, b, c)));
+  yield* print(show(g1));
+  yield* print(show(g2));
+  yield* print(show(g3));
+  yield* print(show(g4));
+  return yield* print(show(got));
+});
+export const main: Main = all;

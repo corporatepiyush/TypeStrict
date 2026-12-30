@@ -1,0 +1,8 @@
+[true, true, false]
+[true, true]
+err(true)
+false
+err([true, true])
+ok(true)
+5
+err(true)

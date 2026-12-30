@@ -1,0 +1,15 @@
+[err({ v: { v: 9, kids: [] }, n: 0 }), ok(6), err({ v: { v: 9, kids: [] }, n: 0 })]
+[err({ v: { v: 9, kids: [] }, n: 0 }), ok(6), err({ v: { v: 9, kids: [] }, n: 0 })]
+[[err({ v: { v: 9, kids: [] }, n: 0 })], [ok(6)], [err({ v: { v: 9, kids: [] }, n: 0 })]]
+[err({ v: { v: 9, kids: [] }, n: 0 }), ok(6), err({ v: { v: 9, kids: [] }, n: 0 })]
+ok(6)
+some(err({ v: { v: 9, kids: [] }, n: 0 }))
+none
+[err({ v: { v: 9, kids: [] }, n: 0 }), ok(6), err({ v: { v: 9, kids: [] }, n: 0 })]
+[ok(6), err({ v: { v: 9, kids: [] }, n: 0 })]
+err(ok(6))
+err({ v: { v: 9, kids: [] }, n: 0 })
+err([err({ v: { v: 9, kids: [] }, n: 0 }), err({ v: { v: 9, kids: [] }, n: 0 })])
+ok(ok(6))
+5
+err(err({ v: { v: 9, kids: [] }, n: 0 }))

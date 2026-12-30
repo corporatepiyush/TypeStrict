@@ -1,0 +1,8 @@
+[bytes(6e65770a6c696e65), bytes(626565), bytes(61)]
+{1: bytes(626565), 2: bytes(6e65770a6c696e65), 3: bytes(61)}
+some(bytes(6e65770a6c696e65))
+none
+{1: bytes(626565), 3: bytes(61)}
+some(bytes(61))
+[some(bytes(626565)), some(bytes(6e65770a6c696e65)), some(bytes(61))]
+[bytes(626565), bytes(6e65770a6c696e65), bytes(61)]

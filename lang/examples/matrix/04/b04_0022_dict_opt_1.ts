@@ -1,0 +1,28 @@
+export const main: Main = Do(function* () {
+const d = dict<Option<Int>, Int>(derive<Option<Int>>()).set(some(0), 0);
+  yield* print(show(d));
+  yield* print(d.size());
+  yield* print(show(d.keys()));
+  yield* print(show(d.firstKey()));
+  yield* print(show(d.lastKey()));
+  yield* print(show(d.get(none())));
+  yield* print(show(d.floorKey(none())));
+  yield* print(show(d.ceilingKey(none())));
+  yield* print(show(d.remove(none())));
+  yield* print(show(d.set(none(), -1)));
+  yield* print(show(d.get(some(2))));
+  yield* print(show(d.floorKey(some(2))));
+  yield* print(show(d.ceilingKey(some(2))));
+  yield* print(show(d.remove(some(2))));
+  yield* print(show(d.set(some(2), -1)));
+  yield* print(show(d.get(some(1))));
+  yield* print(show(d.floorKey(some(1))));
+  yield* print(show(d.ceilingKey(some(1))));
+  yield* print(show(d.remove(some(1))));
+  yield* print(show(d.set(some(1), -1)));
+  yield* print(show(d.keysBetween(some(3), none())));
+  yield* print(d.fold(1, (t, _k, v) => t * 7 + v));
+  yield* print(show(d.fold("", (t, k, v) => `${t}${show(k)}:${v};`)));
+  yield* print(d === dict<Option<Int>, Int>(derive<Option<Int>>()).set(some(0), 0));
+  return yield* print(show(d));
+});

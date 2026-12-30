@@ -1,0 +1,18 @@
+[ok(err(true)), ok(err(true)), ok(err(false))]
+{ok(err(false)): 3, ok(err(true)): 2}
+2
+some(2)
+[ok(err(false)), ok(err(true))]
+[ok(err(false))]
+some(ok(err(false)))
+some(ok(err(true)))
+some(ok(err(true)))
+some(ok(err(false)))
+[ok(err(true))]
+[ok(err(false)), ok(err(true))]
+32
+some(ok(err(true)))
+some(ok(err(true)))
+some(ok(err(false)))
+none
+some(ok(err(true)))

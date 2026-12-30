@@ -1,0 +1,17 @@
+[{ v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 }, { v: { v: { n: 2, s: "x y" }, n: 1 }, n: 1 }, { v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 }]
+[{ v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 }, { v: { v: { n: 2, s: "x y" }, n: 1 }, n: 1 }, { v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 }]
+[[{ v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 }], [{ v: { v: { n: 2, s: "x y" }, n: 1 }, n: 1 }]]
+{ first: { v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 }, second: { v: { v: { n: 2, s: "x y" }, n: 1 }, n: 1 } }
+{ u: { v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 }, w: 1 }
+[{ v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 }, { v: { v: { n: 2, s: "x y" }, n: 1 }, n: 1 }]
+some({ v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 })
+{ v: { v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 }, w: [{ v: { v: { n: 2, s: "x y" }, n: 1 }, n: 1 }], t: [{ v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 }, 1], in_: { q: { v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 } } }
+{ v: { v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 }, w: [{ v: { v: { n: 2, s: "x y" }, n: 1 }, n: 1 }], t: [{ v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 }, 1], in_: { q: { v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 } } }
+{ v: { v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 }, w: [{ v: { v: { n: 2, s: "x y" }, n: 1 }, n: 1 }, { v: { v: { n: 2, s: "x y" }, n: 1 }, n: 1 }], t: [{ v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 }, 1], in_: { q: { v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 } } }
+{ v: { v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 }, w: [{ v: { v: { n: 2, s: "x y" }, n: 1 }, n: 1 }], t: [{ v: { v: { n: 2, s: "x y" }, n: 1 }, n: 1 }, 1], in_: { q: { v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 } } }
+{ v: { v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 }, w: [{ v: { v: { n: 2, s: "x y" }, n: 1 }, n: 1 }], t: [{ v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 }, 1], in_: { q: { v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 } } }
+{ v: { v: { v: { n: 2, s: "x y" }, n: 1 }, n: 1 }, w: [{ v: { v: { n: 2, s: "x y" }, n: 1 }, n: 1 }], t: [{ v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 }, 1], in_: { q: { v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 } } }
+{ v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 }
+{ v: { v: { n: -1, s: "new\nline" }, n: 3 }, n: 1 }
+true
+false

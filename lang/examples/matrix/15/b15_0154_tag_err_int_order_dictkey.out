@@ -1,0 +1,24 @@
+[{ tag: "full", v: ok(5) }, { tag: "full", v: ok(7) }, { tag: "full", v: ok(5) }]
+[{ tag: "full", v: ok(5) }, { tag: "full", v: ok(5) }, { tag: "full", v: ok(5) }, { tag: "full", v: ok(7) }]
+[{ tag: "full", v: ok(5) }, { tag: "full", v: ok(5) }, { tag: "full", v: ok(5) }, { tag: "full", v: ok(7) }]
+[{ tag: "full", v: ok(5) }, { tag: "full", v: ok(7) }]
+[{ tag: "full", v: ok(5) }, { tag: "full", v: ok(7) }]
+{ tag: "full", v: ok(7) }
+{ tag: "full", v: ok(5) }
+[{ tag: "full", v: ok(5) }, { tag: "full", v: ok(7) }]
+2
+less
+true
+{ tag: "full", v: ok(7) }
+{{ tag: "full", v: ok(5) }: 3, { tag: "full", v: ok(7) }: 2}
+2
+some(3)
+[{ tag: "full", v: ok(5) }, { tag: "full", v: ok(7) }]
+[{ tag: "full", v: ok(7) }]
+some({ tag: "full", v: ok(5) })
+some({ tag: "full", v: ok(7) })
+some({ tag: "full", v: ok(7) })
+some({ tag: "full", v: ok(5) })
+[{ tag: "full", v: ok(5) }]
+[{ tag: "full", v: ok(5) }, { tag: "full", v: ok(7) }]
+32

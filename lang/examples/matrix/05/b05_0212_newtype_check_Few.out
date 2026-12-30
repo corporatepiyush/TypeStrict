@@ -1,0 +1,8 @@
+some([])
+some([])
+some([1])
+some([1])
+none
+none
+[[], [1]]
+true

@@ -1,0 +1,17 @@
+[some(err(42)), some(err(1)), none]
+some(some(err(42)))
+some(some(err(1)))
+some(none)
+none
+some(some(err(1)))
+[some(err(42)), some(err(1)), none]
+[[some(err(42))], [some(err(1))], [none]]
+[some(err(1))]
+[[some(err(42))], [some(err(42)), some(err(1))], [some(err(42)), some(err(1)), none]]
+[some(err(42)), some(err(1)), none]
+[some(err(42)), some(err(42))]
+[some(err(42)), some(err(1)), none, some(err(42))]
+some(some(err(42)))
+[none, some(err(1)), some(err(42))]
+[]
+[some(err(1)), some(err(1))]

@@ -1,0 +1,25 @@
+type TgByte = { tag: "full"; v: Byte } | { tag: "empty" };
+const keep = (v: List<TgByte>): List<TgByte> => v;
+const all = Do(function* () {
+  const a = keep(list<TgByte>({ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }));
+  const b = keep(list<TgByte>({ tag: "full", v: 127 }));
+  const c = keep(list<TgByte>({ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }));
+  const st = stream(list<List<TgByte>>(a, b, c));
+  yield* print(show(list<List<TgByte>>(a, b, c)));
+  yield* print(show(st.toList()));
+  yield* print(show(st.map((v) => list<List<TgByte>>(v)).toList()));
+  yield* print(show(st.drop(1).take(1).toList()));
+  yield* print(show(st.scan(list<List<TgByte>>(), (acc, v) => acc.concat(list<List<TgByte>>(v))).toList()));
+  yield* print(show(st.zip(countFrom(0)).map((z) => z.first).toList()));
+  yield* print(show(iterate(a, (v) => v).take(2).toList()));
+  yield* print(show(st.append(st.take(1)).toList()));
+  yield* print(show(st.find((_) => true)));
+  yield* print(show(st.fold(list<List<TgByte>>(), (acc, v) => list<List<TgByte>>(v).concat(acc))));
+  yield* print(show(st.filter((_) => true).takeWhile((_) => false).toList()));
+  yield* print(show(unfold(0, (n) => n < 2 ? some({ item: keep(b), next: n + 1 }) : none()).take(5).toList()));
+  yield* print(show(a));
+  yield* print(show(list<List<TgByte>>(a, b, c)));
+  yield* print(show(some<List<TgByte>>(a)));
+  return yield* print(show({ one: b }));
+});
+export const main: Main = all;

@@ -1,0 +1,19 @@
+[{ tag: "full", v: { x: -1, k: 0 } }, { tag: "full", v: { x: "", k: 0 } }, { tag: "full", v: { x: "new\nline", k: 2 } }]
+{{ tag: "full", v: { x: -1, k: 0 } }: 1, { tag: "full", v: { x: "", k: 0 } }: 2, { tag: "full", v: { x: "new\nline", k: 2 } }: 3}
+3
+some(1)
+[{ tag: "full", v: { x: -1, k: 0 } }, { tag: "full", v: { x: "", k: 0 } }, { tag: "full", v: { x: "new\nline", k: 2 } }]
+[{ tag: "full", v: { x: "", k: 0 } }, { tag: "full", v: { x: "new\nline", k: 2 } }]
+some({ tag: "full", v: { x: -1, k: 0 } })
+some({ tag: "full", v: { x: "new\nline", k: 2 } })
+some({ tag: "full", v: { x: "", k: 0 } })
+some({ tag: "full", v: { x: "new\nline", k: 2 } })
+[{ tag: "full", v: { x: -1, k: 0 } }]
+[{ tag: "full", v: { x: -1, k: 0 } }, { tag: "full", v: { x: "", k: 0 } }, { tag: "full", v: { x: "new\nline", k: 2 } }]
+123
+{ tag: "full", v: { x: -1, k: 0 } }
+{ tag: "full", v: { x: "", k: 0 } }
+[{ tag: "full", v: { x: "", k: 0 } }, { tag: "full", v: { x: "new\nline", k: 2 } }]
+[{ tag: "full", v: { x: -1, k: 0 } }, { tag: "full", v: { x: -1, k: 0 } }]
+{ tag: "full", v: { x: "new\nline", k: 2 } }
+[{ tag: "full", v: { x: -1, k: 0 } }, { tag: "full", v: { x: "", k: 0 } }]

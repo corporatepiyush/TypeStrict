@@ -1,0 +1,7 @@
+[false, false, true]
+[false, false, true]
+[[true], [false]]
+{ first: false, second: false }
+{ u: true, w: 1 }
+[false, false]
+some(true)

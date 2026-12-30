@@ -1,0 +1,22 @@
+type Un = { tag: "num"; n: Int } | { tag: "str"; s: string } | { tag: "nil" };
+const keep = (v: Un): Un => v;
+const all = Do(function* () {
+  const a = keep({ tag: "str", s: "日本" });
+  const b = keep({ tag: "str", s: "10" });
+  const c = keep({ tag: "str", s: "a" });
+  const dk = dict<Un, Int>(derive<Un>()).set(a, 1).set(b, 2).set(c, 3);
+  yield* print(show(list<Un>(a, b, c)));
+  yield* print(show(dk));
+  yield* print(dk.size());
+  yield* print(show(dk.get(a)));
+  yield* print(show(dk.keys()));
+  yield* print(show(dk.remove(a).keys()));
+  yield* print(show(dk.firstKey()));
+  yield* print(show(dk.lastKey()));
+  yield* print(show(dk.floorKey(b)));
+  yield* print(show(dk.ceilingKey(c)));
+  yield* print(show(dk.keysBetween(a, a)));
+  yield* print(show(dk.fold(list<Un>(), (acc, key, _v) => acc.concat(list<Un>(key)))));
+  return yield* print(dk.fold(0, (t, _k, v) => t * 10 + v));
+});
+export const main: Main = all;

@@ -1,0 +1,10 @@
+ok({ f0: [3, "t"], f1: -9223372036854775808, f2: false, f3: "red" })
+ok({ f0: [3, "t"], f1: -9223372036854775808, f2: false, f3: "red" })
+{"f0":[3,"t"],"f1":-9223372036854775808,"f2":false,"f3":"red"}
+err({ tag: "syntax" })
+err({ tag: "wrongType", field: "" })
+err({ tag: "syntax" })
+err({ tag: "missing", field: "f3" })
+err({ tag: "unexpected", field: "zz" })
+err({ tag: "wrongType", field: "f3" })
+err({ tag: "invalid", field: "f3" })

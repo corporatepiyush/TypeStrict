@@ -1,0 +1,8 @@
+[{ v: 5, kids: [{ v: 0, kids: [{ v: 2, kids: [] }, { v: 6, kids: [] }] }, { v: 5, kids: [] }] }, { v: 6, kids: [{ v: 3, kids: [{ v: 8, kids: [] }] }] }, { v: 1, kids: [{ v: 8, kids: [{ v: 1, kids: [] }, { v: 8, kids: [] }] }, { v: 5, kids: [{ v: 1, kids: [] }, { v: 1, kids: [] }] }] }]
+[{ v: 6, kids: [{ v: 3, kids: [{ v: 8, kids: [] }] }] }, { v: 5, kids: [{ v: 0, kids: [{ v: 2, kids: [] }, { v: 6, kids: [] }] }, { v: 5, kids: [] }] }]
+err({ v: 6, kids: [{ v: 3, kids: [{ v: 8, kids: [] }] }] })
+{ v: 1, kids: [{ v: 8, kids: [{ v: 1, kids: [] }, { v: 8, kids: [] }] }, { v: 5, kids: [{ v: 1, kids: [] }, { v: 1, kids: [] }] }] }
+err([{ v: 5, kids: [{ v: 0, kids: [{ v: 2, kids: [] }, { v: 6, kids: [] }] }, { v: 5, kids: [] }] }, { v: 5, kids: [{ v: 0, kids: [{ v: 2, kids: [] }, { v: 6, kids: [] }] }, { v: 5, kids: [] }] }])
+ok({ v: 6, kids: [{ v: 3, kids: [{ v: 8, kids: [] }] }] })
+5
+err({ v: 5, kids: [{ v: 0, kids: [{ v: 2, kids: [] }, { v: 6, kids: [] }] }, { v: 5, kids: [] }] })

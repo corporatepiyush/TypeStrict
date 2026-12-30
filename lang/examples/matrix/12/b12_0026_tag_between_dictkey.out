@@ -1,0 +1,13 @@
+[{ tag: "full", v: 7 }, { tag: "empty" }, { tag: "full", v: 7 }]
+{{ tag: "full", v: 7 }: 3, { tag: "empty" }: 2}
+2
+some(3)
+[{ tag: "full", v: 7 }, { tag: "empty" }]
+[{ tag: "empty" }]
+some({ tag: "full", v: 7 })
+some({ tag: "empty" })
+some({ tag: "empty" })
+some({ tag: "full", v: 7 })
+[{ tag: "full", v: 7 }]
+[{ tag: "full", v: 7 }, { tag: "empty" }]
+32

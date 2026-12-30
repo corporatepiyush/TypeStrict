@@ -1,0 +1,6 @@
+[err({ tag: "num", n: -1 }), err({ tag: "num", n: 1 }), err({ tag: "num", n: -1 })]
+some(err({ tag: "num", n: -1 }))
+some(err({ tag: "num", n: 1 }))
+some(err({ tag: "num", n: -1 }))
+none
+some(err({ tag: "num", n: 1 }))

@@ -1,0 +1,8 @@
+[err("<a&b>"), ok(26), err("<a&b>")]
+[err("<a&b>"), ok(26), err("<a&b>")]
+[[err("<a&b>")], [ok(26)], [err("<a&b>")]]
+[err("<a&b>"), ok(26), err("<a&b>")]
+ok(26)
+some(err("<a&b>"))
+none
+[err("<a&b>"), ok(26), err("<a&b>")]

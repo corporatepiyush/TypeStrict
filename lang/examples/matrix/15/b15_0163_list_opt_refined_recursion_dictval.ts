@@ -1,0 +1,28 @@
+const even = newtype<Int, "Even">("Even", (n) => n % 2 === 0);
+const mkEven = (n: Int): Refined<Int, "Even"> => match(even.parse(n), { some: (s) => s.value, none: () => mkEven(n + 1) });
+const keep = (v: List<Option<Refined<Int, "Even">>>): List<Option<Refined<Int, "Even">>> => v;
+const rep = (n: Int, x: List<Option<Refined<Int, "Even">>>, acc: List<List<Option<Refined<Int, "Even">>>>): List<List<Option<Refined<Int, "Even">>>> => n === 0 ? acc : rep(n - 1, x, acc.append(x));
+const last_ = (l: List<List<Option<Refined<Int, "Even">>>>, d: List<Option<Refined<Int, "Even">>>): List<Option<Refined<Int, "Even">>> => match(view(l), { nil: () => d, cons: (c) => last_(c.tail, c.head) });
+const all = Do(function* () {
+  const a = keep(list<Option<Refined<Int, "Even">>>(some<Refined<Int, "Even">>(mkEven(2)), some<Refined<Int, "Even">>(mkEven(4)), some<Refined<Int, "Even">>(mkEven(-6))));
+  const b = keep(list<Option<Refined<Int, "Even">>>());
+  const c = keep(list<Option<Refined<Int, "Even">>>(some<Refined<Int, "Even">>(mkEven(8)), some<Refined<Int, "Even">>(mkEven(-4))));
+  const dv = dict<Int, List<Option<Refined<Int, "Even">>>>().set(2, a).set(1, b).set(3, c);
+  yield* print(show(list<List<Option<Refined<Int, "Even">>>>(a, b, c)));
+  yield* print(show(rep(3, a, list<List<Option<Refined<Int, "Even">>>>())));
+  yield* print(rep(20000, b, list<List<Option<Refined<Int, "Even">>>>()).len());
+  yield* print(show(last_(list<List<Option<Refined<Int, "Even">>>>(a, b, c), a)));
+  yield* print(show(last_(list<List<Option<Refined<Int, "Even">>>>(), b)));
+  yield* print(show(rep(2000, c, list<List<Option<Refined<Int, "Even">>>>()).filter((v) => v === c).len()));
+  yield* print(show(generate(3, (i) => i === 1 ? keep(a) : keep(b))));
+  yield* print(show(filled(2, c)));
+  yield* print(show(dv));
+  yield* print(show(dv.get(2)));
+  yield* print(show(dv.get(9)));
+  yield* print(show(dv.remove(2)));
+  yield* print(show(dv.set(2, c).get(2)));
+  yield* print(show(dv.keys().map((n) => dv.get(n))));
+  yield* print(show(dv.fold(list<List<Option<Refined<Int, "Even">>>>(), (acc, _n, v) => acc.concat(list<List<Option<Refined<Int, "Even">>>>(v)))));
+  return yield* print(dv === dict<Int, List<Option<Refined<Int, "Even">>>>().set(1, b).set(2, a).set(3, c));
+});
+export const main: Main = all;

@@ -1,0 +1,10 @@
+[{ tag: "empty" }, { tag: "full", v: ok(unit) }, { tag: "empty" }]
+{ tag: "empty" }
+[{ tag: "empty" }, { tag: "full", v: ok(unit) }, { tag: "empty" }]
+some({ tag: "empty" })
+{ one: { tag: "full", v: ok(unit) } }
+some({ tag: "empty" })
+some({ tag: "full", v: ok(unit) })
+some({ tag: "empty" })
+none
+some({ tag: "full", v: ok(unit) })

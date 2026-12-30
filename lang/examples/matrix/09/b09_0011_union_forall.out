@@ -1,0 +1,5 @@
+[{ tag: "num", n: -3 }, { tag: "nil" }, { tag: "nil" }]
+none
+none
+true
+{ tag: "num", n: -3 }

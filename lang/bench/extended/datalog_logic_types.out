@@ -1,0 +1,5 @@
+datalog perturbations=10 reach=27204 cycles=312 hopPairs=26343 minHopSum=96296
+logic queries=40 solutions=153 digest=72855
+validate ok=10/10 sum=126382 badErrs=4
+first={ p: 0, edgeCount: 257, reachCount: 1982, cycleNodes: 32, hopPairs: 1982, minHopSum: 5961, weightSum: 3097 }
+last={ p: 9, edgeCount: 257, reachCount: 2409, cycleNodes: 30, hopPairs: 2409, minHopSum: 7801, weightSum: 2998 }

@@ -1,0 +1,9 @@
+[{ tag: "empty" }, { tag: "full", v: "x y" }, { tag: "empty" }]
+false
+true
+true
+true
+false
+false
+false
+false

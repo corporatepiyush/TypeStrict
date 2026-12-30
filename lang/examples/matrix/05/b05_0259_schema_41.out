@@ -1,0 +1,10 @@
+ok({ f0: "green", f1: "q\"b\\s", f2: 0, f3: 7, f4: [], f5: { tag: "sq", side: 5 } })
+ok({ f0: "green", f1: "q\"b\\s", f2: 0, f3: 7, f4: [], f5: { tag: "sq", side: 5 } })
+{"f0":"green","f1":"q\"b\\s","f2":0,"f3":7,"f4":[],"f5":{"side":5,"tag":"sq"}}
+err({ tag: "syntax" })
+err({ tag: "wrongType", field: "" })
+err({ tag: "syntax" })
+err({ tag: "missing", field: "f0" })
+err({ tag: "unexpected", field: "zz" })
+err({ tag: "wrongType", field: "f0" })
+err({ tag: "invalid", field: "f0" })

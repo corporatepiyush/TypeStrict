@@ -1,0 +1,27 @@
+const keep = (v: Result<Int, Byte>): Result<Int, Byte> => v;
+const all = Do(function* () {
+  const a = keep(ok<Int, Byte>(9));
+  const b = keep(err<Byte, Int>(0));
+  const c = keep(ok<Int, Byte>(2));
+  const q1 = Do(function* () { const x = yield* ok<Result<Int, Byte>, string>(a); const y = yield* ok<Result<Int, Byte>, string>(b); return list<Result<Int, Byte>>(x, y); });
+  const q2 = Do(function* () { const x = yield* ok<Int, Result<Int, Byte>>(1); const y = yield* err<Result<Int, Byte>, Int>(c); return x + y; });
+  const q3 = Do(function* () { const x = yield* some<Result<Int, Byte>>(a); const y = yield* some<Result<Int, Byte>>(c); return list<Result<Int, Byte>>(y, x); });
+  const q4 = Do(function* () { const x = yield* some<Result<Int, Byte>>(a); const y = yield* none<Result<Int, Byte>>(); return list<Result<Int, Byte>>(y, x); });
+  yield* print(show(list<Result<Int, Byte>>(a, b, c)));
+  yield* print(show(q1));
+  yield* print(show(q2));
+  yield* print(show(q3));
+  yield* print(show(q4));
+  yield* print(show(collect(list(ok<Result<Int, Byte>, string>(a), ok<Result<Int, Byte>, string>(b)))));
+  yield* print(show(collect(list(ok<Result<Int, Byte>, string>(a), err<string, Result<Int, Byte>>("e1"), err<string, Result<Int, Byte>>("e2")))));
+  yield* print(show(somes(list(some<Result<Int, Byte>>(a), none<Result<Int, Byte>>(), some<Result<Int, Byte>>(c)))));
+  yield* print(show(validate({ p: ok<Result<Int, Byte>, string>(a), q: ok<Result<Int, Byte>, string>(b) })));
+  yield* print(show(validate({ p: ok<Result<Int, Byte>, string>(a), q: err<string, Result<Int, Byte>>("bad"), r: err<string, Int>("worse") })));
+  yield* print(show(validate({ p: err<Result<Int, Byte>, Int>(b), q: err<Result<Int, Byte>, Int>(c) })));
+  yield* print(show(ok<Result<Int, Byte>, string>(a).map((v) => list<Result<Int, Byte>>(v)).andThen((l) => ok<Int, string>(l.len()))));
+  yield* print(show(err<Result<Int, Byte>, Int>(a).mapError((e) => list<Result<Int, Byte>>(e))));
+  yield* print(show(some<Result<Int, Byte>>(a).map((v) => list<Result<Int, Byte>>(v, v)).orElse(list<Result<Int, Byte>>())));
+  yield* print(show(none<Result<Int, Byte>>().orElse(b)));
+  return yield* print(show(some<Result<Int, Byte>>(c).andThen((v) => some<Result<Int, Byte>>(v))));
+});
+export const main: Main = all;

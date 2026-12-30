@@ -1,0 +1,22 @@
+[{ x: unit, k: 3 }, { x: unit, k: 0 }, { x: unit, k: 3 }]
+[{ x: unit, k: 3 }, { x: unit, k: 0 }, { x: unit, k: 3 }]
+some({ x: unit, k: 0 })
+none
+[{ x: unit, k: 3 }, { x: unit, k: 0 }, { x: unit, k: 3 }]
+[{ x: unit, k: 3 }, { x: unit, k: 3 }]
+[{ x: unit, k: 3 }, { x: unit, k: 0 }, { x: unit, k: 3 }, { x: unit, k: 3 }]
+[{ x: unit, k: 3 }, { x: unit, k: 0 }, { x: unit, k: 3 }]
+[{ x: unit, k: 3 }, { x: unit, k: 3 }, { x: unit, k: 3 }]
+[[{ x: unit, k: 3 }, { x: unit, k: 0 }], [{ x: unit, k: 3 }]]
+[{ first: { x: unit, k: 3 }, second: 1 }, { first: { x: unit, k: 0 }, second: 2 }]
+[{ x: unit, k: 3 }, { x: unit, k: 0 }, { x: unit, k: 3 }]
+6
+[{ x: unit, k: 3 }, { x: unit, k: 0 }, { x: unit, k: 3 }]
+some({ x: unit, k: 3 })
+some({ x: unit, k: 3 })
+[{ x: unit, k: 0 }]
+[{ x: unit, k: 3 }, { x: unit, k: 0 }]
+[{ x: unit, k: 3 }, { x: unit, k: 0 }, { x: unit, k: 3 }]
+[{ x: unit, k: 3 }, { x: unit, k: 0 }, { x: unit, k: 3 }]
+{ tag: "cons", head: { x: unit, k: 3 }, tail: [{ x: unit, k: 0 }, { x: unit, k: 3 }] }
+{ x: unit, k: 3 }

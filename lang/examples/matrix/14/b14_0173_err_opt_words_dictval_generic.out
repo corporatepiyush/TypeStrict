@@ -1,0 +1,15 @@
+[err(none), ok(2), err(some("zz"))]
+{1: ok(2), 2: err(none), 3: err(some("zz"))}
+some(err(none))
+none
+{1: ok(2), 3: err(some("zz"))}
+some(err(some("zz")))
+[some(ok(2)), some(err(none)), some(err(some("zz")))]
+[ok(2), err(none), err(some("zz"))]
+true
+err(none)
+ok(2)
+[ok(2), err(some("zz"))]
+[err(none), err(none)]
+err(some("zz"))
+[err(none), ok(2)]

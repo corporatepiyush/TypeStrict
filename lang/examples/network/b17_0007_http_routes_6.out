@@ -1,0 +1,2 @@
+3:bob 1:ann,bob 114:ann err({ tag: "status", code: 400 })
+err({ tag: "status", code: 404 }) err({ tag: "status", code: 404 }) 7:GET err({ tag: "status", code: 404 }) 20 ["3:bob"]

@@ -1,0 +1,9 @@
+ok({ f0: -22.875, f1: { tag: "sq", side: 1 }, f2: "red", f3: [], f4: [5, 5, 8], f5: 530 })
+ok({ f0: -22.875, f1: { tag: "sq", side: 1 }, f2: "red", f3: [], f4: [5, 5, 8], f5: 530 })
+{"f0":-22.875,"f1":{"side":1,"tag":"sq"},"f2":"red","f3":[],"f4":[5,5,8],"f5":530}
+err({ tag: "syntax" })
+err({ tag: "wrongType", field: "" })
+err({ tag: "syntax" })
+err({ tag: "missing", field: "f4" })
+err({ tag: "unexpected", field: "zz" })
+err({ tag: "wrongType", field: "f4" })

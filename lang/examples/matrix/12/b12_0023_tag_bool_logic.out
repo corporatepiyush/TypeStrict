@@ -1,0 +1,5 @@
+[{ tag: "full", v: false }, { tag: "full", v: false }, { tag: "empty" }]
+ok([{ tag: "full", v: false }])
+ok([{ tag: "full", v: false }, { tag: "full", v: false }])
+ok([])
+ok([{ tag: "full", v: false }])

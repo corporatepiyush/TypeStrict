@@ -1,0 +1,20 @@
+const keep = (v: List<[Int, string]>): List<[Int, string]> => v;
+const all = Do(function* () {
+  const a = keep(list<[Int, string]>([-2, "bee"], [-3, "x y"]));
+  const b = keep(list<[Int, string]>([3, "q\"uote"], [-2, "a"]));
+  const c = keep(list<[Int, string]>([-3, "10"], [1, "back\\slash"]));
+  const p1 = yield* parallel(list<List<[Int, string]>>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<List<[Int, string]>>(c, b), (v) => pure(list<List<[Int, string]>>(v)));
+  const p3 = yield* both(pure<List<[Int, string]>>(a), pure<List<[Int, string]>>(b));
+  const p4 = yield* together({ u: pure<List<[Int, string]>>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<List<[Int, string]>>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<List<[Int, string]>>(x, y); }));
+  const p6 = yield* timeout(5000, pure<List<[Int, string]>>(c));
+  yield* print(show(list<List<[Int, string]>>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  return yield* print(show(p6));
+});
+export const main: Main = all;

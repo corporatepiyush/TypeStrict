@@ -1,0 +1,5 @@
+[{ v: { v: 8, kids: [{ v: 0, kids: [{ v: 1, kids: [] }, { v: 8, kids: [] }] }, { v: 0, kids: [{ v: 6, kids: [] }] }] }, n: 3 }, { v: { v: 2, kids: [{ v: 4, kids: [] }] }, n: 0 }, { v: { v: 0, kids: [] }, n: 2 }]
+ok([{ v: { v: 8, kids: [{ v: 0, kids: [{ v: 1, kids: [] }, { v: 8, kids: [] }] }, { v: 0, kids: [{ v: 6, kids: [] }] }] }, n: 3 }])
+ok([{ v: { v: 8, kids: [{ v: 0, kids: [{ v: 1, kids: [] }, { v: 8, kids: [] }] }, { v: 0, kids: [{ v: 6, kids: [] }] }] }, n: 3 }, { v: { v: 2, kids: [{ v: 4, kids: [] }] }, n: 0 }])
+ok([])
+ok([{ v: { v: 2, kids: [{ v: 4, kids: [] }] }, n: 0 }])

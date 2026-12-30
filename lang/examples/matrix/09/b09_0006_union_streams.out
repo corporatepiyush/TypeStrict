@@ -1,0 +1,12 @@
+[{ tag: "nil" }, { tag: "str", s: "back\\slash" }, { tag: "nil" }]
+[{ tag: "nil" }, { tag: "str", s: "back\\slash" }, { tag: "nil" }]
+[[{ tag: "nil" }], [{ tag: "str", s: "back\\slash" }], [{ tag: "nil" }]]
+[{ tag: "str", s: "back\\slash" }]
+[[{ tag: "nil" }], [{ tag: "nil" }, { tag: "str", s: "back\\slash" }], [{ tag: "nil" }, { tag: "str", s: "back\\slash" }, { tag: "nil" }]]
+[{ tag: "nil" }, { tag: "str", s: "back\\slash" }, { tag: "nil" }]
+[{ tag: "nil" }, { tag: "nil" }]
+[{ tag: "nil" }, { tag: "str", s: "back\\slash" }, { tag: "nil" }, { tag: "nil" }]
+some({ tag: "nil" })
+[{ tag: "nil" }, { tag: "str", s: "back\\slash" }, { tag: "nil" }]
+[]
+[{ tag: "str", s: "back\\slash" }, { tag: "str", s: "back\\slash" }]

@@ -1,0 +1,28 @@
+type Tag = Abstract<string, "Tag">;
+const tags = newtype<string, "Tag">("Tag");
+const keep = (v: Dict<Int, Result<Tag, string>>): Dict<Int, Result<Tag, string>> => v;
+const rep = (n: Int, x: Dict<Int, Result<Tag, string>>, acc: List<Dict<Int, Result<Tag, string>>>): List<Dict<Int, Result<Tag, string>>> => n === 0 ? acc : rep(n - 1, x, acc.append(x));
+const last_ = (l: List<Dict<Int, Result<Tag, string>>>, d: Dict<Int, Result<Tag, string>>): Dict<Int, Result<Tag, string>> => match(view(l), { nil: () => d, cons: (c) => last_(c.tail, c.head) });
+const all = Do(function* () {
+  const a = keep(dict<Int, Result<Tag, string>>().set(-3, err<string, Tag>("tab\t!")).set(-4, err<string, Tag>("new\nline")));
+  const b = keep(dict<Int, Result<Tag, string>>());
+  const c = keep(dict<Int, Result<Tag, string>>().set(9, err<string, Tag>("x y")).set(6, err<string, Tag>("back\\slash")).set(-2, ok<Tag, string>(tags.wrap("x y"))));
+  const dv = dict<Int, Dict<Int, Result<Tag, string>>>().set(2, a).set(1, b).set(3, c);
+  yield* print(show(list<Dict<Int, Result<Tag, string>>>(a, b, c)));
+  yield* print(show(dv));
+  yield* print(show(dv.get(2)));
+  yield* print(show(dv.get(9)));
+  yield* print(show(dv.remove(2)));
+  yield* print(show(dv.set(2, c).get(2)));
+  yield* print(show(dv.keys().map((n) => dv.get(n))));
+  yield* print(show(dv.fold(list<Dict<Int, Result<Tag, string>>>(), (acc, _n, v) => acc.concat(list<Dict<Int, Result<Tag, string>>>(v)))));
+  yield* print(dv === dict<Int, Dict<Int, Result<Tag, string>>>().set(1, b).set(2, a).set(3, c));
+  yield* print(show(rep(3, a, list<Dict<Int, Result<Tag, string>>>())));
+  yield* print(rep(20000, b, list<Dict<Int, Result<Tag, string>>>()).len());
+  yield* print(show(last_(list<Dict<Int, Result<Tag, string>>>(a, b, c), a)));
+  yield* print(show(last_(list<Dict<Int, Result<Tag, string>>>(), b)));
+  yield* print(show(rep(2000, c, list<Dict<Int, Result<Tag, string>>>()).filter((v) => v === c).len()));
+  yield* print(show(generate(3, (i) => i === 1 ? keep(a) : keep(b))));
+  return yield* print(show(filled(2, c)));
+});
+export const main: Main = all;

@@ -1,0 +1,5 @@
+[ok({ v: 7, kids: [] }), ok({ v: 0, kids: [] }), ok({ v: 7, kids: [] })]
+ok({ v: 7, kids: [] })
+[ok({ v: 7, kids: [] }), ok({ v: 0, kids: [] }), ok({ v: 7, kids: [] })]
+some(ok({ v: 7, kids: [] }))
+{ one: ok({ v: 0, kids: [] }) }

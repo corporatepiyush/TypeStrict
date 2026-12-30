@@ -1,0 +1,5 @@
+[["bee"], [], ["x y", "back\\slash", "a"]]
+["bee"]
+[["bee"], [], ["x y", "back\\slash", "a"]]
+some(["bee"])
+{ one: [] }

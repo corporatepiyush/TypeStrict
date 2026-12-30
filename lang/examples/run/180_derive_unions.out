@@ -1,0 +1,7 @@
+less false
+less false
+equal true
+less false
+c1, c2, s1, n, a, g(c1), g(s1)
+7 c1, c2, s1, n, a, g(c1), g(s1)
+less false

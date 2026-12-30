@@ -1,0 +1,22 @@
+[{ tag: "full", v: true }, { tag: "full", v: false }, { tag: "empty" }]
+[{ tag: "empty" }, { tag: "full", v: false }, { tag: "full", v: true }]
+some({ tag: "full", v: false })
+none
+[{ tag: "empty" }, { tag: "full", v: false }, { tag: "empty" }]
+[{ tag: "full", v: true }, { tag: "empty" }]
+[{ tag: "full", v: true }, { tag: "full", v: false }, { tag: "empty" }, { tag: "full", v: true }]
+[{ tag: "empty" }, { tag: "full", v: false }, { tag: "full", v: true }]
+[{ tag: "full", v: true }, { tag: "full", v: true }, { tag: "empty" }]
+[[{ tag: "full", v: true }, { tag: "full", v: false }], [{ tag: "empty" }]]
+[{ first: { tag: "full", v: true }, second: 1 }, { first: { tag: "full", v: false }, second: 2 }]
+[{ tag: "full", v: true }, { tag: "full", v: false }, { tag: "empty" }]
+6
+[{ tag: "empty" }, { tag: "full", v: false }, { tag: "full", v: true }]
+some({ tag: "full", v: true })
+some({ tag: "empty" })
+[{ tag: "full", v: false }]
+[{ tag: "full", v: true }, { tag: "full", v: false }]
+[{ tag: "full", v: true }, { tag: "full", v: false }, { tag: "empty" }]
+[{ tag: "full", v: true }, { tag: "full", v: false }, { tag: "empty" }]
+{ tag: "cons", head: { tag: "full", v: true }, tail: [{ tag: "full", v: false }, { tag: "empty" }] }
+{ tag: "full", v: true }

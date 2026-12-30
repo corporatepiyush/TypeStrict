@@ -1,0 +1,5 @@
+[{ v: 6, kids: [{ v: 1, kids: [{ v: 8, kids: [] }] }, { v: 3, kids: [] }] }, { v: 8, kids: [{ v: 3, kids: [{ v: 2, kids: [] }, { v: 3, kids: [] }] }] }, { v: 0, kids: [] }]
+none
+none
+true
+{ v: 6, kids: [{ v: 1, kids: [{ v: 8, kids: [] }] }, { v: 3, kids: [] }] }

@@ -1,0 +1,8 @@
+some({ h: "9", m: "05", s: none })
+some({ h: "9", m: "05", s: none })
+some({ h: "23", m: "59", s: some(":59") })
+some({ h: "23", m: "59", s: some(":59") })
+none
+none
+none
+some({ h: "7", m: "30", s: none })

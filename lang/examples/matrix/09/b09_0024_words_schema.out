@@ -1,0 +1,7 @@
+["mm", "aa", "zz"]
+"mm"
+["mm","aa","zz"]
+ok("mm")
+ok(["mm", "aa", "zz"])
+true
+syntax

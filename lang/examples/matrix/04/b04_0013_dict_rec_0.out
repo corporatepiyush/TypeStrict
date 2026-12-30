@@ -1,0 +1,25 @@
+{}
+0
+[]
+none
+none
+none
+none
+none
+{}
+{{ a: 0, b: false }: -1}
+none
+none
+none
+{}
+{{ a: 0, b: true }: -1}
+none
+none
+none
+{}
+{{ a: 0, b: true }: -1}
+[]
+1
+""
+true
+{}

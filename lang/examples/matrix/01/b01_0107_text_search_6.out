@@ -1,0 +1,38 @@
+false
+false
+false
+-1
+["é😀x"]
+"é😀x"
+true
+false
+false
+false
+-1
+["é😀x"]
+"é😀x"
+true
+true
+true
+false
+0
+["", "😀x"]
+"_😀x"
+true
+false
+false
+false
+-1
+["é😀x"]
+"é😀x"
+true
+true
+true
+true
+0
+["é", "😀", "x"]
+true
+true
+true
+0
+["é", "😀", "x"]

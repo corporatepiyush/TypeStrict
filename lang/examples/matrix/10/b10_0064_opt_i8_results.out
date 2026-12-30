@@ -1,0 +1,16 @@
+[some(-128), none, some(-128)]
+ok([some(-128), none])
+err(some(-128))
+some([some(-128), some(-128)])
+none
+ok([some(-128), none])
+err("e1")
+[some(-128), some(-128)]
+ok({ p: some(-128), q: none })
+err(["bad", "worse"])
+err([none, some(-128)])
+ok(1)
+err([some(-128)])
+[some(-128), some(-128)]
+none
+some(some(-128))

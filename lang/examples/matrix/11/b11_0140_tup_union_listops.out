@@ -1,0 +1,22 @@
+[[{ tag: "str", s: "tab\t!" }, 3], [{ tag: "nil" }, 2], [{ tag: "str", s: "tab\t!" }, 3]]
+[[{ tag: "str", s: "tab\t!" }, 3], [{ tag: "nil" }, 2], [{ tag: "str", s: "tab\t!" }, 3]]
+some([{ tag: "nil" }, 2])
+none
+[[{ tag: "str", s: "tab\t!" }, 3], [{ tag: "nil" }, 2], [{ tag: "str", s: "tab\t!" }, 3]]
+[[{ tag: "str", s: "tab\t!" }, 3], [{ tag: "str", s: "tab\t!" }, 3]]
+[[{ tag: "str", s: "tab\t!" }, 3], [{ tag: "nil" }, 2], [{ tag: "str", s: "tab\t!" }, 3], [{ tag: "str", s: "tab\t!" }, 3]]
+[[{ tag: "str", s: "tab\t!" }, 3], [{ tag: "nil" }, 2], [{ tag: "str", s: "tab\t!" }, 3]]
+[[{ tag: "str", s: "tab\t!" }, 3], [{ tag: "str", s: "tab\t!" }, 3], [{ tag: "str", s: "tab\t!" }, 3]]
+[[[{ tag: "str", s: "tab\t!" }, 3], [{ tag: "nil" }, 2]], [[{ tag: "str", s: "tab\t!" }, 3]]]
+[{ first: [{ tag: "str", s: "tab\t!" }, 3], second: 1 }, { first: [{ tag: "nil" }, 2], second: 2 }]
+[[{ tag: "str", s: "tab\t!" }, 3], [{ tag: "nil" }, 2], [{ tag: "str", s: "tab\t!" }, 3]]
+6
+[[{ tag: "str", s: "tab\t!" }, 3], [{ tag: "nil" }, 2], [{ tag: "str", s: "tab\t!" }, 3]]
+some([{ tag: "str", s: "tab\t!" }, 3])
+some([{ tag: "str", s: "tab\t!" }, 3])
+[[{ tag: "nil" }, 2]]
+[[{ tag: "str", s: "tab\t!" }, 3], [{ tag: "nil" }, 2]]
+[[{ tag: "str", s: "tab\t!" }, 3], [{ tag: "nil" }, 2], [{ tag: "str", s: "tab\t!" }, 3]]
+[[{ tag: "str", s: "tab\t!" }, 3], [{ tag: "nil" }, 2], [{ tag: "str", s: "tab\t!" }, 3]]
+{ tag: "cons", head: [{ tag: "str", s: "tab\t!" }, 3], tail: [[{ tag: "nil" }, 2], [{ tag: "str", s: "tab\t!" }, 3]] }
+[{ tag: "str", s: "tab\t!" }, 3]

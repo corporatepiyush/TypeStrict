@@ -1,0 +1,16 @@
+[{ x: false, k: 2 }, { x: false, k: 0 }, { x: false, k: 3 }]
+ok([{ x: false, k: 2 }, { x: false, k: 0 }])
+err({ x: false, k: 3 })
+some([{ x: false, k: 3 }, { x: false, k: 2 }])
+none
+ok([{ x: false, k: 2 }, { x: false, k: 0 }])
+err("e1")
+[{ x: false, k: 2 }, { x: false, k: 3 }]
+ok({ p: { x: false, k: 2 }, q: { x: false, k: 0 } })
+err(["bad", "worse"])
+err([{ x: false, k: 0 }, { x: false, k: 3 }])
+ok(1)
+err([{ x: false, k: 2 }])
+[{ x: false, k: 2 }, { x: false, k: 2 }]
+{ x: false, k: 0 }
+some({ x: false, k: 3 })

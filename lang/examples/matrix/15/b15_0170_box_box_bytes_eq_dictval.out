@@ -1,0 +1,8 @@
+[{ v: { v: bytes(6e65770a6c696e65), n: 0 }, n: 2 }, { v: { v: bytes(7122756f7465), n: 1 }, n: 3 }, { v: { v: bytes(61), n: 0 }, n: 2 }]
+{1: { v: { v: bytes(7122756f7465), n: 1 }, n: 3 }, 2: { v: { v: bytes(6e65770a6c696e65), n: 0 }, n: 2 }, 3: { v: { v: bytes(61), n: 0 }, n: 2 }}
+some({ v: { v: bytes(6e65770a6c696e65), n: 0 }, n: 2 })
+none
+{1: { v: { v: bytes(7122756f7465), n: 1 }, n: 3 }, 3: { v: { v: bytes(61), n: 0 }, n: 2 }}
+some({ v: { v: bytes(61), n: 0 }, n: 2 })
+[some({ v: { v: bytes(7122756f7465), n: 1 }, n: 3 }), some({ v: { v: bytes(6e65770a6c696e65), n: 0 }, n: 2 }), some({ v: { v: bytes(61), n: 0 }, n: 2 })]
+[{ v: { v: bytes(7122756f7465), n: 1 }, n: 3 }, { v: { v: bytes(6e65770a6c696e65), n: 0 }, n: 2 }, { v: { v: bytes(61), n: 0 }, n: 2 }]

@@ -1,0 +1,23 @@
+const keep = (v: Result<Option<Bytes>, string>): Result<Option<Bytes>, string> => v;
+const rep = (n: Int, x: Result<Option<Bytes>, string>, acc: List<Result<Option<Bytes>, string>>): List<Result<Option<Bytes>, string>> => n === 0 ? acc : rep(n - 1, x, acc.append(x));
+const last_ = (l: List<Result<Option<Bytes>, string>>, d: Result<Option<Bytes>, string>): Result<Option<Bytes>, string> => match(view(l), { nil: () => d, cons: (c) => last_(c.tail, c.head) });
+const all = Do(function* () {
+  const a = keep(ok<Option<Bytes>, string>(some<Bytes>(utf8("a"))));
+  const b = keep(err<string, Option<Bytes>>("é😀"));
+  const c = keep(ok<Option<Bytes>, string>(some<Bytes>(utf8("é😀"))));
+  const vv = vec(a, b, c);
+  yield* print(show(list<Result<Option<Bytes>, string>>(a, b, c)));
+  yield* print(show(rep(3, a, list<Result<Option<Bytes>, string>>())));
+  yield* print(rep(20000, b, list<Result<Option<Bytes>, string>>()).len());
+  yield* print(show(last_(list<Result<Option<Bytes>, string>>(a, b, c), a)));
+  yield* print(show(last_(list<Result<Option<Bytes>, string>>(), b)));
+  yield* print(show(filled(2, c)));
+  yield* print(show(vv.toList()));
+  yield* print(show(vv.map((v) => list<Result<Option<Bytes>, string>>(v)).toList()));
+  yield* print(show(vv.zip(vv).map((z) => z.second).toList()));
+  yield* print(show(vv.nth<1>(1)));
+  yield* print(show(vv.check(2).map((i) => vv.get(i))));
+  yield* print(show(vv.check(3)));
+  return yield* print(show(vv));
+});
+export const main: Main = all;

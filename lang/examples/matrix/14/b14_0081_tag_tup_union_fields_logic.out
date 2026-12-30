@@ -1,0 +1,15 @@
+[{ tag: "full", v: [{ tag: "str", s: "a" }, 2] }, { tag: "full", v: [{ tag: "str", s: "x y" }, 0] }, { tag: "full", v: [{ tag: "str", s: "B" }, 1] }]
+{ v: { tag: "full", v: [{ tag: "str", s: "a" }, 2] }, w: [{ tag: "full", v: [{ tag: "str", s: "x y" }, 0] }], t: [{ tag: "full", v: [{ tag: "str", s: "B" }, 1] }, 1], in_: { q: { tag: "full", v: [{ tag: "str", s: "a" }, 2] } } }
+{ v: { tag: "full", v: [{ tag: "str", s: "B" }, 1] }, w: [{ tag: "full", v: [{ tag: "str", s: "x y" }, 0] }], t: [{ tag: "full", v: [{ tag: "str", s: "B" }, 1] }, 1], in_: { q: { tag: "full", v: [{ tag: "str", s: "a" }, 2] } } }
+{ v: { tag: "full", v: [{ tag: "str", s: "a" }, 2] }, w: [{ tag: "full", v: [{ tag: "str", s: "x y" }, 0] }, { tag: "full", v: [{ tag: "str", s: "x y" }, 0] }], t: [{ tag: "full", v: [{ tag: "str", s: "B" }, 1] }, 1], in_: { q: { tag: "full", v: [{ tag: "str", s: "a" }, 2] } } }
+{ v: { tag: "full", v: [{ tag: "str", s: "a" }, 2] }, w: [{ tag: "full", v: [{ tag: "str", s: "x y" }, 0] }], t: [{ tag: "full", v: [{ tag: "str", s: "x y" }, 0] }, 1], in_: { q: { tag: "full", v: [{ tag: "str", s: "a" }, 2] } } }
+{ v: { tag: "full", v: [{ tag: "str", s: "a" }, 2] }, w: [{ tag: "full", v: [{ tag: "str", s: "x y" }, 0] }], t: [{ tag: "full", v: [{ tag: "str", s: "B" }, 1] }, 1], in_: { q: { tag: "full", v: [{ tag: "str", s: "B" }, 1] } } }
+{ v: { tag: "full", v: [{ tag: "str", s: "x y" }, 0] }, w: [{ tag: "full", v: [{ tag: "str", s: "x y" }, 0] }], t: [{ tag: "full", v: [{ tag: "str", s: "B" }, 1] }, 1], in_: { q: { tag: "full", v: [{ tag: "str", s: "a" }, 2] } } }
+{ tag: "full", v: [{ tag: "str", s: "a" }, 2] }
+{ tag: "full", v: [{ tag: "str", s: "B" }, 1] }
+true
+false
+ok([{ tag: "full", v: [{ tag: "str", s: "a" }, 2] }])
+ok([{ tag: "full", v: [{ tag: "str", s: "a" }, 2] }, { tag: "full", v: [{ tag: "str", s: "x y" }, 0] }])
+ok([])
+ok([{ tag: "full", v: [{ tag: "str", s: "x y" }, 0] }])

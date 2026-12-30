@@ -1,0 +1,10 @@
+[ok(ok("")), ok(ok("q\"uote")), ok(ok(""))]
+ok(ok(""))
+[ok(ok("")), ok(ok("q\"uote")), ok(ok(""))]
+some(ok(ok("")))
+{ one: ok(ok("q\"uote")) }
+ok(ok(""))
+ok(ok("q\"uote"))
+ok(ok(""))
+[ok(ok("")), ok(ok(""))]
+some(ok(ok("")))

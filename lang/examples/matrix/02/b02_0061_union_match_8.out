@@ -1,0 +1,6 @@
+[{ tag: "circle", r: 2 }, { tag: "circle", r: 2 }, { tag: "dot" }, { tag: "rect", w: 1, h: 3 }, { tag: "circle", r: 2 }]
+[12, 12, 0, 3, 12]
+["other", "other", "other", "other", "other"]
+["not dot: circle", "not dot: circle", "d", "not dot: rect", "not dot: circle"]
+39
+1

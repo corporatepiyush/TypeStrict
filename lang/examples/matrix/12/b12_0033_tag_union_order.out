@@ -1,0 +1,12 @@
+[{ tag: "empty" }, { tag: "full", v: { tag: "str", s: "日本" } }, { tag: "empty" }]
+[{ tag: "full", v: { tag: "str", s: "日本" } }, { tag: "empty" }, { tag: "empty" }, { tag: "empty" }]
+[{ tag: "full", v: { tag: "str", s: "日本" } }, { tag: "empty" }, { tag: "empty" }, { tag: "empty" }]
+[{ tag: "full", v: { tag: "str", s: "日本" } }, { tag: "empty" }]
+[{ tag: "full", v: { tag: "str", s: "日本" } }, { tag: "empty" }]
+{ tag: "empty" }
+{ tag: "full", v: { tag: "str", s: "日本" } }
+[{ tag: "full", v: { tag: "str", s: "日本" } }, { tag: "empty" }]
+2
+greater
+true
+{ tag: "full", v: { tag: "str", s: "日本" } }

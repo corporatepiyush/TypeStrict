@@ -1,0 +1,27 @@
+const keep = (v: [Unit, Int]): [Unit, Int] => v;
+const all = Do(function* () {
+  const a = keep([unit, 0]);
+  const b = keep([unit, 1]);
+  const c = keep([unit, 0]);
+  const q1 = Do(function* () { const x = yield* ok<[Unit, Int], string>(a); const y = yield* ok<[Unit, Int], string>(b); return list<[Unit, Int]>(x, y); });
+  const q2 = Do(function* () { const x = yield* ok<Int, [Unit, Int]>(1); const y = yield* err<[Unit, Int], Int>(c); return x + y; });
+  const q3 = Do(function* () { const x = yield* some<[Unit, Int]>(a); const y = yield* some<[Unit, Int]>(c); return list<[Unit, Int]>(y, x); });
+  const q4 = Do(function* () { const x = yield* some<[Unit, Int]>(a); const y = yield* none<[Unit, Int]>(); return list<[Unit, Int]>(y, x); });
+  yield* print(show(list<[Unit, Int]>(a, b, c)));
+  yield* print(show(q1));
+  yield* print(show(q2));
+  yield* print(show(q3));
+  yield* print(show(q4));
+  yield* print(show(collect(list(ok<[Unit, Int], string>(a), ok<[Unit, Int], string>(b)))));
+  yield* print(show(collect(list(ok<[Unit, Int], string>(a), err<string, [Unit, Int]>("e1"), err<string, [Unit, Int]>("e2")))));
+  yield* print(show(somes(list(some<[Unit, Int]>(a), none<[Unit, Int]>(), some<[Unit, Int]>(c)))));
+  yield* print(show(validate({ p: ok<[Unit, Int], string>(a), q: ok<[Unit, Int], string>(b) })));
+  yield* print(show(validate({ p: ok<[Unit, Int], string>(a), q: err<string, [Unit, Int]>("bad"), r: err<string, Int>("worse") })));
+  yield* print(show(validate({ p: err<[Unit, Int], Int>(b), q: err<[Unit, Int], Int>(c) })));
+  yield* print(show(ok<[Unit, Int], string>(a).map((v) => list<[Unit, Int]>(v)).andThen((l) => ok<Int, string>(l.len()))));
+  yield* print(show(err<[Unit, Int], Int>(a).mapError((e) => list<[Unit, Int]>(e))));
+  yield* print(show(some<[Unit, Int]>(a).map((v) => list<[Unit, Int]>(v, v)).orElse(list<[Unit, Int]>())));
+  yield* print(show(none<[Unit, Int]>().orElse(b)));
+  return yield* print(show(some<[Unit, Int]>(c).andThen((v) => some<[Unit, Int]>(v))));
+});
+export const main: Main = all;

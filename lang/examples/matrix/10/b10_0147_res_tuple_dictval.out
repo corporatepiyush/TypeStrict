@@ -1,0 +1,9 @@
+[err("bee"), ok([-1, "q\"uote"]), ok([1, "q\"uote"])]
+{1: ok([-1, "q\"uote"]), 2: err("bee"), 3: ok([1, "q\"uote"])}
+some(err("bee"))
+none
+{1: ok([-1, "q\"uote"]), 3: ok([1, "q\"uote"])}
+some(ok([1, "q\"uote"]))
+[some(ok([-1, "q\"uote"])), some(err("bee")), some(ok([1, "q\"uote"]))]
+[ok([-1, "q\"uote"]), err("bee"), ok([1, "q\"uote"])]
+true

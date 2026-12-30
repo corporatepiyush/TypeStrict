@@ -1,0 +1,23 @@
+type RcBoxUnit = { x: Box<Unit>; k: Int };
+type Box<T> = { v: T; n: Int };
+const keep = (v: RcBoxUnit): RcBoxUnit => v;
+const all = Do(function* () {
+  const a = keep({ x: { v: unit, n: 2 }, k: 2 });
+  const b = keep({ x: { v: unit, n: 2 }, k: 3 });
+  const c = keep({ x: { v: unit, n: 3 }, k: 3 });
+  const dv = dict<Int, RcBoxUnit>().set(2, a).set(1, b).set(3, c);
+  yield* print(show(list<RcBoxUnit>(a, b, c)));
+  yield* print(show(dv));
+  yield* print(show(dv.get(2)));
+  yield* print(show(dv.get(9)));
+  yield* print(show(dv.remove(2)));
+  yield* print(show(dv.set(2, c).get(2)));
+  yield* print(show(dv.keys().map((n) => dv.get(n))));
+  yield* print(show(dv.fold(list<RcBoxUnit>(), (acc, _n, v) => acc.concat(list<RcBoxUnit>(v)))));
+  yield* print(dv === dict<Int, RcBoxUnit>().set(1, b).set(2, a).set(3, c));
+  yield* print(show(a));
+  yield* print(show(list<RcBoxUnit>(a, b, c)));
+  yield* print(show(some<RcBoxUnit>(a)));
+  return yield* print(show({ one: b }));
+});
+export const main: Main = all;

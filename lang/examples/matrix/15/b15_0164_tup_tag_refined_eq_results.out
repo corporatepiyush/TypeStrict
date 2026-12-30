@@ -1,0 +1,24 @@
+[[{ tag: "full", v: 0 }, 1], [{ tag: "empty" }, 2], [{ tag: "empty" }, 2]]
+false
+true
+true
+true
+true
+false
+false
+true
+ok([[{ tag: "full", v: 0 }, 1], [{ tag: "empty" }, 2]])
+err([{ tag: "empty" }, 2])
+some([[{ tag: "empty" }, 2], [{ tag: "full", v: 0 }, 1]])
+none
+ok([[{ tag: "full", v: 0 }, 1], [{ tag: "empty" }, 2]])
+err("e1")
+[[{ tag: "full", v: 0 }, 1], [{ tag: "empty" }, 2]]
+ok({ p: [{ tag: "full", v: 0 }, 1], q: [{ tag: "empty" }, 2] })
+err(["bad", "worse"])
+err([[{ tag: "empty" }, 2], [{ tag: "empty" }, 2]])
+ok(1)
+err([[{ tag: "full", v: 0 }, 1]])
+[[{ tag: "full", v: 0 }, 1], [{ tag: "full", v: 0 }, 1]]
+[{ tag: "empty" }, 2]
+some([{ tag: "empty" }, 2])

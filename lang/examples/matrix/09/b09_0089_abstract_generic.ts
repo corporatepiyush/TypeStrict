@@ -1,0 +1,20 @@
+type Tag = Abstract<string, "Tag">;
+const tags = newtype<string, "Tag">("Tag");
+const keep = (v: Tag): Tag => v;
+const pick = <A>(first: boolean, x: A, y: A): A => first ? x : y;
+const pair = <A>(x: A, y: A): List<A> => list(x, y);
+const apply = <A, B>(f: (x: A) => B, x: A): B => f(x);
+const twice = <A>(f: (x: A) => A, x: A): A => f(f(x));
+const all = Do(function* () {
+  const a = keep(tags.wrap("tab\t!"));
+  const b = keep(tags.wrap("tab\t!"));
+  const c = keep(tags.wrap("tab\t!"));
+  yield* print(show(list<Tag>(a, b, c)));
+  yield* print(show(pick<Tag>(true, a, b)));
+  yield* print(show(pick<Tag>(false, a, b)));
+  yield* print(show(pair<Tag>(b, c)));
+  yield* print(show(apply<Tag, List<Tag>>((x) => list<Tag>(x, x), a)));
+  yield* print(show(twice<Tag>((x) => x, c)));
+  return yield* print(show(pair<Tag>(a, b).map((x) => pick<Tag>(true, x, c))));
+});
+export const main: Main = all;

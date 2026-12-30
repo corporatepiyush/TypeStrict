@@ -1,0 +1,4 @@
+ok({ tag: "l", items: [{ tag: "l", items: [{ tag: "n", n: 20 }] }, { tag: "l", items: [{ tag: "l", items: [{ tag: "l", items: [{ tag: "s", s: "z" }, { tag: "n", n: 40 }] }, { tag: "l", items: [{ tag: "s", s: "z" }, { tag: "s", s: "bc" }, { tag: "s", s: "a" }] }, { tag: "l", items: [{ tag: "n", n: 32 }, { tag: "n", n: 1 }] }] }, { tag: "n", n: 83 }] }, { tag: "l", items: [{ tag: "n", n: 57 }] }] })
+4
+233
+2

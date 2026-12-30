@@ -1,0 +1,15 @@
+[err({}), ok(5), err({3: { tag: "str", s: "{}" }})]
+err({})
+[err({}), ok(5), err({3: { tag: "str", s: "{}" }})]
+some(err({}))
+{ one: ok(5) }
+{ v: err({}), w: [ok(5)], t: [err({3: { tag: "str", s: "{}" }}), 1], in_: { q: err({}) } }
+{ v: err({3: { tag: "str", s: "{}" }}), w: [ok(5)], t: [err({3: { tag: "str", s: "{}" }}), 1], in_: { q: err({}) } }
+{ v: err({}), w: [ok(5), ok(5)], t: [err({3: { tag: "str", s: "{}" }}), 1], in_: { q: err({}) } }
+{ v: err({}), w: [ok(5)], t: [ok(5), 1], in_: { q: err({}) } }
+{ v: err({}), w: [ok(5)], t: [err({3: { tag: "str", s: "{}" }}), 1], in_: { q: err({3: { tag: "str", s: "{}" }}) } }
+{ v: ok(5), w: [ok(5)], t: [err({3: { tag: "str", s: "{}" }}), 1], in_: { q: err({}) } }
+err({})
+err({3: { tag: "str", s: "{}" }})
+true
+false

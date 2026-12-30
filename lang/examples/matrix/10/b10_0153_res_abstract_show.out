@@ -1,0 +1,5 @@
+[ok(""), err("new\nline"), err("{}")]
+ok("")
+[ok(""), err("new\nline"), err("{}")]
+some(ok(""))
+{ one: err("new\nline") }

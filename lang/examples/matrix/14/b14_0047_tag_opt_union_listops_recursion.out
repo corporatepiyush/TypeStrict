@@ -1,0 +1,29 @@
+[{ tag: "empty" }, { tag: "empty" }, { tag: "full", v: some({ tag: "str", s: "tab\t!" }) }]
+[{ tag: "full", v: some({ tag: "str", s: "tab\t!" }) }, { tag: "empty" }, { tag: "empty" }]
+some({ tag: "empty" })
+none
+[{ tag: "full", v: some({ tag: "str", s: "tab\t!" }) }, { tag: "empty" }, { tag: "full", v: some({ tag: "str", s: "tab\t!" }) }]
+[{ tag: "empty" }, { tag: "full", v: some({ tag: "str", s: "tab\t!" }) }]
+[{ tag: "empty" }, { tag: "empty" }, { tag: "full", v: some({ tag: "str", s: "tab\t!" }) }, { tag: "empty" }]
+[{ tag: "full", v: some({ tag: "str", s: "tab\t!" }) }, { tag: "empty" }, { tag: "empty" }]
+[{ tag: "empty" }, { tag: "empty" }, { tag: "full", v: some({ tag: "str", s: "tab\t!" }) }]
+[[{ tag: "empty" }, { tag: "empty" }], [{ tag: "full", v: some({ tag: "str", s: "tab\t!" }) }]]
+[{ first: { tag: "empty" }, second: 1 }, { first: { tag: "empty" }, second: 2 }]
+[{ tag: "empty" }, { tag: "empty" }, { tag: "full", v: some({ tag: "str", s: "tab\t!" }) }]
+6
+[{ tag: "full", v: some({ tag: "str", s: "tab\t!" }) }, { tag: "empty" }, { tag: "empty" }]
+some({ tag: "empty" })
+some({ tag: "full", v: some({ tag: "str", s: "tab\t!" }) })
+[{ tag: "empty" }]
+[{ tag: "empty" }, { tag: "empty" }]
+[{ tag: "empty" }, { tag: "empty" }, { tag: "full", v: some({ tag: "str", s: "tab\t!" }) }]
+[{ tag: "empty" }, { tag: "empty" }, { tag: "full", v: some({ tag: "str", s: "tab\t!" }) }]
+{ tag: "cons", head: { tag: "empty" }, tail: [{ tag: "empty" }, { tag: "full", v: some({ tag: "str", s: "tab\t!" }) }] }
+{ tag: "empty" }
+[{ tag: "empty" }, { tag: "empty" }, { tag: "empty" }]
+20000
+{ tag: "full", v: some({ tag: "str", s: "tab\t!" }) }
+{ tag: "empty" }
+2000
+[{ tag: "empty" }, { tag: "empty" }, { tag: "empty" }]
+[{ tag: "full", v: some({ tag: "str", s: "tab\t!" }) }, { tag: "full", v: some({ tag: "str", s: "tab\t!" }) }]

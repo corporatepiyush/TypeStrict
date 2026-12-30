@@ -1,0 +1,20 @@
+const held_ = <T>(x: T): T => x;
+type TgRefined = { tag: "full"; v: Refined<Int, "Even"> } | { tag: "empty" };
+const even = newtype<Int, "Even">("Even", (n) => n % 2 === 0);
+const mkEven = (n: Int): Refined<Int, "Even"> => match(even.parse(n), { some: (s) => s.value, none: () => mkEven(n + 1) });
+const keep = (v: TgRefined): TgRefined => v;
+const all = Do(function* () {
+  const a = keep({ tag: "full", v: mkEven(2) });
+  const b = keep({ tag: "empty" });
+  const c = keep({ tag: "full", v: mkEven(6) });
+  yield* print(show(list<TgRefined>(a, b, c)));
+  yield* print(a === b);
+  yield* print(a !== b);
+  yield* print(a === a);
+  yield* print(a === keep({ tag: "full", v: mkEven(2) }));
+  yield* print(list<TgRefined>(a, b) === list<TgRefined>(a, c));
+  yield* print(some<TgRefined>(a) === some<TgRefined>(b));
+  yield* print(some<TgRefined>(c) === none<TgRefined>());
+  return yield* print(held_({ p: a, q: b }) === held_({ p: a, q: c }));
+});
+export const main: Main = all;

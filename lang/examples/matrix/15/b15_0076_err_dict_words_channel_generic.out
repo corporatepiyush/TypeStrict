@@ -1,0 +1,12 @@
+[ok(7), err({0: "zz", 10: "aa", 16: "aa"}), err({11: "mm", 17: "zz", 19: "mm"})]
+some(ok(7))
+some(err({0: "zz", 10: "aa", 16: "aa"}))
+some(err({11: "mm", 17: "zz", 19: "mm"}))
+none
+some(err({0: "zz", 10: "aa", 16: "aa"}))
+ok(7)
+err({0: "zz", 10: "aa", 16: "aa"})
+[err({0: "zz", 10: "aa", 16: "aa"}), err({11: "mm", 17: "zz", 19: "mm"})]
+[ok(7), ok(7)]
+err({11: "mm", 17: "zz", 19: "mm"})
+[ok(7), err({0: "zz", 10: "aa", 16: "aa"})]

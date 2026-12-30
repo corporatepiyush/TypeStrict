@@ -1,0 +1,7 @@
+[ok("mm"), ok("zz"), ok("aa")]
+[ok("mm"), ok("zz"), ok("aa")]
+[[ok("aa")], [ok("zz")]]
+{ first: ok("mm"), second: ok("zz") }
+{ u: ok("aa"), w: 1 }
+[ok("mm"), ok("zz")]
+some(ok("aa"))

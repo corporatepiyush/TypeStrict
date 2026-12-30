@@ -1,0 +1,33 @@
+[[some(0), 0], [some(94), 1], [some(0), 0]]
+[[some(0), 0], [some(94), 1], [some(0), 0]]
+some([some(94), 1])
+none
+[[some(0), 0], [some(94), 1], [some(0), 0]]
+[[some(0), 0], [some(0), 0]]
+[[some(0), 0], [some(94), 1], [some(0), 0], [some(0), 0]]
+[[some(0), 0], [some(94), 1], [some(0), 0]]
+[[some(0), 0], [some(0), 0], [some(0), 0]]
+[[[some(0), 0], [some(94), 1]], [[some(0), 0]]]
+[{ first: [some(0), 0], second: 1 }, { first: [some(94), 1], second: 2 }]
+[[some(0), 0], [some(94), 1], [some(0), 0]]
+6
+[[some(0), 0], [some(94), 1], [some(0), 0]]
+some([some(0), 0])
+some([some(0), 0])
+[[some(94), 1]]
+[[some(0), 0], [some(94), 1]]
+[[some(0), 0], [some(94), 1], [some(0), 0]]
+[[some(0), 0], [some(94), 1], [some(0), 0]]
+{ tag: "cons", head: [some(0), 0], tail: [[some(94), 1], [some(0), 0]] }
+[some(0), 0]
+[[some(0), 0], [some(94), 1], [some(0), 0]]
+[[[some(0), 0]], [[some(94), 1]], [[some(0), 0]]]
+[[some(94), 1]]
+[[[some(0), 0]], [[some(0), 0], [some(94), 1]], [[some(0), 0], [some(94), 1], [some(0), 0]]]
+[[some(0), 0], [some(94), 1], [some(0), 0]]
+[[some(0), 0], [some(0), 0]]
+[[some(0), 0], [some(94), 1], [some(0), 0], [some(0), 0]]
+some([some(0), 0])
+[[some(0), 0], [some(94), 1], [some(0), 0]]
+[]
+[[some(94), 1], [some(94), 1]]

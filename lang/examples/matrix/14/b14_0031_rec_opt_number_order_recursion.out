@@ -1,0 +1,19 @@
+[{ x: some(-4.25), k: 3 }, { x: none, k: 3 }, { x: some(1e+21), k: 3 }]
+[{ x: none, k: 3 }, { x: some(-4.25), k: 3 }, { x: some(-4.25), k: 3 }, { x: some(1e+21), k: 3 }]
+[{ x: none, k: 3 }, { x: some(-4.25), k: 3 }, { x: some(-4.25), k: 3 }, { x: some(1e+21), k: 3 }]
+[{ x: none, k: 3 }, { x: some(-4.25), k: 3 }, { x: some(1e+21), k: 3 }]
+[{ x: none, k: 3 }, { x: some(-4.25), k: 3 }, { x: some(1e+21), k: 3 }]
+{ x: some(1e+21), k: 3 }
+{ x: none, k: 3 }
+[{ x: none, k: 3 }, { x: some(-4.25), k: 3 }, { x: some(1e+21), k: 3 }]
+3
+greater
+false
+{ x: none, k: 3 }
+[{ x: some(-4.25), k: 3 }, { x: some(-4.25), k: 3 }, { x: some(-4.25), k: 3 }]
+20000
+{ x: some(1e+21), k: 3 }
+{ x: none, k: 3 }
+2000
+[{ x: none, k: 3 }, { x: some(-4.25), k: 3 }, { x: none, k: 3 }]
+[{ x: some(1e+21), k: 3 }, { x: some(1e+21), k: 3 }]

@@ -1,0 +1,25 @@
+type Two = { tag: "left"; v: Integer<"i8"> } | { tag: "right"; v: Integer<"i8">; n: Int };
+const keep = (v: Integer<"i8">): Integer<"i8"> => v;
+const choose = (t: Two): Integer<"i8"> => match(t, { left: (x) => x.v, right: (x) => x.v });
+const which = (t: Two): string => match(t).case({ tag: "left" }, (_) => "L").case({ tag: "right", n: 0 }, (_) => "R0").when({ tag: "right" }, (x) => x.n > 1, (_) => "R+").else((_) => "R");
+const all = Do(function* () {
+  const a = keep(-128);
+  const b = keep(0);
+  const c = keep(-128);
+  const m1: Two = { tag: "left", v: a };
+  const m2: Two = { tag: "right", v: b, n: 0 };
+  const m3: Two = { tag: "right", v: c, n: 5 };
+  const m4: Two = { tag: "right", v: c, n: 1 };
+  const m5: [Integer<"i8">, Int] = [a, list<Integer<"i8">>(b, c).len()];
+  yield* print(show(list<Integer<"i8">>(a, b, c)));
+  yield* print(show(list<Two>(m1, m2, m3).map(choose)));
+  yield* print(show(list<Two>(m1, m2, m3, m4).map(which)));
+  yield* print(show(m1));
+  yield* print(list<Two>(m1) === list<Two>(m2));
+  yield* print(show(list<Two>(m3, m1).map((t) => t.tag)));
+  yield* print(match(some<Integer<"i8">>(a), { some: (s) => show(s.value), none: () => "-" }));
+  yield* print(match(ok<Integer<"i8">, Int>(b), { ok: (r) => show(r.value), err: (_) => "-" }));
+  yield* print(match(err<Integer<"i8">, Int>(c), { ok: (_) => "-", err: (r) => show(r.error) }));
+  return yield* print(match(m5).case([anything, 1], (_) => "one").case([anything, 2], ([v, _n]) => show(v)).else((_) => "other"));
+});
+export const main: Main = all;

@@ -1,0 +1,12 @@
+[none, some(0), some(2.5)]
+[none, some(0), some(2.5)]
+[[none], [some(0)], [some(2.5)]]
+[some(0)]
+[[none], [none, some(0)], [none, some(0), some(2.5)]]
+[none, some(0), some(2.5)]
+[none, none]
+[none, some(0), some(2.5), none]
+some(none)
+[some(2.5), some(0), none]
+[]
+[some(0), some(0)]

@@ -1,0 +1,19 @@
+[err([{ v: 5, kids: [] }, 3]), ok(0), err([{ v: 5, kids: [] }, 3])]
+{1: ok(0), 2: err([{ v: 5, kids: [] }, 3]), 3: err([{ v: 5, kids: [] }, 3])}
+some(err([{ v: 5, kids: [] }, 3]))
+none
+{1: ok(0), 3: err([{ v: 5, kids: [] }, 3])}
+some(err([{ v: 5, kids: [] }, 3]))
+[some(ok(0)), some(err([{ v: 5, kids: [] }, 3])), some(err([{ v: 5, kids: [] }, 3]))]
+[ok(0), err([{ v: 5, kids: [] }, 3]), err([{ v: 5, kids: [] }, 3])]
+true
+{ v: err([{ v: 5, kids: [] }, 3]), w: [ok(0)], t: [err([{ v: 5, kids: [] }, 3]), 1], in_: { q: err([{ v: 5, kids: [] }, 3]) } }
+{ v: err([{ v: 5, kids: [] }, 3]), w: [ok(0)], t: [err([{ v: 5, kids: [] }, 3]), 1], in_: { q: err([{ v: 5, kids: [] }, 3]) } }
+{ v: err([{ v: 5, kids: [] }, 3]), w: [ok(0), ok(0)], t: [err([{ v: 5, kids: [] }, 3]), 1], in_: { q: err([{ v: 5, kids: [] }, 3]) } }
+{ v: err([{ v: 5, kids: [] }, 3]), w: [ok(0)], t: [ok(0), 1], in_: { q: err([{ v: 5, kids: [] }, 3]) } }
+{ v: err([{ v: 5, kids: [] }, 3]), w: [ok(0)], t: [err([{ v: 5, kids: [] }, 3]), 1], in_: { q: err([{ v: 5, kids: [] }, 3]) } }
+{ v: ok(0), w: [ok(0)], t: [err([{ v: 5, kids: [] }, 3]), 1], in_: { q: err([{ v: 5, kids: [] }, 3]) } }
+err([{ v: 5, kids: [] }, 3])
+err([{ v: 5, kids: [] }, 3])
+true
+false

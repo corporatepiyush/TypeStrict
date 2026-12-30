@@ -1,0 +1,21 @@
+type Word = "zz" | "aa" | "mm";
+const keep = (v: Word): Word => v;
+const all = Do(function* () {
+  const a = keep("zz");
+  const b = keep("aa");
+  const c = keep("zz");
+  const p1 = yield* parallel(list<Word>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<Word>(c, b), (v) => pure(list<Word>(v)));
+  const p3 = yield* both(pure<Word>(a), pure<Word>(b));
+  const p4 = yield* together({ u: pure<Word>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<Word>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<Word>(x, y); }));
+  const p6 = yield* timeout(5000, pure<Word>(c));
+  yield* print(show(list<Word>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  return yield* print(show(p6));
+});
+export const main: Main = all;

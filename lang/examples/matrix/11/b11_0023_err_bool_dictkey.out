@@ -1,0 +1,13 @@
+[err(true), err(true), err(true)]
+{err(true): 3}
+1
+some(3)
+[err(true)]
+[]
+some(err(true))
+some(err(true))
+some(err(true))
+some(err(true))
+[err(true)]
+[err(true)]
+3

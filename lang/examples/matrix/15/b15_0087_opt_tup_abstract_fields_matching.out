@@ -1,0 +1,20 @@
+[some(["{}", 2]), none, some(["B", 2])]
+{ v: some(["{}", 2]), w: [none], t: [some(["B", 2]), 1], in_: { q: some(["{}", 2]) } }
+{ v: some(["B", 2]), w: [none], t: [some(["B", 2]), 1], in_: { q: some(["{}", 2]) } }
+{ v: some(["{}", 2]), w: [none, none], t: [some(["B", 2]), 1], in_: { q: some(["{}", 2]) } }
+{ v: some(["{}", 2]), w: [none], t: [none, 1], in_: { q: some(["{}", 2]) } }
+{ v: some(["{}", 2]), w: [none], t: [some(["B", 2]), 1], in_: { q: some(["B", 2]) } }
+{ v: none, w: [none], t: [some(["B", 2]), 1], in_: { q: some(["{}", 2]) } }
+some(["{}", 2])
+some(["B", 2])
+true
+false
+[some(["{}", 2]), none, some(["B", 2])]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: some(["{}", 2]) }
+false
+["right", "left"]
+some(["{}", 2])
+none
+some(["B", 2])
+some(["{}", 2])

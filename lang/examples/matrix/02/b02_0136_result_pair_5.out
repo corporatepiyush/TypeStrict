@@ -1,0 +1,7 @@
+ok(0)
+ok("v0")
+ok(0)
+ok([0, 0])
+ok({ first: 0, second: 0 })
+ok(0)
+true

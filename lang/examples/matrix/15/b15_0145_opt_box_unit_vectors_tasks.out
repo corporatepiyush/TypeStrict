@@ -1,0 +1,14 @@
+[some({ v: unit, n: 3 }), some({ v: unit, n: 1 }), none]
+[some({ v: unit, n: 3 }), some({ v: unit, n: 1 }), none]
+[[some({ v: unit, n: 3 })], [some({ v: unit, n: 1 })], [none]]
+[some({ v: unit, n: 3 }), some({ v: unit, n: 1 }), none]
+some({ v: unit, n: 1 })
+some(none)
+none
+[some({ v: unit, n: 3 }), some({ v: unit, n: 1 }), none]
+[some({ v: unit, n: 3 }), some({ v: unit, n: 1 }), none]
+[[none], [some({ v: unit, n: 1 })]]
+{ first: some({ v: unit, n: 3 }), second: some({ v: unit, n: 1 }) }
+{ u: none, w: 1 }
+[some({ v: unit, n: 3 }), some({ v: unit, n: 1 })]
+some(none)

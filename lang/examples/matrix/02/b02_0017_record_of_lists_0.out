@@ -1,0 +1,8 @@
+{ items: [2, 1], tags: [], pos: [1, 2] }
+{ items: [2, 1, 9], tags: [], pos: [1, 2] }
+{ items: [2, 1], tags: [], pos: [1, 77] }
+{ items: [2, 1], tags: [], pos: [0, 2] }
+{ items: [2, 1], tags: ["t"], pos: [1, 2] }
+3
+true
+[1, 2]

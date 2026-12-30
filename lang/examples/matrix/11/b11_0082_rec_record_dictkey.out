@@ -1,0 +1,13 @@
+[{ x: { n: -1, s: "bee" }, k: 1 }, { x: { n: -2, s: "new\nline" }, k: 1 }, { x: { n: -1, s: "bee" }, k: 1 }]
+{{ x: { n: -2, s: "new\nline" }, k: 1 }: 2, { x: { n: -1, s: "bee" }, k: 1 }: 3}
+2
+some(3)
+[{ x: { n: -2, s: "new\nline" }, k: 1 }, { x: { n: -1, s: "bee" }, k: 1 }]
+[{ x: { n: -2, s: "new\nline" }, k: 1 }]
+some({ x: { n: -2, s: "new\nline" }, k: 1 })
+some({ x: { n: -1, s: "bee" }, k: 1 })
+some({ x: { n: -2, s: "new\nline" }, k: 1 })
+some({ x: { n: -1, s: "bee" }, k: 1 })
+[{ x: { n: -1, s: "bee" }, k: 1 }]
+[{ x: { n: -2, s: "new\nline" }, k: 1 }, { x: { n: -1, s: "bee" }, k: 1 }]
+23

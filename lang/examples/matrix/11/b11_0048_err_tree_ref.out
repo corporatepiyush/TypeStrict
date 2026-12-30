@@ -1,0 +1,6 @@
+[err({ v: 3, kids: [{ v: 8, kids: [{ v: 6, kids: [] }, { v: 0, kids: [] }] }, { v: 0, kids: [] }] }), err({ v: 3, kids: [{ v: 8, kids: [{ v: 0, kids: [] }] }] }), err({ v: 3, kids: [{ v: 8, kids: [{ v: 6, kids: [] }, { v: 0, kids: [] }] }, { v: 0, kids: [] }] })]
+err({ v: 3, kids: [{ v: 8, kids: [{ v: 6, kids: [] }, { v: 0, kids: [] }] }, { v: 0, kids: [] }] })
+err({ v: 3, kids: [{ v: 8, kids: [{ v: 0, kids: [] }] }] })
+err({ v: 3, kids: [{ v: 8, kids: [{ v: 6, kids: [] }, { v: 0, kids: [] }] }, { v: 0, kids: [] }] })
+[err({ v: 3, kids: [{ v: 8, kids: [{ v: 6, kids: [] }, { v: 0, kids: [] }] }, { v: 0, kids: [] }] }), err({ v: 3, kids: [{ v: 8, kids: [{ v: 6, kids: [] }, { v: 0, kids: [] }] }, { v: 0, kids: [] }] })]
+some(err({ v: 3, kids: [{ v: 8, kids: [{ v: 6, kids: [] }, { v: 0, kids: [] }] }, { v: 0, kids: [] }] }))

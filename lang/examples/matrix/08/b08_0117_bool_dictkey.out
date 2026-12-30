@@ -1,0 +1,13 @@
+[true, true, true]
+{true: 3}
+1
+some(3)
+[true]
+[]
+some(true)
+some(true)
+some(true)
+some(true)
+[true]
+[true]
+3

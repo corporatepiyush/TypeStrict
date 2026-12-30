@@ -1,0 +1,8 @@
+[err("10"), ok(""), err("tab\t!")]
+[err("10"), err("10"), err("10")]
+20000
+err("tab\t!")
+ok("")
+2000
+[ok(""), err("10"), ok("")]
+[err("tab\t!"), err("tab\t!")]

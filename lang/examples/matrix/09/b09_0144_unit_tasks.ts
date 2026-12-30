@@ -1,0 +1,20 @@
+const keep = (v: Unit): Unit => v;
+const all = Do(function* () {
+  const a = keep(unit);
+  const b = keep(unit);
+  const c = keep(unit);
+  const p1 = yield* parallel(list<Unit>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<Unit>(c, b), (v) => pure(list<Unit>(v)));
+  const p3 = yield* both(pure<Unit>(a), pure<Unit>(b));
+  const p4 = yield* together({ u: pure<Unit>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<Unit>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<Unit>(x, y); }));
+  const p6 = yield* timeout(5000, pure<Unit>(c));
+  yield* print(show(list<Unit>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  return yield* print(show(p6));
+});
+export const main: Main = all;

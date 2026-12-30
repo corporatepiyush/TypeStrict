@@ -1,0 +1,16 @@
+[unit, unit, unit]
+ok([unit, unit])
+err(unit)
+some([unit, unit])
+none
+ok([unit, unit])
+err("e1")
+[unit, unit]
+ok({ p: unit, q: unit })
+err(["bad", "worse"])
+err([unit, unit])
+ok(1)
+err([unit])
+[unit, unit]
+unit
+some(unit)

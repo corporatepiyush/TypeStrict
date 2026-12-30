@@ -1,0 +1,9 @@
+[[{ n: 3, s: "tab\t!" }], [{ n: 1, s: "tab\t!" }, { n: 1, s: "tab\t!" }, { n: -3, s: "back\\slash" }], [{ n: 3, s: "日本" }, { n: 0, s: "{}" }]]
+{1: [{ n: 1, s: "tab\t!" }, { n: 1, s: "tab\t!" }, { n: -3, s: "back\\slash" }], 2: [{ n: 3, s: "tab\t!" }], 3: [{ n: 3, s: "日本" }, { n: 0, s: "{}" }]}
+some([{ n: 3, s: "tab\t!" }])
+none
+{1: [{ n: 1, s: "tab\t!" }, { n: 1, s: "tab\t!" }, { n: -3, s: "back\\slash" }], 3: [{ n: 3, s: "日本" }, { n: 0, s: "{}" }]}
+some([{ n: 3, s: "日本" }, { n: 0, s: "{}" }])
+[some([{ n: 1, s: "tab\t!" }, { n: 1, s: "tab\t!" }, { n: -3, s: "back\\slash" }]), some([{ n: 3, s: "tab\t!" }]), some([{ n: 3, s: "日本" }, { n: 0, s: "{}" }])]
+[[{ n: 1, s: "tab\t!" }, { n: 1, s: "tab\t!" }, { n: -3, s: "back\\slash" }], [{ n: 3, s: "tab\t!" }], [{ n: 3, s: "日本" }, { n: 0, s: "{}" }]]
+true

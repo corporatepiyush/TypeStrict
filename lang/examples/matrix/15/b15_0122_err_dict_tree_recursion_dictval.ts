@@ -1,0 +1,27 @@
+type Tree = { v: Int; kids: List<Tree> };
+const keep = (v: Result<Int, Dict<Int, Tree>>): Result<Int, Dict<Int, Tree>> => v;
+const rep = (n: Int, x: Result<Int, Dict<Int, Tree>>, acc: List<Result<Int, Dict<Int, Tree>>>): List<Result<Int, Dict<Int, Tree>>> => n === 0 ? acc : rep(n - 1, x, acc.append(x));
+const last_ = (l: List<Result<Int, Dict<Int, Tree>>>, d: Result<Int, Dict<Int, Tree>>): Result<Int, Dict<Int, Tree>> => match(view(l), { nil: () => d, cons: (c) => last_(c.tail, c.head) });
+const all = Do(function* () {
+  const a = keep(err<Dict<Int, Tree>, Int>(dict<Int, Tree>().set(7, { v: 5, kids: list<Tree>({ v: 5, kids: list<Tree>({ v: 7, kids: list<Tree>() }, { v: 2, kids: list<Tree>() }) }, { v: 0, kids: list<Tree>({ v: 4, kids: list<Tree>() }, { v: 3, kids: list<Tree>() }) }) })));
+  const b = keep(err<Dict<Int, Tree>, Int>(dict<Int, Tree>().set(14, { v: 2, kids: list<Tree>() }).set(-1, { v: 2, kids: list<Tree>({ v: 8, kids: list<Tree>({ v: 6, kids: list<Tree>() }, { v: 5, kids: list<Tree>() }) }) })));
+  const c = keep(err<Dict<Int, Tree>, Int>(dict<Int, Tree>().set(7, { v: 5, kids: list<Tree>({ v: 5, kids: list<Tree>({ v: 7, kids: list<Tree>() }, { v: 2, kids: list<Tree>() }) }, { v: 0, kids: list<Tree>({ v: 4, kids: list<Tree>() }, { v: 3, kids: list<Tree>() }) }) })));
+  const dv = dict<Int, Result<Int, Dict<Int, Tree>>>().set(2, a).set(1, b).set(3, c);
+  yield* print(show(list<Result<Int, Dict<Int, Tree>>>(a, b, c)));
+  yield* print(show(rep(3, a, list<Result<Int, Dict<Int, Tree>>>())));
+  yield* print(rep(20000, b, list<Result<Int, Dict<Int, Tree>>>()).len());
+  yield* print(show(last_(list<Result<Int, Dict<Int, Tree>>>(a, b, c), a)));
+  yield* print(show(last_(list<Result<Int, Dict<Int, Tree>>>(), b)));
+  yield* print(show(rep(2000, c, list<Result<Int, Dict<Int, Tree>>>()).filter((v) => v === c).len()));
+  yield* print(show(generate(3, (i) => i === 1 ? keep(a) : keep(b))));
+  yield* print(show(filled(2, c)));
+  yield* print(show(dv));
+  yield* print(show(dv.get(2)));
+  yield* print(show(dv.get(9)));
+  yield* print(show(dv.remove(2)));
+  yield* print(show(dv.set(2, c).get(2)));
+  yield* print(show(dv.keys().map((n) => dv.get(n))));
+  yield* print(show(dv.fold(list<Result<Int, Dict<Int, Tree>>>(), (acc, _n, v) => acc.concat(list<Result<Int, Dict<Int, Tree>>>(v)))));
+  return yield* print(dv === dict<Int, Result<Int, Dict<Int, Tree>>>().set(1, b).set(2, a).set(3, c));
+});
+export const main: Main = all;

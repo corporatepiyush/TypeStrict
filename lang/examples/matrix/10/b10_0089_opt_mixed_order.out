@@ -1,0 +1,12 @@
+[some("9"), some(-3), some("{}")]
+[some(-3), some("9"), some("9"), some("{}")]
+[some(-3), some("9"), some("9"), some("{}")]
+[some(-3), some("9"), some("{}")]
+[some(-3), some("9"), some("{}")]
+some("{}")
+some(-3)
+[some(-3), some("9"), some("{}")]
+3
+greater
+false
+some(-3)

@@ -1,0 +1,11 @@
+[{ v: [true, 1], n: 0 }, { v: [false, 2], n: 2 }, { v: [true, 3], n: 0 }]
+{"n":0,"v":[true,1]}
+[{"n":0,"v":[true,1]},{"n":2,"v":[false,2]},{"n":0,"v":[true,3]}]
+ok({ v: [true, 1], n: 0 })
+ok([{ v: [true, 1], n: 0 }, { v: [false, 2], n: 2 }, { v: [true, 3], n: 0 }])
+true
+syntax
+{ v: [true, 1], n: 0 }
+[{ v: [true, 1], n: 0 }, { v: [false, 2], n: 2 }, { v: [true, 3], n: 0 }]
+some({ v: [true, 1], n: 0 })
+{ one: { v: [false, 2], n: 2 } }

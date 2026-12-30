@@ -1,0 +1,27 @@
+const keep = (v: Dict<Int, Bytes>): Dict<Int, Bytes> => v;
+const all = Do(function* () {
+  const a = keep(dict<Int, Bytes>());
+  const b = keep(dict<Int, Bytes>());
+  const c = keep(dict<Int, Bytes>());
+  const q1 = Do(function* () { const x = yield* ok<Dict<Int, Bytes>, string>(a); const y = yield* ok<Dict<Int, Bytes>, string>(b); return list<Dict<Int, Bytes>>(x, y); });
+  const q2 = Do(function* () { const x = yield* ok<Int, Dict<Int, Bytes>>(1); const y = yield* err<Dict<Int, Bytes>, Int>(c); return x + y; });
+  const q3 = Do(function* () { const x = yield* some<Dict<Int, Bytes>>(a); const y = yield* some<Dict<Int, Bytes>>(c); return list<Dict<Int, Bytes>>(y, x); });
+  const q4 = Do(function* () { const x = yield* some<Dict<Int, Bytes>>(a); const y = yield* none<Dict<Int, Bytes>>(); return list<Dict<Int, Bytes>>(y, x); });
+  yield* print(show(list<Dict<Int, Bytes>>(a, b, c)));
+  yield* print(show(q1));
+  yield* print(show(q2));
+  yield* print(show(q3));
+  yield* print(show(q4));
+  yield* print(show(collect(list(ok<Dict<Int, Bytes>, string>(a), ok<Dict<Int, Bytes>, string>(b)))));
+  yield* print(show(collect(list(ok<Dict<Int, Bytes>, string>(a), err<string, Dict<Int, Bytes>>("e1"), err<string, Dict<Int, Bytes>>("e2")))));
+  yield* print(show(somes(list(some<Dict<Int, Bytes>>(a), none<Dict<Int, Bytes>>(), some<Dict<Int, Bytes>>(c)))));
+  yield* print(show(validate({ p: ok<Dict<Int, Bytes>, string>(a), q: ok<Dict<Int, Bytes>, string>(b) })));
+  yield* print(show(validate({ p: ok<Dict<Int, Bytes>, string>(a), q: err<string, Dict<Int, Bytes>>("bad"), r: err<string, Int>("worse") })));
+  yield* print(show(validate({ p: err<Dict<Int, Bytes>, Int>(b), q: err<Dict<Int, Bytes>, Int>(c) })));
+  yield* print(show(ok<Dict<Int, Bytes>, string>(a).map((v) => list<Dict<Int, Bytes>>(v)).andThen((l) => ok<Int, string>(l.len()))));
+  yield* print(show(err<Dict<Int, Bytes>, Int>(a).mapError((e) => list<Dict<Int, Bytes>>(e))));
+  yield* print(show(some<Dict<Int, Bytes>>(a).map((v) => list<Dict<Int, Bytes>>(v, v)).orElse(list<Dict<Int, Bytes>>())));
+  yield* print(show(none<Dict<Int, Bytes>>().orElse(b)));
+  return yield* print(show(some<Dict<Int, Bytes>>(c).andThen((v) => some<Dict<Int, Bytes>>(v))));
+});
+export const main: Main = all;

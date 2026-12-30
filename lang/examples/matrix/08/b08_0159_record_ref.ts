@@ -1,0 +1,22 @@
+type Flat = { n: Int; s: string };
+const keep = (v: Flat): Flat => v;
+const all = Do(function* () {
+  const a = keep({ n: 1, s: "9" });
+  const b = keep({ n: -1, s: "" });
+  const c = keep({ n: 2, s: "bee" });
+  const cell = yield* atomically(ref<Flat>(a));
+  const r1 = yield* atomically(cell.read());
+  yield* atomically(cell.write(b));
+  const r2 = yield* atomically(cell.read());
+  yield* atomically(cell.update((_) => keep(c)));
+  const r3 = yield* atomically(cell.read());
+  const r4 = yield* atomically(Do(function* () { const old = yield* cell.read(); yield* cell.write(a); const now_ = yield* cell.read(); return list<Flat>(old, now_); }));
+  const r5 = yield* atomically(cell.read().map((v) => some<Flat>(v)));
+  yield* print(show(list<Flat>(a, b, c)));
+  yield* print(show(r1));
+  yield* print(show(r2));
+  yield* print(show(r3));
+  yield* print(show(r4));
+  return yield* print(show(r5));
+});
+export const main: Main = all;

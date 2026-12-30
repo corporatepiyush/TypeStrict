@@ -1,0 +1,7 @@
+[err("B"), ok(-3), err("<a&b>")]
+err("B")
+ok(-3)
+[ok(-3), err("<a&b>")]
+[err("B"), err("B")]
+err("<a&b>")
+[err("B"), ok(-3)]

@@ -1,0 +1,11 @@
+[err("x y"), ok("<a&b>"), err("x y")]
+{ v: err("x y"), w: [ok("<a&b>")], t: [err("x y"), 1], in_: { q: err("x y") } }
+{ v: err("x y"), w: [ok("<a&b>")], t: [err("x y"), 1], in_: { q: err("x y") } }
+{ v: err("x y"), w: [ok("<a&b>"), ok("<a&b>")], t: [err("x y"), 1], in_: { q: err("x y") } }
+{ v: err("x y"), w: [ok("<a&b>")], t: [ok("<a&b>"), 1], in_: { q: err("x y") } }
+{ v: err("x y"), w: [ok("<a&b>")], t: [err("x y"), 1], in_: { q: err("x y") } }
+{ v: ok("<a&b>"), w: [ok("<a&b>")], t: [err("x y"), 1], in_: { q: err("x y") } }
+err("x y")
+err("x y")
+true
+false

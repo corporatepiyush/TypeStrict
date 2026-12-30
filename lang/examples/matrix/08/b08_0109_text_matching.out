@@ -1,0 +1,10 @@
+["é😀", "back\\slash", "q\"uote"]
+["é😀", "back\\slash", "q\"uote"]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: "é😀" }
+false
+["right", "left"]
+"é😀"
+"back\\slash"
+"q\"uote"
+"é😀"

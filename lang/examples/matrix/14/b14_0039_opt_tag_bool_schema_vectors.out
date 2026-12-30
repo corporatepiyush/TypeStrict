@@ -1,0 +1,14 @@
+[some({ tag: "empty" }), some({ tag: "empty" }), some({ tag: "full", v: true })]
+{"tag":"empty"}
+[{"tag":"empty"},{"tag":"empty"},{"tag":"full","v":true}]
+ok(some({ tag: "empty" }))
+ok([some({ tag: "empty" }), some({ tag: "empty" }), some({ tag: "full", v: true })])
+true
+syntax
+[some({ tag: "empty" }), some({ tag: "empty" }), some({ tag: "full", v: true })]
+[[some({ tag: "empty" })], [some({ tag: "empty" })], [some({ tag: "full", v: true })]]
+[some({ tag: "empty" }), some({ tag: "empty" }), some({ tag: "full", v: true })]
+some({ tag: "empty" })
+some(some({ tag: "full", v: true }))
+none
+[some({ tag: "empty" }), some({ tag: "empty" }), some({ tag: "full", v: true })]

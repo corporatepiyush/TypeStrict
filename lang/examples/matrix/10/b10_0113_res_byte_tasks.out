@@ -1,0 +1,7 @@
+[err(""), err("日本"), err("")]
+[err(""), err("日本"), err("")]
+[[err("")], [err("日本")]]
+{ first: err(""), second: err("日本") }
+{ u: err(""), w: 1 }
+[err(""), err("日本")]
+some(err(""))

@@ -1,0 +1,23 @@
+type Flat = { n: Int; s: string };
+type RcRecord = { x: Flat; k: Int };
+const keep = (v: [RcRecord, Int]): [RcRecord, Int] => v;
+const all = Do(function* () {
+  const a = keep([{ x: { n: 2, s: "tab\t!" }, k: 1 }, 1]);
+  const b = keep([{ x: { n: 1, s: "bee" }, k: 3 }, 1]);
+  const c = keep([{ x: { n: -1, s: "{}" }, k: 0 }, 0]);
+  const dv = dict<Int, [RcRecord, Int]>().set(2, a).set(1, b).set(3, c);
+  yield* print(show(list<[RcRecord, Int]>(a, b, c)));
+  yield* print(show(a));
+  yield* print(show(list<[RcRecord, Int]>(a, b, c)));
+  yield* print(show(some<[RcRecord, Int]>(a)));
+  yield* print(show({ one: b }));
+  yield* print(show(dv));
+  yield* print(show(dv.get(2)));
+  yield* print(show(dv.get(9)));
+  yield* print(show(dv.remove(2)));
+  yield* print(show(dv.set(2, c).get(2)));
+  yield* print(show(dv.keys().map((n) => dv.get(n))));
+  yield* print(show(dv.fold(list<[RcRecord, Int]>(), (acc, _n, v) => acc.concat(list<[RcRecord, Int]>(v)))));
+  return yield* print(dv === dict<Int, [RcRecord, Int]>().set(1, b).set(2, a).set(3, c));
+});
+export const main: Main = all;

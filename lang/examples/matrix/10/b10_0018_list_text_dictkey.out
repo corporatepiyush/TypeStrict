@@ -1,0 +1,13 @@
+[[], ["bee", "<a&b>", "q\"uote"], ["10", "back\\slash"]]
+{[]: 1, ["10", "back\\slash"]: 3, ["bee", "<a&b>", "q\"uote"]: 2}
+3
+some(1)
+[[], ["10", "back\\slash"], ["bee", "<a&b>", "q\"uote"]]
+[["10", "back\\slash"], ["bee", "<a&b>", "q\"uote"]]
+some([])
+some(["bee", "<a&b>", "q\"uote"])
+some(["bee", "<a&b>", "q\"uote"])
+some(["10", "back\\slash"])
+[[]]
+[[], ["10", "back\\slash"], ["bee", "<a&b>", "q\"uote"]]
+132

@@ -1,0 +1,8 @@
+[some(9), none, some(3)]
+[some(9), none, some(3)]
+[[some(9)], [none], [some(3)]]
+[some(9), none, some(3)]
+none
+some(some(3))
+none
+[some(9), none, some(3)]

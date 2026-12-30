@@ -1,0 +1,8 @@
+[none, some([1, "9"]), some([-3, "日本"])]
+[some([1, "9"]), none]
+err(some([1, "9"]))
+some([-3, "日本"])
+err([none, none])
+ok(some([1, "9"]))
+5
+err(none)

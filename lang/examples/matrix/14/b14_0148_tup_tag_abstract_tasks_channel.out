@@ -1,0 +1,12 @@
+[[{ tag: "empty" }, 1], [{ tag: "full", v: "x y" }, 3], [{ tag: "full", v: "<a&b>" }, 1]]
+[[{ tag: "empty" }, 1], [{ tag: "full", v: "x y" }, 3], [{ tag: "full", v: "<a&b>" }, 1]]
+[[[{ tag: "full", v: "<a&b>" }, 1]], [[{ tag: "full", v: "x y" }, 3]]]
+{ first: [{ tag: "empty" }, 1], second: [{ tag: "full", v: "x y" }, 3] }
+{ u: [{ tag: "full", v: "<a&b>" }, 1], w: 1 }
+[[{ tag: "empty" }, 1], [{ tag: "full", v: "x y" }, 3]]
+some([{ tag: "full", v: "<a&b>" }, 1])
+some([{ tag: "empty" }, 1])
+some([{ tag: "full", v: "x y" }, 3])
+some([{ tag: "full", v: "<a&b>" }, 1])
+none
+some([{ tag: "full", v: "x y" }, 3])

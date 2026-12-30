@@ -1,0 +1,22 @@
+["zz", "zz", "zz"]
+["zz", "zz", "zz"]
+some("zz")
+none
+["zz", "zz", "zz"]
+["zz", "zz"]
+["zz", "zz", "zz", "zz"]
+["zz", "zz", "zz"]
+["zz", "zz", "zz"]
+[["zz", "zz"], ["zz"]]
+[{ first: "zz", second: 1 }, { first: "zz", second: 2 }]
+["zz", "zz", "zz"]
+6
+["zz", "zz", "zz"]
+some("zz")
+some("zz")
+["zz"]
+["zz", "zz"]
+["zz", "zz", "zz"]
+["zz", "zz", "zz"]
+{ tag: "cons", head: "zz", tail: ["zz", "zz"] }
+"zz"

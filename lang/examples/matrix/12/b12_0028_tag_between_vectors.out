@@ -1,0 +1,8 @@
+[{ tag: "full", v: 2 }, { tag: "full", v: 9 }, { tag: "full", v: 6 }]
+[{ tag: "full", v: 2 }, { tag: "full", v: 9 }, { tag: "full", v: 6 }]
+[[{ tag: "full", v: 2 }], [{ tag: "full", v: 9 }], [{ tag: "full", v: 6 }]]
+[{ tag: "full", v: 2 }, { tag: "full", v: 9 }, { tag: "full", v: 6 }]
+{ tag: "full", v: 9 }
+some({ tag: "full", v: 6 })
+none
+[{ tag: "full", v: 2 }, { tag: "full", v: 9 }, { tag: "full", v: 6 }]

@@ -1,0 +1,16 @@
+[{ tag: "full", v: "zz" }, { tag: "empty" }, { tag: "full", v: "aa" }]
+ok([{ tag: "full", v: "zz" }, { tag: "empty" }])
+err({ tag: "full", v: "aa" })
+some([{ tag: "full", v: "aa" }, { tag: "full", v: "zz" }])
+none
+ok([{ tag: "full", v: "zz" }, { tag: "empty" }])
+err("e1")
+[{ tag: "full", v: "zz" }, { tag: "full", v: "aa" }]
+ok({ p: { tag: "full", v: "zz" }, q: { tag: "empty" } })
+err(["bad", "worse"])
+err([{ tag: "empty" }, { tag: "full", v: "aa" }])
+ok(1)
+err([{ tag: "full", v: "zz" }])
+[{ tag: "full", v: "zz" }, { tag: "full", v: "zz" }]
+{ tag: "empty" }
+some({ tag: "full", v: "aa" })

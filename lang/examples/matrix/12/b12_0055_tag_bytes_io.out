@@ -1,0 +1,8 @@
+[{ tag: "full", v: bytes(6261636b5c736c617368) }, { tag: "empty" }, { tag: "empty" }]
+[{ tag: "empty" }, { tag: "full", v: bytes(6261636b5c736c617368) }]
+err({ tag: "empty" })
+{ tag: "empty" }
+err([{ tag: "full", v: bytes(6261636b5c736c617368) }, { tag: "full", v: bytes(6261636b5c736c617368) }])
+ok({ tag: "empty" })
+5
+err({ tag: "full", v: bytes(6261636b5c736c617368) })

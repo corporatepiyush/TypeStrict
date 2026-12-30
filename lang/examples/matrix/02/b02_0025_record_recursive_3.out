@@ -1,0 +1,4 @@
+some({ next: some({ next: some({ next: some({ next: some({ next: none, v: 4 }), v: 3 }), v: 2 }), v: 1 }), v: 0 })
+10
+true
+false

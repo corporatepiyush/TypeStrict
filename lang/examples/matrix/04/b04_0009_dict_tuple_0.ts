@@ -1,0 +1,28 @@
+export const main: Main = Do(function* () {
+const d = dict<[Int, string], Int>(derive<[Int, string]>());
+  yield* print(show(d));
+  yield* print(d.size());
+  yield* print(show(d.keys()));
+  yield* print(show(d.firstKey()));
+  yield* print(show(d.lastKey()));
+  yield* print(show(d.get([0, "y"])));
+  yield* print(show(d.floorKey([0, "y"])));
+  yield* print(show(d.ceilingKey([0, "y"])));
+  yield* print(show(d.remove([0, "y"])));
+  yield* print(show(d.set([0, "y"], -1)));
+  yield* print(show(d.get([2, "x"])));
+  yield* print(show(d.floorKey([2, "x"])));
+  yield* print(show(d.ceilingKey([2, "x"])));
+  yield* print(show(d.remove([2, "x"])));
+  yield* print(show(d.set([2, "x"], -1)));
+  yield* print(show(d.get([2, "y"])));
+  yield* print(show(d.floorKey([2, "y"])));
+  yield* print(show(d.ceilingKey([2, "y"])));
+  yield* print(show(d.remove([2, "y"])));
+  yield* print(show(d.set([2, "y"], -1)));
+  yield* print(show(d.keysBetween([2, "y"], [2, "y"])));
+  yield* print(d.fold(1, (t, _k, v) => t * 7 + v));
+  yield* print(show(d.fold("", (t, k, v) => `${t}${show(k)}:${v};`)));
+  yield* print(d === dict<[Int, string], Int>(derive<[Int, string]>()));
+  return yield* print(show(d));
+});

@@ -1,0 +1,26 @@
+[{}, {3: none}, {}]
+ok([{}, {3: none}])
+err({})
+some([{}, {}])
+none
+ok([{}, {3: none}])
+err("e1")
+[{}, {}]
+ok({ p: {}, q: {3: none} })
+err(["bad", "worse"])
+err([{3: none}, {}])
+ok(1)
+err([{}])
+[{}, {}]
+{3: none}
+some({})
+{ v: {}, w: [{3: none}], t: [{}, 1], in_: { q: {} } }
+{ v: {}, w: [{3: none}], t: [{}, 1], in_: { q: {} } }
+{ v: {}, w: [{3: none}, {3: none}], t: [{}, 1], in_: { q: {} } }
+{ v: {}, w: [{3: none}], t: [{3: none}, 1], in_: { q: {} } }
+{ v: {}, w: [{3: none}], t: [{}, 1], in_: { q: {} } }
+{ v: {3: none}, w: [{3: none}], t: [{}, 1], in_: { q: {} } }
+{}
+{}
+true
+false

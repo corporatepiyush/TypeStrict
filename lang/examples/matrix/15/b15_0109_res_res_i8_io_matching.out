@@ -1,0 +1,17 @@
+[err("tab\t!"), ok(err("tab\t!")), err("10")]
+[ok(err("tab\t!")), err("tab\t!")]
+err(ok(err("tab\t!")))
+err("10")
+err([err("tab\t!"), err("tab\t!")])
+ok(ok(err("tab\t!")))
+5
+err(err("tab\t!"))
+[err("tab\t!"), ok(err("tab\t!")), err("10")]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: err("tab\t!") }
+false
+["right", "left"]
+err("tab\t!")
+ok(err("tab\t!"))
+err("10")
+err("tab\t!")

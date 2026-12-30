@@ -1,0 +1,10 @@
+some(0)
+some(0)
+none
+none
+some(-1.5)
+some(-1.5)
+some(0.25)
+some(0.25)
+[0, -1.5, 0.25]
+true

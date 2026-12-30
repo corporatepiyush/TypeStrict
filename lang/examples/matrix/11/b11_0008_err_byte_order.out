@@ -1,0 +1,12 @@
+[err(255), ok(1), err(255)]
+[err(255), err(255), err(255), ok(1)]
+[err(255), err(255), err(255), ok(1)]
+[err(255), ok(1)]
+[err(255), ok(1)]
+ok(1)
+err(255)
+[err(255), ok(1)]
+2
+less
+true
+ok(1)

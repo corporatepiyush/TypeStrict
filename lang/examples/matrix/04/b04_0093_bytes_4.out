@@ -1,0 +1,27 @@
+11
+68656c6c6f20776f726c64
+aGVsbG8gd29ybGQ=
+bytes(68656c6c6f20776f726c64)
+some("hello world")
+some(104)
+none
+none
+some(100)
+bytes(656c)
+bytes(6865)
+bytes()
+bytes(6c6c6f20776f726c64)
+bytes(68656c6c6f20776f726c6468656c6c6f20776f726c64)
+none
+some(0)
+false
+true
+true
+true
+false
+some(true)
+bytes(b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9)
+5eb63bbbe01eeed093cb22bb8f5acdc3
+0ba06f1f9a6300461e43454535dc3c4223e47b1d357073d7536eae90ec095be1
+5db81c4305b69da67d41497a4fcc777ed6b351a2ebb8c50738693a80fa08f088
+["68656c6c6f20776f726c64"]

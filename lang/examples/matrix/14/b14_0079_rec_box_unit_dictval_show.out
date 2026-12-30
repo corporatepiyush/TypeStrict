@@ -1,0 +1,13 @@
+[{ x: { v: unit, n: 2 }, k: 2 }, { x: { v: unit, n: 2 }, k: 3 }, { x: { v: unit, n: 3 }, k: 3 }]
+{1: { x: { v: unit, n: 2 }, k: 3 }, 2: { x: { v: unit, n: 2 }, k: 2 }, 3: { x: { v: unit, n: 3 }, k: 3 }}
+some({ x: { v: unit, n: 2 }, k: 2 })
+none
+{1: { x: { v: unit, n: 2 }, k: 3 }, 3: { x: { v: unit, n: 3 }, k: 3 }}
+some({ x: { v: unit, n: 3 }, k: 3 })
+[some({ x: { v: unit, n: 2 }, k: 3 }), some({ x: { v: unit, n: 2 }, k: 2 }), some({ x: { v: unit, n: 3 }, k: 3 })]
+[{ x: { v: unit, n: 2 }, k: 3 }, { x: { v: unit, n: 2 }, k: 2 }, { x: { v: unit, n: 3 }, k: 3 }]
+true
+{ x: { v: unit, n: 2 }, k: 2 }
+[{ x: { v: unit, n: 2 }, k: 2 }, { x: { v: unit, n: 2 }, k: 3 }, { x: { v: unit, n: 3 }, k: 3 }]
+some({ x: { v: unit, n: 2 }, k: 2 })
+{ one: { x: { v: unit, n: 2 }, k: 3 } }

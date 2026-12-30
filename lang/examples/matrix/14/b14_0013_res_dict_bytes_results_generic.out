@@ -1,0 +1,22 @@
+[ok({18: bytes(7122756f7465)}), err("a"), ok({10: bytes(782079), 19: bytes(39)})]
+ok([ok({18: bytes(7122756f7465)}), err("a")])
+err(ok({10: bytes(782079), 19: bytes(39)}))
+some([ok({10: bytes(782079), 19: bytes(39)}), ok({18: bytes(7122756f7465)})])
+none
+ok([ok({18: bytes(7122756f7465)}), err("a")])
+err("e1")
+[ok({18: bytes(7122756f7465)}), ok({10: bytes(782079), 19: bytes(39)})]
+ok({ p: ok({18: bytes(7122756f7465)}), q: err("a") })
+err(["bad", "worse"])
+err([err("a"), ok({10: bytes(782079), 19: bytes(39)})])
+ok(1)
+err([ok({18: bytes(7122756f7465)})])
+[ok({18: bytes(7122756f7465)}), ok({18: bytes(7122756f7465)})]
+err("a")
+some(ok({10: bytes(782079), 19: bytes(39)}))
+ok({18: bytes(7122756f7465)})
+err("a")
+[err("a"), ok({10: bytes(782079), 19: bytes(39)})]
+[ok({18: bytes(7122756f7465)}), ok({18: bytes(7122756f7465)})]
+ok({10: bytes(782079), 19: bytes(39)})
+[ok({18: bytes(7122756f7465)}), err("a")]

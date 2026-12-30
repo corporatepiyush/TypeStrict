@@ -1,0 +1,23 @@
+[some({ x: 1, k: 0 }), some({ x: 6, k: 3 }), none]
+[some({ x: 1, k: 0 }), some({ x: 6, k: 3 }), none]
+[[some({ x: 1, k: 0 })], [some({ x: 6, k: 3 })], [none]]
+[some({ x: 1, k: 0 }), some({ x: 6, k: 3 }), none]
+some({ x: 6, k: 3 })
+some(none)
+none
+[some({ x: 1, k: 0 }), some({ x: 6, k: 3 }), none]
+ok([some({ x: 1, k: 0 }), some({ x: 6, k: 3 })])
+err(none)
+some([none, some({ x: 1, k: 0 })])
+none
+ok([some({ x: 1, k: 0 }), some({ x: 6, k: 3 })])
+err("e1")
+[some({ x: 1, k: 0 }), none]
+ok({ p: some({ x: 1, k: 0 }), q: some({ x: 6, k: 3 }) })
+err(["bad", "worse"])
+err([some({ x: 6, k: 3 }), none])
+ok(1)
+err([some({ x: 1, k: 0 })])
+[some({ x: 1, k: 0 }), some({ x: 1, k: 0 })]
+some({ x: 6, k: 3 })
+some(none)

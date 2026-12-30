@@ -1,0 +1,23 @@
+type Un = { tag: "num"; n: Int } | { tag: "str"; s: string } | { tag: "nil" };
+type RcUnion = { x: Un; k: Int };
+const keep = (v: RcUnion): RcUnion => v;
+const all = Do(function* () {
+  const a = keep({ x: { tag: "nil" }, k: 0 });
+  const b = keep({ x: { tag: "str", s: "new\nline" }, k: 0 });
+  const c = keep({ x: { tag: "nil" }, k: 0 });
+  const cell = yield* atomically(ref<RcUnion>(a));
+  const r1 = yield* atomically(cell.read());
+  yield* atomically(cell.write(b));
+  const r2 = yield* atomically(cell.read());
+  yield* atomically(cell.update((_) => keep(c)));
+  const r3 = yield* atomically(cell.read());
+  const r4 = yield* atomically(Do(function* () { const old = yield* cell.read(); yield* cell.write(a); const now_ = yield* cell.read(); return list<RcUnion>(old, now_); }));
+  const r5 = yield* atomically(cell.read().map((v) => some<RcUnion>(v)));
+  yield* print(show(list<RcUnion>(a, b, c)));
+  yield* print(show(r1));
+  yield* print(show(r2));
+  yield* print(show(r3));
+  yield* print(show(r4));
+  return yield* print(show(r5));
+});
+export const main: Main = all;

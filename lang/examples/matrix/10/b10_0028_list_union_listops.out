@@ -1,0 +1,22 @@
+[[], [{ tag: "nil" }], [{ tag: "num", n: 1 }]]
+[[{ tag: "num", n: 1 }], [{ tag: "nil" }], []]
+some([{ tag: "nil" }])
+none
+[[{ tag: "num", n: 1 }], [{ tag: "nil" }], [{ tag: "num", n: 1 }]]
+[[], [{ tag: "num", n: 1 }]]
+[[], [{ tag: "nil" }], [{ tag: "num", n: 1 }], []]
+[[{ tag: "num", n: 1 }], [{ tag: "nil" }], []]
+[[], [], [{ tag: "num", n: 1 }]]
+[[[], [{ tag: "nil" }]], [[{ tag: "num", n: 1 }]]]
+[{ first: [], second: 1 }, { first: [{ tag: "nil" }], second: 2 }]
+[[], [{ tag: "nil" }], [{ tag: "num", n: 1 }]]
+6
+[[{ tag: "num", n: 1 }], [{ tag: "nil" }], []]
+some([])
+some([{ tag: "num", n: 1 }])
+[[{ tag: "nil" }]]
+[[], [{ tag: "nil" }]]
+[[], [{ tag: "nil" }], [{ tag: "num", n: 1 }]]
+[[], [{ tag: "nil" }], [{ tag: "num", n: 1 }]]
+{ tag: "cons", head: [], tail: [[{ tag: "nil" }], [{ tag: "num", n: 1 }]] }
+[]

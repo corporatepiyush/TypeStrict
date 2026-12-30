@@ -1,0 +1,14 @@
+[err([{ v: 1, kids: [] }]), err([]), err([])]
+some(err([{ v: 1, kids: [] }]))
+some(err([]))
+some(err([]))
+none
+some(err([]))
+false
+true
+true
+true
+true
+false
+false
+true

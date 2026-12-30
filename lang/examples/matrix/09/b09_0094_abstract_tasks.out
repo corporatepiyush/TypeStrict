@@ -1,0 +1,7 @@
+["a", "日本", "back\\slash"]
+["a", "日本", "back\\slash"]
+[["back\\slash"], ["日本"]]
+{ first: "a", second: "日本" }
+{ u: "back\\slash", w: 1 }
+["a", "日本"]
+some("back\\slash")

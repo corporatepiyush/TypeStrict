@@ -1,0 +1,18 @@
+[[err(3), err(0), err(9)], [ok(4)], [ok(8)]]
+[[err(3), err(0), err(9)], [ok(4)], [ok(8)]]
+[[[err(3), err(0), err(9)]], [[ok(4)]], [[ok(8)]]]
+[[ok(4)]]
+[[[err(3), err(0), err(9)]], [[err(3), err(0), err(9)], [ok(4)]], [[err(3), err(0), err(9)], [ok(4)], [ok(8)]]]
+[[err(3), err(0), err(9)], [ok(4)], [ok(8)]]
+[[err(3), err(0), err(9)], [err(3), err(0), err(9)]]
+[[err(3), err(0), err(9)], [ok(4)], [ok(8)], [err(3), err(0), err(9)]]
+some([err(3), err(0), err(9)])
+[[ok(8)], [ok(4)], [err(3), err(0), err(9)]]
+[]
+[[ok(4)], [ok(4)]]
+[[err(3), err(0), err(9)], [ok(4)], [ok(8)]]
+[[[ok(8)]], [[ok(4)]]]
+{ first: [err(3), err(0), err(9)], second: [ok(4)] }
+{ u: [ok(8)], w: 1 }
+[[err(3), err(0), err(9)], [ok(4)]]
+some([ok(8)])

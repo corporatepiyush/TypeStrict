@@ -1,0 +1,21 @@
+type Un = { tag: "num"; n: Int } | { tag: "str"; s: string } | { tag: "nil" };
+const keep = (v: Un): Un => v;
+const all = Do(function* () {
+  const a = keep({ tag: "nil" });
+  const b = keep({ tag: "str", s: "back\\slash" });
+  const c = keep({ tag: "nil" });
+  const st = stream(list<Un>(a, b, c));
+  yield* print(show(list<Un>(a, b, c)));
+  yield* print(show(st.toList()));
+  yield* print(show(st.map((v) => list<Un>(v)).toList()));
+  yield* print(show(st.drop(1).take(1).toList()));
+  yield* print(show(st.scan(list<Un>(), (acc, v) => acc.concat(list<Un>(v))).toList()));
+  yield* print(show(st.zip(countFrom(0)).map((z) => z.first).toList()));
+  yield* print(show(iterate(a, (v) => v).take(2).toList()));
+  yield* print(show(st.append(st.take(1)).toList()));
+  yield* print(show(st.find((_) => true)));
+  yield* print(show(st.fold(list<Un>(), (acc, v) => list<Un>(v).concat(acc))));
+  yield* print(show(st.filter((_) => true).takeWhile((_) => false).toList()));
+  return yield* print(show(unfold(0, (n) => n < 2 ? some({ item: keep(b), next: n + 1 }) : none()).take(5).toList()));
+});
+export const main: Main = all;

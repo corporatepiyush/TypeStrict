@@ -1,0 +1,8 @@
+[some({ v: 4, kids: [{ v: 7, kids: [] }] }), none, none]
+[some({ v: 4, kids: [{ v: 7, kids: [] }] }), some({ v: 4, kids: [{ v: 7, kids: [] }] }), some({ v: 4, kids: [{ v: 7, kids: [] }] })]
+20000
+none
+none
+2000
+[none, some({ v: 4, kids: [{ v: 7, kids: [] }] }), none]
+[none, none]

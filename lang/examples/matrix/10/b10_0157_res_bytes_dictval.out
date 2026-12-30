@@ -1,0 +1,8 @@
+[ok(bytes(61)), err("日本"), ok(bytes(61))]
+{1: err("日本"), 2: ok(bytes(61)), 3: ok(bytes(61))}
+some(ok(bytes(61)))
+none
+{1: err("日本"), 3: ok(bytes(61))}
+some(ok(bytes(61)))
+[some(err("日本")), some(ok(bytes(61))), some(ok(bytes(61)))]
+[err("日本"), ok(bytes(61)), ok(bytes(61))]

@@ -1,0 +1,14 @@
+[ok(none), ok(some(1)), ok(none)]
+[ok(some(1)), ok(none)]
+err(ok(some(1)))
+ok(none)
+err([ok(none), ok(none)])
+ok(ok(some(1)))
+5
+err(ok(none))
+ok(none)
+ok(some(1))
+[ok(some(1)), ok(none)]
+[ok(none), ok(none)]
+ok(none)
+[ok(none), ok(some(1))]

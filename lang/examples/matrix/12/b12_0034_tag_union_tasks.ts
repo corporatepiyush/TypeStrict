@@ -1,0 +1,22 @@
+type Un = { tag: "num"; n: Int } | { tag: "str"; s: string } | { tag: "nil" };
+type TgUnion = { tag: "full"; v: Un } | { tag: "empty" };
+const keep = (v: TgUnion): TgUnion => v;
+const all = Do(function* () {
+  const a = keep({ tag: "empty" });
+  const b = keep({ tag: "empty" });
+  const c = keep({ tag: "full", v: { tag: "nil" } });
+  const p1 = yield* parallel(list<TgUnion>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<TgUnion>(c, b), (v) => pure(list<TgUnion>(v)));
+  const p3 = yield* both(pure<TgUnion>(a), pure<TgUnion>(b));
+  const p4 = yield* together({ u: pure<TgUnion>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<TgUnion>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<TgUnion>(x, y); }));
+  const p6 = yield* timeout(5000, pure<TgUnion>(c));
+  yield* print(show(list<TgUnion>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  return yield* print(show(p6));
+});
+export const main: Main = all;

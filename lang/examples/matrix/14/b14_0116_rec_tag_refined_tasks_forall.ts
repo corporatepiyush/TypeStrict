@@ -1,0 +1,28 @@
+type RcTagRefined = { x: TgRefined; k: Int };
+type TgRefined = { tag: "full"; v: Refined<Int, "Even"> } | { tag: "empty" };
+const even = newtype<Int, "Even">("Even", (n) => n % 2 === 0);
+const mkEven = (n: Int): Refined<Int, "Even"> => match(even.parse(n), { some: (s) => s.value, none: () => mkEven(n + 1) });
+const keep = (v: RcTagRefined): RcTagRefined => v;
+const all = Do(function* () {
+  const a = keep({ x: { tag: "full", v: mkEven(8) }, k: 0 });
+  const b = keep({ x: { tag: "full", v: mkEven(8) }, k: 3 });
+  const c = keep({ x: { tag: "empty" }, k: 1 });
+  const p1 = yield* parallel(list<RcTagRefined>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<RcTagRefined>(c, b), (v) => pure(list<RcTagRefined>(v)));
+  const p3 = yield* both(pure<RcTagRefined>(a), pure<RcTagRefined>(b));
+  const p4 = yield* together({ u: pure<RcTagRefined>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<RcTagRefined>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<RcTagRefined>(x, y); }));
+  const p6 = yield* timeout(5000, pure<RcTagRefined>(c));
+  yield* print(show(list<RcTagRefined>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  yield* print(show(p6));
+  yield* print(show(counterexample((v: RcTagRefined) => v === v)));
+  yield* print(show(counterexample((v: RcTagRefined) => list<RcTagRefined>(v).len() === 1)));
+  yield* print(counterexample((v: RcTagRefined) => show(v) === show(v)) === none());
+  return yield* print(show(a));
+});
+export const main: Main = all;

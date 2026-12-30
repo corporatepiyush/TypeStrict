@@ -1,0 +1,5 @@
+[{ tag: "full", v: { tag: "nil" } }, { tag: "full", v: { tag: "str", s: "a" } }, { tag: "full", v: { tag: "nil" } }]
+none
+none
+true
+{ tag: "full", v: { tag: "nil" } }

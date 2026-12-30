@@ -1,0 +1,32 @@
+[{ tag: "full", v: { x: -128, k: 1 } }, { tag: "full", v: { x: -1, k: 0 } }, { tag: "full", v: { x: 0, k: 1 } }]
+{ v: { tag: "full", v: { x: -128, k: 1 } }, w: [{ tag: "full", v: { x: -1, k: 0 } }], t: [{ tag: "full", v: { x: 0, k: 1 } }, 1], in_: { q: { tag: "full", v: { x: -128, k: 1 } } } }
+{ v: { tag: "full", v: { x: 0, k: 1 } }, w: [{ tag: "full", v: { x: -1, k: 0 } }], t: [{ tag: "full", v: { x: 0, k: 1 } }, 1], in_: { q: { tag: "full", v: { x: -128, k: 1 } } } }
+{ v: { tag: "full", v: { x: -128, k: 1 } }, w: [{ tag: "full", v: { x: -1, k: 0 } }, { tag: "full", v: { x: -1, k: 0 } }], t: [{ tag: "full", v: { x: 0, k: 1 } }, 1], in_: { q: { tag: "full", v: { x: -128, k: 1 } } } }
+{ v: { tag: "full", v: { x: -128, k: 1 } }, w: [{ tag: "full", v: { x: -1, k: 0 } }], t: [{ tag: "full", v: { x: -1, k: 0 } }, 1], in_: { q: { tag: "full", v: { x: -128, k: 1 } } } }
+{ v: { tag: "full", v: { x: -128, k: 1 } }, w: [{ tag: "full", v: { x: -1, k: 0 } }], t: [{ tag: "full", v: { x: 0, k: 1 } }, 1], in_: { q: { tag: "full", v: { x: 0, k: 1 } } } }
+{ v: { tag: "full", v: { x: -1, k: 0 } }, w: [{ tag: "full", v: { x: -1, k: 0 } }], t: [{ tag: "full", v: { x: 0, k: 1 } }, 1], in_: { q: { tag: "full", v: { x: -128, k: 1 } } } }
+{ tag: "full", v: { x: -128, k: 1 } }
+{ tag: "full", v: { x: 0, k: 1 } }
+true
+false
+[{ tag: "full", v: { x: 0, k: 1 } }, { tag: "full", v: { x: -1, k: 0 } }, { tag: "full", v: { x: -128, k: 1 } }]
+some({ tag: "full", v: { x: -1, k: 0 } })
+none
+[{ tag: "full", v: { x: 0, k: 1 } }, { tag: "full", v: { x: -1, k: 0 } }, { tag: "full", v: { x: 0, k: 1 } }]
+[{ tag: "full", v: { x: -128, k: 1 } }, { tag: "full", v: { x: 0, k: 1 } }]
+[{ tag: "full", v: { x: -128, k: 1 } }, { tag: "full", v: { x: -1, k: 0 } }, { tag: "full", v: { x: 0, k: 1 } }, { tag: "full", v: { x: -128, k: 1 } }]
+[{ tag: "full", v: { x: 0, k: 1 } }, { tag: "full", v: { x: -1, k: 0 } }, { tag: "full", v: { x: -128, k: 1 } }]
+[{ tag: "full", v: { x: -128, k: 1 } }, { tag: "full", v: { x: -128, k: 1 } }, { tag: "full", v: { x: 0, k: 1 } }]
+[[{ tag: "full", v: { x: -128, k: 1 } }, { tag: "full", v: { x: -1, k: 0 } }], [{ tag: "full", v: { x: 0, k: 1 } }]]
+[{ first: { tag: "full", v: { x: -128, k: 1 } }, second: 1 }, { first: { tag: "full", v: { x: -1, k: 0 } }, second: 2 }]
+[{ tag: "full", v: { x: -128, k: 1 } }, { tag: "full", v: { x: -1, k: 0 } }, { tag: "full", v: { x: 0, k: 1 } }]
+6
+[{ tag: "full", v: { x: 0, k: 1 } }, { tag: "full", v: { x: -1, k: 0 } }, { tag: "full", v: { x: -128, k: 1 } }]
+some({ tag: "full", v: { x: -128, k: 1 } })
+some({ tag: "full", v: { x: 0, k: 1 } })
+[{ tag: "full", v: { x: -1, k: 0 } }]
+[{ tag: "full", v: { x: -128, k: 1 } }, { tag: "full", v: { x: -1, k: 0 } }]
+[{ tag: "full", v: { x: -128, k: 1 } }, { tag: "full", v: { x: -1, k: 0 } }, { tag: "full", v: { x: 0, k: 1 } }]
+[{ tag: "full", v: { x: -128, k: 1 } }, { tag: "full", v: { x: -1, k: 0 } }, { tag: "full", v: { x: 0, k: 1 } }]
+{ tag: "cons", head: { tag: "full", v: { x: -128, k: 1 } }, tail: [{ tag: "full", v: { x: -1, k: 0 } }, { tag: "full", v: { x: 0, k: 1 } }] }
+{ tag: "full", v: { x: -128, k: 1 } }

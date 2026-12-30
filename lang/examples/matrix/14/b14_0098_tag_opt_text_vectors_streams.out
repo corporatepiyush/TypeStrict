@@ -1,0 +1,19 @@
+[{ tag: "empty" }, { tag: "full", v: some("<a&b>") }, { tag: "empty" }]
+[{ tag: "empty" }, { tag: "full", v: some("<a&b>") }, { tag: "empty" }]
+[[{ tag: "empty" }], [{ tag: "full", v: some("<a&b>") }], [{ tag: "empty" }]]
+[{ tag: "empty" }, { tag: "full", v: some("<a&b>") }, { tag: "empty" }]
+{ tag: "full", v: some("<a&b>") }
+some({ tag: "empty" })
+none
+[{ tag: "empty" }, { tag: "full", v: some("<a&b>") }, { tag: "empty" }]
+[{ tag: "empty" }, { tag: "full", v: some("<a&b>") }, { tag: "empty" }]
+[[{ tag: "empty" }], [{ tag: "full", v: some("<a&b>") }], [{ tag: "empty" }]]
+[{ tag: "full", v: some("<a&b>") }]
+[[{ tag: "empty" }], [{ tag: "empty" }, { tag: "full", v: some("<a&b>") }], [{ tag: "empty" }, { tag: "full", v: some("<a&b>") }, { tag: "empty" }]]
+[{ tag: "empty" }, { tag: "full", v: some("<a&b>") }, { tag: "empty" }]
+[{ tag: "empty" }, { tag: "empty" }]
+[{ tag: "empty" }, { tag: "full", v: some("<a&b>") }, { tag: "empty" }, { tag: "empty" }]
+some({ tag: "empty" })
+[{ tag: "empty" }, { tag: "full", v: some("<a&b>") }, { tag: "empty" }]
+[]
+[{ tag: "full", v: some("<a&b>") }, { tag: "full", v: some("<a&b>") }]

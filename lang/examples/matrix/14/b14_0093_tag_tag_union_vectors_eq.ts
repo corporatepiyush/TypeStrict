@@ -1,0 +1,28 @@
+const held_ = <T>(x: T): T => x;
+type Un = { tag: "num"; n: Int } | { tag: "str"; s: string } | { tag: "nil" };
+type TgTagUnion = { tag: "full"; v: TgUnion } | { tag: "empty" };
+type TgUnion = { tag: "full"; v: Un } | { tag: "empty" };
+const keep = (v: TgTagUnion): TgTagUnion => v;
+const all = Do(function* () {
+  const a = keep({ tag: "empty" });
+  const b = keep({ tag: "full", v: { tag: "full", v: { tag: "str", s: "10" } } });
+  const c = keep({ tag: "empty" });
+  const vv = vec(a, b, c);
+  yield* print(show(list<TgTagUnion>(a, b, c)));
+  yield* print(show(vv.toList()));
+  yield* print(show(vv.map((v) => list<TgTagUnion>(v)).toList()));
+  yield* print(show(vv.zip(vv).map((z) => z.second).toList()));
+  yield* print(show(vv.nth<1>(1)));
+  yield* print(show(vv.check(2).map((i) => vv.get(i))));
+  yield* print(show(vv.check(3)));
+  yield* print(show(vv));
+  yield* print(a === b);
+  yield* print(a !== b);
+  yield* print(a === a);
+  yield* print(a === keep({ tag: "empty" }));
+  yield* print(list<TgTagUnion>(a, b) === list<TgTagUnion>(a, c));
+  yield* print(some<TgTagUnion>(a) === some<TgTagUnion>(b));
+  yield* print(some<TgTagUnion>(c) === none<TgTagUnion>());
+  return yield* print(held_({ p: a, q: b }) === held_({ p: a, q: c }));
+});
+export const main: Main = all;

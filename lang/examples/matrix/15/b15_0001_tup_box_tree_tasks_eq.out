@@ -1,0 +1,15 @@
+[[{ v: { v: 9, kids: [{ v: 0, kids: [{ v: 0, kids: [] }, { v: 5, kids: [] }] }, { v: 9, kids: [] }] }, n: 2 }, 3], [{ v: { v: 4, kids: [] }, n: 0 }, 0], [{ v: { v: 0, kids: [] }, n: 1 }, 3]]
+[[{ v: { v: 9, kids: [{ v: 0, kids: [{ v: 0, kids: [] }, { v: 5, kids: [] }] }, { v: 9, kids: [] }] }, n: 2 }, 3], [{ v: { v: 4, kids: [] }, n: 0 }, 0], [{ v: { v: 0, kids: [] }, n: 1 }, 3]]
+[[[{ v: { v: 0, kids: [] }, n: 1 }, 3]], [[{ v: { v: 4, kids: [] }, n: 0 }, 0]]]
+{ first: [{ v: { v: 9, kids: [{ v: 0, kids: [{ v: 0, kids: [] }, { v: 5, kids: [] }] }, { v: 9, kids: [] }] }, n: 2 }, 3], second: [{ v: { v: 4, kids: [] }, n: 0 }, 0] }
+{ u: [{ v: { v: 0, kids: [] }, n: 1 }, 3], w: 1 }
+[[{ v: { v: 9, kids: [{ v: 0, kids: [{ v: 0, kids: [] }, { v: 5, kids: [] }] }, { v: 9, kids: [] }] }, n: 2 }, 3], [{ v: { v: 4, kids: [] }, n: 0 }, 0]]
+some([{ v: { v: 0, kids: [] }, n: 1 }, 3])
+false
+true
+true
+true
+false
+false
+false
+false

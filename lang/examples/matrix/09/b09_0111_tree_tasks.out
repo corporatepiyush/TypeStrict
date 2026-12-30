@@ -1,0 +1,7 @@
+[{ v: 7, kids: [{ v: 6, kids: [{ v: 6, kids: [] }, { v: 7, kids: [] }] }] }, { v: 8, kids: [] }, { v: 6, kids: [{ v: 0, kids: [{ v: 2, kids: [] }] }] }]
+[{ v: 7, kids: [{ v: 6, kids: [{ v: 6, kids: [] }, { v: 7, kids: [] }] }] }, { v: 8, kids: [] }, { v: 6, kids: [{ v: 0, kids: [{ v: 2, kids: [] }] }] }]
+[[{ v: 6, kids: [{ v: 0, kids: [{ v: 2, kids: [] }] }] }], [{ v: 8, kids: [] }]]
+{ first: { v: 7, kids: [{ v: 6, kids: [{ v: 6, kids: [] }, { v: 7, kids: [] }] }] }, second: { v: 8, kids: [] } }
+{ u: { v: 6, kids: [{ v: 0, kids: [{ v: 2, kids: [] }] }] }, w: 1 }
+[{ v: 7, kids: [{ v: 6, kids: [{ v: 6, kids: [] }, { v: 7, kids: [] }] }] }, { v: 8, kids: [] }]
+some({ v: 6, kids: [{ v: 0, kids: [{ v: 2, kids: [] }] }] })

@@ -1,0 +1,21 @@
+const keep = (v: boolean): boolean => v;
+const all = Do(function* () {
+  const a = keep(true);
+  const b = keep(true);
+  const c = keep(true);
+  const oxs = list<boolean>(a, b, c, a);
+  const ord = derive<boolean>();
+  yield* print(show(list<boolean>(a, b, c)));
+  yield* print(show(oxs.sortBy(ord)));
+  yield* print(show(oxs.sorted()));
+  yield* print(show(oxs.unique()));
+  yield* print(show(oxs.unique(ord)));
+  yield* print(show(nonEmpty<boolean>(a, b, c).max(ord)));
+  yield* print(show(nonEmpty<boolean>(a, b, c).min(ord)));
+  yield* print(show(oxs.groupBy((v) => v).keys()));
+  yield* print(oxs.groupBy((v) => v).size());
+  yield* print(ord.compare(a, b).tag);
+  yield* print(ord.equals(a, c));
+  return yield* print(ord.show(b));
+});
+export const main: Main = all;

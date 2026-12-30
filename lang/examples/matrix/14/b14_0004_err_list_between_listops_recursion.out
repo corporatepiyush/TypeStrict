@@ -1,0 +1,29 @@
+[err([]), ok(0), err([8])]
+[err([8]), ok(0), err([])]
+some(ok(0))
+none
+[err([8]), ok(0), err([8])]
+[err([]), err([8])]
+[err([]), ok(0), err([8]), err([])]
+[err([8]), ok(0), err([])]
+[err([]), err([]), err([8])]
+[[err([]), ok(0)], [err([8])]]
+[{ first: err([]), second: 1 }, { first: ok(0), second: 2 }]
+[err([]), ok(0), err([8])]
+6
+[err([8]), ok(0), err([])]
+some(err([]))
+some(err([8]))
+[ok(0)]
+[err([]), ok(0)]
+[err([]), ok(0), err([8])]
+[err([]), ok(0), err([8])]
+{ tag: "cons", head: err([]), tail: [ok(0), err([8])] }
+err([])
+[err([]), err([]), err([])]
+20000
+err([8])
+ok(0)
+2000
+[ok(0), err([]), ok(0)]
+[err([8]), err([8])]

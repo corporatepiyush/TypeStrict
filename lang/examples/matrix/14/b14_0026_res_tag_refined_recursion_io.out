@@ -1,0 +1,15 @@
+[err("B"), ok({ tag: "empty" }), err("B")]
+[err("B"), err("B"), err("B")]
+20000
+err("B")
+ok({ tag: "empty" })
+2000
+[ok({ tag: "empty" }), err("B"), ok({ tag: "empty" })]
+[err("B"), err("B")]
+[ok({ tag: "empty" }), err("B")]
+err(ok({ tag: "empty" }))
+err("B")
+err([err("B"), err("B")])
+ok(ok({ tag: "empty" }))
+5
+err(err("B"))

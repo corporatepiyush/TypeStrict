@@ -1,0 +1,6 @@
+1
+-((-(2) + 1))
+{ tag: "neg", e: { tag: "add", l: { tag: "neg", e: { tag: "lit", n: 2 } }, r: { tag: "lit", n: 1 } } }
+1
+true
+{ tag: "neg", e: { tag: "add", l: { tag: "neg", e: { tag: "lit", n: 2 } }, r: { tag: "lit", n: 1 } } }

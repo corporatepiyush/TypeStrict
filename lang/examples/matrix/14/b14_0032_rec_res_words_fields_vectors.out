@@ -1,0 +1,18 @@
+[{ x: err("9"), k: 2 }, { x: ok("mm"), k: 3 }, { x: err("B"), k: 1 }]
+{ v: { x: err("9"), k: 2 }, w: [{ x: ok("mm"), k: 3 }], t: [{ x: err("B"), k: 1 }, 1], in_: { q: { x: err("9"), k: 2 } } }
+{ v: { x: err("B"), k: 1 }, w: [{ x: ok("mm"), k: 3 }], t: [{ x: err("B"), k: 1 }, 1], in_: { q: { x: err("9"), k: 2 } } }
+{ v: { x: err("9"), k: 2 }, w: [{ x: ok("mm"), k: 3 }, { x: ok("mm"), k: 3 }], t: [{ x: err("B"), k: 1 }, 1], in_: { q: { x: err("9"), k: 2 } } }
+{ v: { x: err("9"), k: 2 }, w: [{ x: ok("mm"), k: 3 }], t: [{ x: ok("mm"), k: 3 }, 1], in_: { q: { x: err("9"), k: 2 } } }
+{ v: { x: err("9"), k: 2 }, w: [{ x: ok("mm"), k: 3 }], t: [{ x: err("B"), k: 1 }, 1], in_: { q: { x: err("B"), k: 1 } } }
+{ v: { x: ok("mm"), k: 3 }, w: [{ x: ok("mm"), k: 3 }], t: [{ x: err("B"), k: 1 }, 1], in_: { q: { x: err("9"), k: 2 } } }
+{ x: err("9"), k: 2 }
+{ x: err("B"), k: 1 }
+true
+false
+[{ x: err("9"), k: 2 }, { x: ok("mm"), k: 3 }, { x: err("B"), k: 1 }]
+[[{ x: err("9"), k: 2 }], [{ x: ok("mm"), k: 3 }], [{ x: err("B"), k: 1 }]]
+[{ x: err("9"), k: 2 }, { x: ok("mm"), k: 3 }, { x: err("B"), k: 1 }]
+{ x: ok("mm"), k: 3 }
+some({ x: err("B"), k: 1 })
+none
+[{ x: err("9"), k: 2 }, { x: ok("mm"), k: 3 }, { x: err("B"), k: 1 }]

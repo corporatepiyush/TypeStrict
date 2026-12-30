@@ -1,0 +1,22 @@
+type IntOrText = Int | string;
+type RcMixed = { x: IntOrText; k: Int };
+const keep = (v: RcMixed): RcMixed => v;
+const all = Do(function* () {
+  const a = keep({ x: 3, k: 3 });
+  const b = keep({ x: 1, k: 2 });
+  const c = keep({ x: 1, k: 2 });
+  const st = stream(list<RcMixed>(a, b, c));
+  yield* print(show(list<RcMixed>(a, b, c)));
+  yield* print(show(st.toList()));
+  yield* print(show(st.map((v) => list<RcMixed>(v)).toList()));
+  yield* print(show(st.drop(1).take(1).toList()));
+  yield* print(show(st.scan(list<RcMixed>(), (acc, v) => acc.concat(list<RcMixed>(v))).toList()));
+  yield* print(show(st.zip(countFrom(0)).map((z) => z.first).toList()));
+  yield* print(show(iterate(a, (v) => v).take(2).toList()));
+  yield* print(show(st.append(st.take(1)).toList()));
+  yield* print(show(st.find((_) => true)));
+  yield* print(show(st.fold(list<RcMixed>(), (acc, v) => list<RcMixed>(v).concat(acc))));
+  yield* print(show(st.filter((_) => true).takeWhile((_) => false).toList()));
+  return yield* print(show(unfold(0, (n) => n < 2 ? some({ item: keep(b), next: n + 1 }) : none()).take(5).toList()));
+});
+export const main: Main = all;

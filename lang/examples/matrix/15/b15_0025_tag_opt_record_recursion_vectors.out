@@ -1,0 +1,15 @@
+[{ tag: "full", v: none }, { tag: "full", v: some({ n: 0, s: "<a&b>" }) }, { tag: "full", v: some({ n: -2, s: "back\\slash" }) }]
+[{ tag: "full", v: none }, { tag: "full", v: none }, { tag: "full", v: none }]
+20000
+{ tag: "full", v: some({ n: -2, s: "back\\slash" }) }
+{ tag: "full", v: some({ n: 0, s: "<a&b>" }) }
+2000
+[{ tag: "full", v: some({ n: 0, s: "<a&b>" }) }, { tag: "full", v: none }, { tag: "full", v: some({ n: 0, s: "<a&b>" }) }]
+[{ tag: "full", v: some({ n: -2, s: "back\\slash" }) }, { tag: "full", v: some({ n: -2, s: "back\\slash" }) }]
+[{ tag: "full", v: none }, { tag: "full", v: some({ n: 0, s: "<a&b>" }) }, { tag: "full", v: some({ n: -2, s: "back\\slash" }) }]
+[[{ tag: "full", v: none }], [{ tag: "full", v: some({ n: 0, s: "<a&b>" }) }], [{ tag: "full", v: some({ n: -2, s: "back\\slash" }) }]]
+[{ tag: "full", v: none }, { tag: "full", v: some({ n: 0, s: "<a&b>" }) }, { tag: "full", v: some({ n: -2, s: "back\\slash" }) }]
+{ tag: "full", v: some({ n: 0, s: "<a&b>" }) }
+some({ tag: "full", v: some({ n: -2, s: "back\\slash" }) })
+none
+[{ tag: "full", v: none }, { tag: "full", v: some({ n: 0, s: "<a&b>" }) }, { tag: "full", v: some({ n: -2, s: "back\\slash" }) }]

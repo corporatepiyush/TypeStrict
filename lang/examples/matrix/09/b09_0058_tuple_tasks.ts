@@ -1,0 +1,20 @@
+const keep = (v: [Int, string]): [Int, string] => v;
+const all = Do(function* () {
+  const a = keep([1, "tab\t!"]);
+  const b = keep([-3, "10"]);
+  const c = keep([-2, "é😀"]);
+  const p1 = yield* parallel(list<[Int, string]>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<[Int, string]>(c, b), (v) => pure(list<[Int, string]>(v)));
+  const p3 = yield* both(pure<[Int, string]>(a), pure<[Int, string]>(b));
+  const p4 = yield* together({ u: pure<[Int, string]>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<[Int, string]>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<[Int, string]>(x, y); }));
+  const p6 = yield* timeout(5000, pure<[Int, string]>(c));
+  yield* print(show(list<[Int, string]>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  return yield* print(show(p6));
+});
+export const main: Main = all;

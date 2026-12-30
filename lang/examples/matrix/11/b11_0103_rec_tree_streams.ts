@@ -1,0 +1,22 @@
+type Tree = { v: Int; kids: List<Tree> };
+type RcTree = { x: Tree; k: Int };
+const keep = (v: RcTree): RcTree => v;
+const all = Do(function* () {
+  const a = keep({ x: { v: 2, kids: list<Tree>({ v: 1, kids: list<Tree>({ v: 2, kids: list<Tree>() }, { v: 7, kids: list<Tree>() }) }, { v: 2, kids: list<Tree>() }) }, k: 1 });
+  const b = keep({ x: { v: 0, kids: list<Tree>() }, k: 1 });
+  const c = keep({ x: { v: 2, kids: list<Tree>({ v: 1, kids: list<Tree>({ v: 2, kids: list<Tree>() }, { v: 7, kids: list<Tree>() }) }, { v: 2, kids: list<Tree>() }) }, k: 1 });
+  const st = stream(list<RcTree>(a, b, c));
+  yield* print(show(list<RcTree>(a, b, c)));
+  yield* print(show(st.toList()));
+  yield* print(show(st.map((v) => list<RcTree>(v)).toList()));
+  yield* print(show(st.drop(1).take(1).toList()));
+  yield* print(show(st.scan(list<RcTree>(), (acc, v) => acc.concat(list<RcTree>(v))).toList()));
+  yield* print(show(st.zip(countFrom(0)).map((z) => z.first).toList()));
+  yield* print(show(iterate(a, (v) => v).take(2).toList()));
+  yield* print(show(st.append(st.take(1)).toList()));
+  yield* print(show(st.find((_) => true)));
+  yield* print(show(st.fold(list<RcTree>(), (acc, v) => list<RcTree>(v).concat(acc))));
+  yield* print(show(st.filter((_) => true).takeWhile((_) => false).toList()));
+  return yield* print(show(unfold(0, (n) => n < 2 ? some({ item: keep(b), next: n + 1 }) : none()).take(5).toList()));
+});
+export const main: Main = all;

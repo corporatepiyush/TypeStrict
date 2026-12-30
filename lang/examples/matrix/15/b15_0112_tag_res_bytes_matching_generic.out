@@ -1,0 +1,15 @@
+[{ tag: "full", v: err("B") }, { tag: "empty" }, { tag: "empty" }]
+[{ tag: "full", v: err("B") }, { tag: "empty" }, { tag: "empty" }]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: { tag: "full", v: err("B") } }
+["right", "left"]
+{ tag: "full", v: err("B") }
+{ tag: "empty" }
+{ tag: "empty" }
+{ tag: "full", v: err("B") }
+{ tag: "full", v: err("B") }
+{ tag: "empty" }
+[{ tag: "empty" }, { tag: "empty" }]
+[{ tag: "full", v: err("B") }, { tag: "full", v: err("B") }]
+{ tag: "empty" }
+[{ tag: "full", v: err("B") }, { tag: "empty" }]

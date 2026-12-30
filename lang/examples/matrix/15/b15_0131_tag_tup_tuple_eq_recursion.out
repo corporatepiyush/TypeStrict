@@ -1,0 +1,16 @@
+[{ tag: "full", v: [[2, ""], 3] }, { tag: "full", v: [[-2, "10"], 2] }, { tag: "empty" }]
+false
+true
+true
+true
+false
+false
+false
+false
+[{ tag: "full", v: [[2, ""], 3] }, { tag: "full", v: [[2, ""], 3] }, { tag: "full", v: [[2, ""], 3] }]
+20000
+{ tag: "empty" }
+{ tag: "full", v: [[-2, "10"], 2] }
+2000
+[{ tag: "full", v: [[-2, "10"], 2] }, { tag: "full", v: [[2, ""], 3] }, { tag: "full", v: [[-2, "10"], 2] }]
+[{ tag: "empty" }, { tag: "empty" }]

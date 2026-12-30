@@ -1,0 +1,24 @@
+const keep = (v: number): number => v;
+const failing = (v: number): IO<Int, number, never> => fail(v);
+const giving = (v: number): IO<number, Int, never> => pure(v);
+const all = Do(function* () {
+  const a = keep(0.0);
+  const b = keep(0.125);
+  const c = keep(1234567.5);
+  const i1 = yield* pure<number>(a).map((v) => list<number>(v, b)).andThen((l) => pure(l.reverse()));
+  const i2 = yield* failing(b).attempt();
+  const i3 = yield* failing(c).map((n) => show(n)).recover((e) => pure(show(e)));
+  const i4 = yield* failing(a).mapError((e) => list<number>(e, e)).attempt();
+  const i5 = yield* giving(b).attempt();
+  const i6 = yield* failing(a).recover((e) => failing(e)).recover((e) => giving(e).map((_) => 5).recover((n) => pure(n)));
+  const i7 = yield* Do(function* () { const u = yield* giving(a); const w = yield* failing(u); return w; }).attempt();
+  yield* print(show(list<number>(a, b, c)));
+  yield* print(show(i1));
+  yield* print(show(i2));
+  yield* print(i3);
+  yield* print(show(i4));
+  yield* print(show(i5));
+  yield* print(i6);
+  return yield* print(show(i7));
+});
+export const main: Main = all;

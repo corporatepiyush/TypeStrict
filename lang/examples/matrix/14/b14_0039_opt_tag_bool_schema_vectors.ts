@@ -1,0 +1,27 @@
+type TgBool = { tag: "full"; v: boolean } | { tag: "empty" };
+const keep = (v: Option<TgBool>): Option<TgBool> => v;
+const sc = schema<Option<TgBool>>();
+const scl = schema<List<Option<TgBool>>>();
+const back = (s: string): Result<Option<TgBool>, DecodeError> => sc.decode(untrustedOf(utf8(s)));
+const backl = (s: string): Result<List<Option<TgBool>>, DecodeError> => scl.decode(untrustedOf(utf8(s)));
+const all = Do(function* () {
+  const a = keep(some<TgBool>({ tag: "empty" }));
+  const b = keep(some<TgBool>({ tag: "empty" }));
+  const c = keep(some<TgBool>({ tag: "full", v: true }));
+  const vv = vec(a, b, c);
+  yield* print(show(list<Option<TgBool>>(a, b, c)));
+  yield* print(sc.encode(a));
+  yield* print(scl.encode(list<Option<TgBool>>(a, b, c)));
+  yield* print(show(back(sc.encode(a))));
+  yield* print(show(backl(scl.encode(list<Option<TgBool>>(a, b, c)))));
+  yield* print(match(back(sc.encode(b)), { ok: (r) => r.value === b, err: (_) => false }));
+  yield* print(match(back("{"), { ok: (_) => "ok", err: (e) => e.error.tag }));
+  yield* print(show(vv.toList()));
+  yield* print(show(vv.map((v) => list<Option<TgBool>>(v)).toList()));
+  yield* print(show(vv.zip(vv).map((z) => z.second).toList()));
+  yield* print(show(vv.nth<1>(1)));
+  yield* print(show(vv.check(2).map((i) => vv.get(i))));
+  yield* print(show(vv.check(3)));
+  return yield* print(show(vv));
+});
+export const main: Main = all;

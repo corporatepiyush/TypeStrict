@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "noLib": true,
+    "types": [],
+    "moduleDetection": "force",
+    "noUnusedLocals": true,
+    "noImplicitReturns": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
+    "noPropertyAccessFromIndexSignature": true,
+    "target": "es2024",
+    "module": "preserve"
+  },
+  "files": ["TypeStrict.d.ts"],
+  "include": [
+    "lang/examples/**/*.ts",
+    "lang/bench/**/*.ts",
+    "lang/lib/**/*.ts",
+    "apps/**/*.ts"
+  ],
+  "exclude": ["lang/examples/reject", "lang/examples/matrix/reject"]
+}

@@ -1,0 +1,21 @@
+type Word = "zz" | "aa" | "mm";
+const keep = (v: Word): Word => v;
+const all = Do(function* () {
+  const a = keep("aa");
+  const b = keep("zz");
+  const c = keep("mm");
+  const st = stream(list<Word>(a, b, c));
+  yield* print(show(list<Word>(a, b, c)));
+  yield* print(show(st.toList()));
+  yield* print(show(st.map((v) => list<Word>(v)).toList()));
+  yield* print(show(st.drop(1).take(1).toList()));
+  yield* print(show(st.scan(list<Word>(), (acc, v) => acc.concat(list<Word>(v))).toList()));
+  yield* print(show(st.zip(countFrom(0)).map((z) => z.first).toList()));
+  yield* print(show(iterate(a, (v) => v).take(2).toList()));
+  yield* print(show(st.append(st.take(1)).toList()));
+  yield* print(show(st.find((_) => true)));
+  yield* print(show(st.fold(list<Word>(), (acc, v) => list<Word>(v).concat(acc))));
+  yield* print(show(st.filter((_) => true).takeWhile((_) => false).toList()));
+  return yield* print(show(unfold(0, (n) => n < 2 ? some({ item: keep(b), next: n + 1 }) : none()).take(5).toList()));
+});
+export const main: Main = all;

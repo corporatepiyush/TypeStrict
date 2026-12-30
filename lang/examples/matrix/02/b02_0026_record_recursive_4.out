@@ -1,0 +1,4 @@
+some({ next: some({ next: some({ next: some({ next: some({ next: some({ next: some({ next: some({ next: some({ next: some({ next: some({ next: some({ next: some({ next: some({ next: some({ next: some({ next: some({ next: some({ next: some({ next: some({ next: none, v: 19 }), v: 18 }), v: 17 }), v: 16 }), v: 15 }), v: 14 }), v: 13 }), v: 12 }), v: 11 }), v: 10 }), v: 9 }), v: 8 }), v: 7 }), v: 6 }), v: 5 }), v: 4 }), v: 3 }), v: 2 }), v: 1 }), v: 0 })
+190
+true
+false

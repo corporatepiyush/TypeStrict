@@ -1,0 +1,4 @@
+ok(5)
+ok(0)
+err({ tag: "wrongType", field: "" })
+err({ tag: "wrongType", field: "" })

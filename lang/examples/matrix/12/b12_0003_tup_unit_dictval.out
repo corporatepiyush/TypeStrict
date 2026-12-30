@@ -1,0 +1,9 @@
+[[unit, 3], [unit, 0], [unit, 2]]
+{1: [unit, 0], 2: [unit, 3], 3: [unit, 2]}
+some([unit, 3])
+none
+{1: [unit, 0], 3: [unit, 2]}
+some([unit, 2])
+[some([unit, 0]), some([unit, 3]), some([unit, 2])]
+[[unit, 0], [unit, 3], [unit, 2]]
+true

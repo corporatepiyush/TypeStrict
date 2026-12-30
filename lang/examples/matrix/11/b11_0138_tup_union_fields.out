@@ -1,0 +1,11 @@
+[[{ tag: "num", n: 1 }, 0], [{ tag: "num", n: -1 }, 1], [{ tag: "num", n: 1 }, 0]]
+{ v: [{ tag: "num", n: 1 }, 0], w: [[{ tag: "num", n: -1 }, 1]], t: [[{ tag: "num", n: 1 }, 0], 1], in_: { q: [{ tag: "num", n: 1 }, 0] } }
+{ v: [{ tag: "num", n: 1 }, 0], w: [[{ tag: "num", n: -1 }, 1]], t: [[{ tag: "num", n: 1 }, 0], 1], in_: { q: [{ tag: "num", n: 1 }, 0] } }
+{ v: [{ tag: "num", n: 1 }, 0], w: [[{ tag: "num", n: -1 }, 1], [{ tag: "num", n: -1 }, 1]], t: [[{ tag: "num", n: 1 }, 0], 1], in_: { q: [{ tag: "num", n: 1 }, 0] } }
+{ v: [{ tag: "num", n: 1 }, 0], w: [[{ tag: "num", n: -1 }, 1]], t: [[{ tag: "num", n: -1 }, 1], 1], in_: { q: [{ tag: "num", n: 1 }, 0] } }
+{ v: [{ tag: "num", n: 1 }, 0], w: [[{ tag: "num", n: -1 }, 1]], t: [[{ tag: "num", n: 1 }, 0], 1], in_: { q: [{ tag: "num", n: 1 }, 0] } }
+{ v: [{ tag: "num", n: -1 }, 1], w: [[{ tag: "num", n: -1 }, 1]], t: [[{ tag: "num", n: 1 }, 0], 1], in_: { q: [{ tag: "num", n: 1 }, 0] } }
+[{ tag: "num", n: 1 }, 0]
+[{ tag: "num", n: 1 }, 0]
+true
+false

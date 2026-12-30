@@ -1,0 +1,8 @@
+[{ tag: "full", v: [-2, "B"] }, { tag: "full", v: [-2, "9"] }, { tag: "empty" }]
+[{ tag: "full", v: [-2, "9"] }, { tag: "full", v: [-2, "B"] }]
+err({ tag: "full", v: [-2, "9"] })
+{ tag: "empty" }
+err([{ tag: "full", v: [-2, "B"] }, { tag: "full", v: [-2, "B"] }])
+ok({ tag: "full", v: [-2, "9"] })
+5
+err({ tag: "full", v: [-2, "B"] })

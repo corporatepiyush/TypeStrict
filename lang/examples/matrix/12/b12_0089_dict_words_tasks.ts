@@ -1,0 +1,21 @@
+type Word = "zz" | "aa" | "mm";
+const keep = (v: Dict<Int, Word>): Dict<Int, Word> => v;
+const all = Do(function* () {
+  const a = keep(dict<Int, Word>());
+  const b = keep(dict<Int, Word>().set(9, "zz"));
+  const c = keep(dict<Int, Word>());
+  const p1 = yield* parallel(list<Dict<Int, Word>>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<Dict<Int, Word>>(c, b), (v) => pure(list<Dict<Int, Word>>(v)));
+  const p3 = yield* both(pure<Dict<Int, Word>>(a), pure<Dict<Int, Word>>(b));
+  const p4 = yield* together({ u: pure<Dict<Int, Word>>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<Dict<Int, Word>>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<Dict<Int, Word>>(x, y); }));
+  const p6 = yield* timeout(5000, pure<Dict<Int, Word>>(c));
+  yield* print(show(list<Dict<Int, Word>>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  return yield* print(show(p6));
+});
+export const main: Main = all;

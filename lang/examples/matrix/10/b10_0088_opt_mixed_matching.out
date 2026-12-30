@@ -1,0 +1,10 @@
+[none, some(1), some("back\\slash")]
+[none, some(1), some("back\\slash")]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: none }
+false
+["right", "left"]
+none
+some(1)
+some("back\\slash")
+none

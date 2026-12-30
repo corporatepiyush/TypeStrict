@@ -1,0 +1,17 @@
+[none, some({ v: "", n: 3 }), some({ v: "a", n: 2 })]
+[some({ v: "", n: 3 }), none]
+err(some({ v: "", n: 3 }))
+some({ v: "a", n: 2 })
+err([none, none])
+ok(some({ v: "", n: 3 }))
+5
+err(none)
+[none, some({ v: "", n: 3 }), some({ v: "a", n: 2 })]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: none }
+false
+["right", "left"]
+none
+some({ v: "", n: 3 })
+some({ v: "a", n: 2 })
+none

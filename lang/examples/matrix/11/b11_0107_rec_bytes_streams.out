@@ -1,0 +1,12 @@
+[{ x: bytes(782079), k: 3 }, { x: bytes(3c6126623e), k: 0 }, { x: bytes(c3a9f09f9880), k: 0 }]
+[{ x: bytes(782079), k: 3 }, { x: bytes(3c6126623e), k: 0 }, { x: bytes(c3a9f09f9880), k: 0 }]
+[[{ x: bytes(782079), k: 3 }], [{ x: bytes(3c6126623e), k: 0 }], [{ x: bytes(c3a9f09f9880), k: 0 }]]
+[{ x: bytes(3c6126623e), k: 0 }]
+[[{ x: bytes(782079), k: 3 }], [{ x: bytes(782079), k: 3 }, { x: bytes(3c6126623e), k: 0 }], [{ x: bytes(782079), k: 3 }, { x: bytes(3c6126623e), k: 0 }, { x: bytes(c3a9f09f9880), k: 0 }]]
+[{ x: bytes(782079), k: 3 }, { x: bytes(3c6126623e), k: 0 }, { x: bytes(c3a9f09f9880), k: 0 }]
+[{ x: bytes(782079), k: 3 }, { x: bytes(782079), k: 3 }]
+[{ x: bytes(782079), k: 3 }, { x: bytes(3c6126623e), k: 0 }, { x: bytes(c3a9f09f9880), k: 0 }, { x: bytes(782079), k: 3 }]
+some({ x: bytes(782079), k: 3 })
+[{ x: bytes(c3a9f09f9880), k: 0 }, { x: bytes(3c6126623e), k: 0 }, { x: bytes(782079), k: 3 }]
+[]
+[{ x: bytes(3c6126623e), k: 0 }, { x: bytes(3c6126623e), k: 0 }]

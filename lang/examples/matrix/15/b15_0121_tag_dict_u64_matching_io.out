@@ -1,0 +1,17 @@
+[{ tag: "empty" }, { tag: "empty" }, { tag: "empty" }]
+[{ tag: "empty" }, { tag: "empty" }, { tag: "empty" }]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: { tag: "empty" } }
+false
+["right", "left"]
+{ tag: "empty" }
+{ tag: "empty" }
+{ tag: "empty" }
+{ tag: "empty" }
+[{ tag: "empty" }, { tag: "empty" }]
+err({ tag: "empty" })
+{ tag: "empty" }
+err([{ tag: "empty" }, { tag: "empty" }])
+ok({ tag: "empty" })
+5
+err({ tag: "empty" })

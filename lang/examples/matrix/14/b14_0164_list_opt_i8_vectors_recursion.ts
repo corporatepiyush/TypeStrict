@@ -1,0 +1,25 @@
+const keep = (v: List<Option<Integer<"i8">>>): List<Option<Integer<"i8">>> => v;
+const rep = (n: Int, x: List<Option<Integer<"i8">>>, acc: List<List<Option<Integer<"i8">>>>): List<List<Option<Integer<"i8">>>> => n === 0 ? acc : rep(n - 1, x, acc.append(x));
+const last_ = (l: List<List<Option<Integer<"i8">>>>, d: List<Option<Integer<"i8">>>): List<Option<Integer<"i8">>> => match(view(l), { nil: () => d, cons: (c) => last_(c.tail, c.head) });
+const all = Do(function* () {
+  const a = keep(list<Option<Integer<"i8">>>(some<Integer<"i8">>(-128), some<Integer<"i8">>(127), some<Integer<"i8">>(-128)));
+  const b = keep(list<Option<Integer<"i8">>>(some<Integer<"i8">>(127)));
+  const c = keep(list<Option<Integer<"i8">>>(some<Integer<"i8">>(0), some<Integer<"i8">>(127), some<Integer<"i8">>(127)));
+  const vv = vec(a, b, c);
+  yield* print(show(list<List<Option<Integer<"i8">>>>(a, b, c)));
+  yield* print(show(vv.toList()));
+  yield* print(show(vv.map((v) => list<List<Option<Integer<"i8">>>>(v)).toList()));
+  yield* print(show(vv.zip(vv).map((z) => z.second).toList()));
+  yield* print(show(vv.nth<1>(1)));
+  yield* print(show(vv.check(2).map((i) => vv.get(i))));
+  yield* print(show(vv.check(3)));
+  yield* print(show(vv));
+  yield* print(show(rep(3, a, list<List<Option<Integer<"i8">>>>())));
+  yield* print(rep(20000, b, list<List<Option<Integer<"i8">>>>()).len());
+  yield* print(show(last_(list<List<Option<Integer<"i8">>>>(a, b, c), a)));
+  yield* print(show(last_(list<List<Option<Integer<"i8">>>>(), b)));
+  yield* print(show(rep(2000, c, list<List<Option<Integer<"i8">>>>()).filter((v) => v === c).len()));
+  yield* print(show(generate(3, (i) => i === 1 ? keep(a) : keep(b))));
+  return yield* print(show(filled(2, c)));
+});
+export const main: Main = all;

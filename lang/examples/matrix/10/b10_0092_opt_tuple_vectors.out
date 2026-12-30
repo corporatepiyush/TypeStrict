@@ -1,0 +1,8 @@
+[none, some([-1, "x y"]), some([-3, "9"])]
+[none, some([-1, "x y"]), some([-3, "9"])]
+[[none], [some([-1, "x y"])], [some([-3, "9"])]]
+[none, some([-1, "x y"]), some([-3, "9"])]
+some([-1, "x y"])
+some(some([-3, "9"]))
+none
+[none, some([-1, "x y"]), some([-3, "9"])]

@@ -1,0 +1,19 @@
+[{ tag: "full", v: { v: "10", n: 3 } }, { tag: "full", v: { v: "{}", n: 3 } }, { tag: "full", v: { v: "new\nline", n: 1 } }]
+[{ tag: "full", v: { v: "{}", n: 3 } }, { tag: "full", v: { v: "10", n: 3 } }]
+err({ tag: "full", v: { v: "{}", n: 3 } })
+{ tag: "full", v: { v: "new\nline", n: 1 } }
+err([{ tag: "full", v: { v: "10", n: 3 } }, { tag: "full", v: { v: "10", n: 3 } }])
+ok({ tag: "full", v: { v: "{}", n: 3 } })
+5
+err({ tag: "full", v: { v: "10", n: 3 } })
+[{ tag: "full", v: { v: "10", n: 3 } }, { tag: "full", v: { v: "{}", n: 3 } }, { tag: "full", v: { v: "new\nline", n: 1 } }]
+[[{ tag: "full", v: { v: "10", n: 3 } }], [{ tag: "full", v: { v: "{}", n: 3 } }], [{ tag: "full", v: { v: "new\nline", n: 1 } }]]
+[{ tag: "full", v: { v: "{}", n: 3 } }]
+[[{ tag: "full", v: { v: "10", n: 3 } }], [{ tag: "full", v: { v: "10", n: 3 } }, { tag: "full", v: { v: "{}", n: 3 } }], [{ tag: "full", v: { v: "10", n: 3 } }, { tag: "full", v: { v: "{}", n: 3 } }, { tag: "full", v: { v: "new\nline", n: 1 } }]]
+[{ tag: "full", v: { v: "10", n: 3 } }, { tag: "full", v: { v: "{}", n: 3 } }, { tag: "full", v: { v: "new\nline", n: 1 } }]
+[{ tag: "full", v: { v: "10", n: 3 } }, { tag: "full", v: { v: "10", n: 3 } }]
+[{ tag: "full", v: { v: "10", n: 3 } }, { tag: "full", v: { v: "{}", n: 3 } }, { tag: "full", v: { v: "new\nline", n: 1 } }, { tag: "full", v: { v: "10", n: 3 } }]
+some({ tag: "full", v: { v: "10", n: 3 } })
+[{ tag: "full", v: { v: "new\nline", n: 1 } }, { tag: "full", v: { v: "{}", n: 3 } }, { tag: "full", v: { v: "10", n: 3 } }]
+[]
+[{ tag: "full", v: { v: "{}", n: 3 } }, { tag: "full", v: { v: "{}", n: 3 } }]

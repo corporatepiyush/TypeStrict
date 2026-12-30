@@ -1,0 +1,14 @@
+[[{ x: { v: 4, kids: [{ v: 4, kids: [{ v: 1, kids: [] }, { v: 0, kids: [] }] }, { v: 1, kids: [] }] }, k: 1 }], [{ x: { v: 4, kids: [{ v: 8, kids: [] }] }, k: 3 }, { x: { v: 0, kids: [] }, k: 1 }], [{ x: { v: 4, kids: [{ v: 4, kids: [{ v: 1, kids: [] }, { v: 0, kids: [] }] }, { v: 1, kids: [] }] }, k: 1 }]]
+[{"k":1,"x":{"kids":[{"kids":[{"kids":[],"v":1},{"kids":[],"v":0}],"v":4},{"kids":[],"v":1}],"v":4}}]
+[[{"k":1,"x":{"kids":[{"kids":[{"kids":[],"v":1},{"kids":[],"v":0}],"v":4},{"kids":[],"v":1}],"v":4}}],[{"k":3,"x":{"kids":[{"kids":[],"v":8}],"v":4}},{"k":1,"x":{"kids":[],"v":0}}],[{"k":1,"x":{"kids":[{"kids":[{"kids":[],"v":1},{"kids":[],"v":0}],"v":4},{"kids":[],"v":1}],"v":4}}]]
+ok([{ x: { v: 4, kids: [{ v: 4, kids: [{ v: 1, kids: [] }, { v: 0, kids: [] }] }, { v: 1, kids: [] }] }, k: 1 }])
+ok([[{ x: { v: 4, kids: [{ v: 4, kids: [{ v: 1, kids: [] }, { v: 0, kids: [] }] }, { v: 1, kids: [] }] }, k: 1 }], [{ x: { v: 4, kids: [{ v: 8, kids: [] }] }, k: 3 }, { x: { v: 0, kids: [] }, k: 1 }], [{ x: { v: 4, kids: [{ v: 4, kids: [{ v: 1, kids: [] }, { v: 0, kids: [] }] }, { v: 1, kids: [] }] }, k: 1 }]])
+true
+syntax
+[[{ x: { v: 4, kids: [{ v: 4, kids: [{ v: 1, kids: [] }, { v: 0, kids: [] }] }, { v: 1, kids: [] }] }, k: 1 }], [{ x: { v: 4, kids: [{ v: 4, kids: [{ v: 1, kids: [] }, { v: 0, kids: [] }] }, { v: 1, kids: [] }] }, k: 1 }], [{ x: { v: 4, kids: [{ v: 4, kids: [{ v: 1, kids: [] }, { v: 0, kids: [] }] }, { v: 1, kids: [] }] }, k: 1 }]]
+20000
+[{ x: { v: 4, kids: [{ v: 4, kids: [{ v: 1, kids: [] }, { v: 0, kids: [] }] }, { v: 1, kids: [] }] }, k: 1 }]
+[{ x: { v: 4, kids: [{ v: 8, kids: [] }] }, k: 3 }, { x: { v: 0, kids: [] }, k: 1 }]
+2000
+[[{ x: { v: 4, kids: [{ v: 8, kids: [] }] }, k: 3 }, { x: { v: 0, kids: [] }, k: 1 }], [{ x: { v: 4, kids: [{ v: 4, kids: [{ v: 1, kids: [] }, { v: 0, kids: [] }] }, { v: 1, kids: [] }] }, k: 1 }], [{ x: { v: 4, kids: [{ v: 8, kids: [] }] }, k: 3 }, { x: { v: 0, kids: [] }, k: 1 }]]
+[[{ x: { v: 4, kids: [{ v: 4, kids: [{ v: 1, kids: [] }, { v: 0, kids: [] }] }, { v: 1, kids: [] }] }, k: 1 }], [{ x: { v: 4, kids: [{ v: 4, kids: [{ v: 1, kids: [] }, { v: 0, kids: [] }] }, { v: 1, kids: [] }] }, k: 1 }]]

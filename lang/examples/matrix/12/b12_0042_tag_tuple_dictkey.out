@@ -1,0 +1,13 @@
+[{ tag: "full", v: [1, "日本"] }, { tag: "empty" }, { tag: "full", v: [3, ""] }]
+{{ tag: "full", v: [1, "日本"] }: 1, { tag: "full", v: [3, ""] }: 3, { tag: "empty" }: 2}
+3
+some(1)
+[{ tag: "full", v: [1, "日本"] }, { tag: "full", v: [3, ""] }, { tag: "empty" }]
+[{ tag: "full", v: [3, ""] }, { tag: "empty" }]
+some({ tag: "full", v: [1, "日本"] })
+some({ tag: "empty" })
+some({ tag: "empty" })
+some({ tag: "full", v: [3, ""] })
+[{ tag: "full", v: [1, "日本"] }]
+[{ tag: "full", v: [1, "日本"] }, { tag: "full", v: [3, ""] }, { tag: "empty" }]
+132

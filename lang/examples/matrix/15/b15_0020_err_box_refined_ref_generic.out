@@ -1,0 +1,12 @@
+[err({ v: 8, n: 3 }), err({ v: -6, n: 2 }), err({ v: 8, n: 3 })]
+err({ v: 8, n: 3 })
+err({ v: -6, n: 2 })
+err({ v: 8, n: 3 })
+[err({ v: 8, n: 3 }), err({ v: 8, n: 3 })]
+some(err({ v: 8, n: 3 }))
+err({ v: 8, n: 3 })
+err({ v: -6, n: 2 })
+[err({ v: -6, n: 2 }), err({ v: 8, n: 3 })]
+[err({ v: 8, n: 3 }), err({ v: 8, n: 3 })]
+err({ v: 8, n: 3 })
+[err({ v: 8, n: 3 }), err({ v: -6, n: 2 })]

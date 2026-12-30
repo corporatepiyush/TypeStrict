@@ -1,0 +1,13 @@
+version: "2"
+linters:
+  default: none
+  enable: [staticcheck, govet, errcheck, exhaustive, gochecksumtype, exhaustruct, forcetypeassert, gosec]
+  settings:
+    govet:
+      enable: [nilness]
+    errcheck:
+      check-blank: true
+      check-type-assertions: true
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

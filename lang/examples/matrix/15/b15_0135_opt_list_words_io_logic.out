@@ -1,0 +1,12 @@
+[some(["aa"]), some(["aa"]), some(["mm", "mm"])]
+[some(["aa"]), some(["aa"])]
+err(some(["aa"]))
+some(["mm", "mm"])
+err([some(["aa"]), some(["aa"])])
+ok(some(["aa"]))
+5
+err(some(["aa"]))
+ok([some(["aa"])])
+ok([some(["aa"]), some(["aa"])])
+ok([])
+ok([some(["aa"])])

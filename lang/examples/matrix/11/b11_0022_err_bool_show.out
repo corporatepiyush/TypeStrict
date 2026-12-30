@@ -1,0 +1,5 @@
+[ok(7), ok(9), ok(7)]
+ok(7)
+[ok(7), ok(9), ok(7)]
+some(ok(7))
+{ one: ok(9) }

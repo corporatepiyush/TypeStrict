@@ -1,0 +1,20 @@
+type Flat = { n: Int; s: string };
+type TgRecord = { tag: "full"; v: Flat } | { tag: "empty" };
+const keep = (v: TgRecord): TgRecord => v;
+const pick = <A>(first: boolean, x: A, y: A): A => first ? x : y;
+const pair = <A>(x: A, y: A): List<A> => list(x, y);
+const apply = <A, B>(f: (x: A) => B, x: A): B => f(x);
+const twice = <A>(f: (x: A) => A, x: A): A => f(f(x));
+const all = Do(function* () {
+  const a = keep({ tag: "full", v: { n: -3, s: "<a&b>" } });
+  const b = keep({ tag: "empty" });
+  const c = keep({ tag: "full", v: { n: 3, s: "x y" } });
+  yield* print(show(list<TgRecord>(a, b, c)));
+  yield* print(show(pick<TgRecord>(true, a, b)));
+  yield* print(show(pick<TgRecord>(false, a, b)));
+  yield* print(show(pair<TgRecord>(b, c)));
+  yield* print(show(apply<TgRecord, List<TgRecord>>((x) => list<TgRecord>(x, x), a)));
+  yield* print(show(twice<TgRecord>((x) => x, c)));
+  return yield* print(show(pair<TgRecord>(a, b).map((x) => pick<TgRecord>(true, x, c))));
+});
+export const main: Main = all;

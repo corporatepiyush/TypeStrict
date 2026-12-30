@@ -1,0 +1,7 @@
+err({ tag: "big" })
+err({ tag: "big" })
+err("big")
+err({ tag: "big" })
+err([{ tag: "big" }, { tag: "big" }])
+err({ tag: "big" })
+true

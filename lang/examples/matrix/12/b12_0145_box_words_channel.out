@@ -1,0 +1,6 @@
+[{ v: "mm", n: 0 }, { v: "mm", n: 0 }, { v: "aa", n: 0 }]
+some({ v: "mm", n: 0 })
+some({ v: "mm", n: 0 })
+some({ v: "aa", n: 0 })
+none
+some({ v: "mm", n: 0 })

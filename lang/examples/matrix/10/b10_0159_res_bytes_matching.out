@@ -1,0 +1,9 @@
+[ok(bytes()), err("q\"uote"), ok(bytes(7461620921))]
+[ok(bytes()), err("q\"uote"), ok(bytes(7461620921))]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: ok(bytes()) }
+["right", "left"]
+ok(bytes())
+err("q\"uote")
+ok(bytes(7461620921))
+ok(bytes())

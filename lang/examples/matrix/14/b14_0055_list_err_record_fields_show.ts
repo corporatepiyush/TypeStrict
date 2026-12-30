@@ -1,0 +1,26 @@
+const held_ = <T>(x: T): T => x;
+type Flat = { n: Int; s: string };
+type Hold = { v: List<Result<Int, Flat>>; w: List<List<Result<Int, Flat>>>; t: [List<Result<Int, Flat>>, Int]; in_: { q: List<Result<Int, Flat>> } };
+const keep = (v: List<Result<Int, Flat>>): List<Result<Int, Flat>> => v;
+const all = Do(function* () {
+  const a = keep(list<Result<Int, Flat>>(ok<Int, Flat>(8)));
+  const b = keep(list<Result<Int, Flat>>(ok<Int, Flat>(4), ok<Int, Flat>(7), err<Flat, Int>({ n: 3, s: "日本" })));
+  const c = keep(list<Result<Int, Flat>>());
+  const hold: Hold = { v: a, w: list<List<Result<Int, Flat>>>(b), t: [c, 1], in_: { q: a } };
+  yield* print(show(list<List<Result<Int, Flat>>>(a, b, c)));
+  yield* print(show(hold));
+  yield* print(show(field(hold, (h) => h.v).set(c)));
+  yield* print(show(field(hold, (h) => h.w).update((l) => l.concat(l))));
+  yield* print(show(field(hold, (h) => h.t[0]).set(b)));
+  yield* print(show(field(hold, (h) => h.in_.q).update((_) => keep(c))));
+  yield* print(show({ ...hold, v: b }));
+  yield* print(show(hold.in_.q));
+  yield* print(show(hold.t[0]));
+  yield* print(hold === held_({ ...hold, v: a }));
+  yield* print(hold === held_({ ...hold, v: b }));
+  yield* print(show(a));
+  yield* print(show(list<List<Result<Int, Flat>>>(a, b, c)));
+  yield* print(show(some<List<Result<Int, Flat>>>(a)));
+  return yield* print(show({ one: b }));
+});
+export const main: Main = all;

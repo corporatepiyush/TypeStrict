@@ -1,0 +1,32 @@
+[{ tag: "full", v: ok(4) }, { tag: "full", v: ok(2) }, { tag: "full", v: ok(4) }]
+[{ tag: "full", v: ok(4) }, { tag: "full", v: ok(2) }, { tag: "full", v: ok(4) }]
+some({ tag: "full", v: ok(2) })
+none
+[{ tag: "full", v: ok(4) }, { tag: "full", v: ok(2) }, { tag: "full", v: ok(4) }]
+[{ tag: "full", v: ok(4) }, { tag: "full", v: ok(4) }]
+[{ tag: "full", v: ok(4) }, { tag: "full", v: ok(2) }, { tag: "full", v: ok(4) }, { tag: "full", v: ok(4) }]
+[{ tag: "full", v: ok(4) }, { tag: "full", v: ok(2) }, { tag: "full", v: ok(4) }]
+[{ tag: "full", v: ok(4) }, { tag: "full", v: ok(4) }, { tag: "full", v: ok(4) }]
+[[{ tag: "full", v: ok(4) }, { tag: "full", v: ok(2) }], [{ tag: "full", v: ok(4) }]]
+[{ first: { tag: "full", v: ok(4) }, second: 1 }, { first: { tag: "full", v: ok(2) }, second: 2 }]
+[{ tag: "full", v: ok(4) }, { tag: "full", v: ok(2) }, { tag: "full", v: ok(4) }]
+6
+[{ tag: "full", v: ok(4) }, { tag: "full", v: ok(2) }, { tag: "full", v: ok(4) }]
+some({ tag: "full", v: ok(4) })
+some({ tag: "full", v: ok(4) })
+[{ tag: "full", v: ok(2) }]
+[{ tag: "full", v: ok(4) }, { tag: "full", v: ok(2) }]
+[{ tag: "full", v: ok(4) }, { tag: "full", v: ok(2) }, { tag: "full", v: ok(4) }]
+[{ tag: "full", v: ok(4) }, { tag: "full", v: ok(2) }, { tag: "full", v: ok(4) }]
+{ tag: "cons", head: { tag: "full", v: ok(4) }, tail: [{ tag: "full", v: ok(2) }, { tag: "full", v: ok(4) }] }
+{ tag: "full", v: ok(4) }
+{ v: { tag: "full", v: ok(4) }, w: [{ tag: "full", v: ok(2) }], t: [{ tag: "full", v: ok(4) }, 1], in_: { q: { tag: "full", v: ok(4) } } }
+{ v: { tag: "full", v: ok(4) }, w: [{ tag: "full", v: ok(2) }], t: [{ tag: "full", v: ok(4) }, 1], in_: { q: { tag: "full", v: ok(4) } } }
+{ v: { tag: "full", v: ok(4) }, w: [{ tag: "full", v: ok(2) }, { tag: "full", v: ok(2) }], t: [{ tag: "full", v: ok(4) }, 1], in_: { q: { tag: "full", v: ok(4) } } }
+{ v: { tag: "full", v: ok(4) }, w: [{ tag: "full", v: ok(2) }], t: [{ tag: "full", v: ok(2) }, 1], in_: { q: { tag: "full", v: ok(4) } } }
+{ v: { tag: "full", v: ok(4) }, w: [{ tag: "full", v: ok(2) }], t: [{ tag: "full", v: ok(4) }, 1], in_: { q: { tag: "full", v: ok(4) } } }
+{ v: { tag: "full", v: ok(2) }, w: [{ tag: "full", v: ok(2) }], t: [{ tag: "full", v: ok(4) }, 1], in_: { q: { tag: "full", v: ok(4) } } }
+{ tag: "full", v: ok(4) }
+{ tag: "full", v: ok(4) }
+true
+false

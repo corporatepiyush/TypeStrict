@@ -1,0 +1,27 @@
+const keep = (v: Result<Int, Refined<Int, "Even">>): Result<Int, Refined<Int, "Even">> => v;
+const all = Do(function* () {
+  const a = keep(ok<Int, Refined<Int, "Even">>(1));
+  const b = keep(ok<Int, Refined<Int, "Even">>(3));
+  const c = keep(ok<Int, Refined<Int, "Even">>(1));
+  const q1 = Do(function* () { const x = yield* ok<Result<Int, Refined<Int, "Even">>, string>(a); const y = yield* ok<Result<Int, Refined<Int, "Even">>, string>(b); return list<Result<Int, Refined<Int, "Even">>>(x, y); });
+  const q2 = Do(function* () { const x = yield* ok<Int, Result<Int, Refined<Int, "Even">>>(1); const y = yield* err<Result<Int, Refined<Int, "Even">>, Int>(c); return x + y; });
+  const q3 = Do(function* () { const x = yield* some<Result<Int, Refined<Int, "Even">>>(a); const y = yield* some<Result<Int, Refined<Int, "Even">>>(c); return list<Result<Int, Refined<Int, "Even">>>(y, x); });
+  const q4 = Do(function* () { const x = yield* some<Result<Int, Refined<Int, "Even">>>(a); const y = yield* none<Result<Int, Refined<Int, "Even">>>(); return list<Result<Int, Refined<Int, "Even">>>(y, x); });
+  yield* print(show(list<Result<Int, Refined<Int, "Even">>>(a, b, c)));
+  yield* print(show(q1));
+  yield* print(show(q2));
+  yield* print(show(q3));
+  yield* print(show(q4));
+  yield* print(show(collect(list(ok<Result<Int, Refined<Int, "Even">>, string>(a), ok<Result<Int, Refined<Int, "Even">>, string>(b)))));
+  yield* print(show(collect(list(ok<Result<Int, Refined<Int, "Even">>, string>(a), err<string, Result<Int, Refined<Int, "Even">>>("e1"), err<string, Result<Int, Refined<Int, "Even">>>("e2")))));
+  yield* print(show(somes(list(some<Result<Int, Refined<Int, "Even">>>(a), none<Result<Int, Refined<Int, "Even">>>(), some<Result<Int, Refined<Int, "Even">>>(c)))));
+  yield* print(show(validate({ p: ok<Result<Int, Refined<Int, "Even">>, string>(a), q: ok<Result<Int, Refined<Int, "Even">>, string>(b) })));
+  yield* print(show(validate({ p: ok<Result<Int, Refined<Int, "Even">>, string>(a), q: err<string, Result<Int, Refined<Int, "Even">>>("bad"), r: err<string, Int>("worse") })));
+  yield* print(show(validate({ p: err<Result<Int, Refined<Int, "Even">>, Int>(b), q: err<Result<Int, Refined<Int, "Even">>, Int>(c) })));
+  yield* print(show(ok<Result<Int, Refined<Int, "Even">>, string>(a).map((v) => list<Result<Int, Refined<Int, "Even">>>(v)).andThen((l) => ok<Int, string>(l.len()))));
+  yield* print(show(err<Result<Int, Refined<Int, "Even">>, Int>(a).mapError((e) => list<Result<Int, Refined<Int, "Even">>>(e))));
+  yield* print(show(some<Result<Int, Refined<Int, "Even">>>(a).map((v) => list<Result<Int, Refined<Int, "Even">>>(v, v)).orElse(list<Result<Int, Refined<Int, "Even">>>())));
+  yield* print(show(none<Result<Int, Refined<Int, "Even">>>().orElse(b)));
+  return yield* print(show(some<Result<Int, Refined<Int, "Even">>>(c).andThen((v) => some<Result<Int, Refined<Int, "Even">>>(v))));
+});
+export const main: Main = all;

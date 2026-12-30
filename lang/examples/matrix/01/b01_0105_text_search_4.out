@@ -1,0 +1,40 @@
+false
+false
+false
+-1
+["  padded  "]
+"  padded  "
+true
+false
+false
+false
+-1
+["  padded  "]
+"  padded  "
+true
+false
+false
+false
+-1
+["  padded  "]
+"  padded  "
+true
+true
+false
+false
+3
+["  p", "dded  "]
+"  p_dded  "
+true
+false
+false
+false
+-1
+["  padded  "]
+"  padded  "
+true
+true
+true
+true
+0
+[" ", " ", "p", "a", "d", "d", "e", "d", " ", " "]

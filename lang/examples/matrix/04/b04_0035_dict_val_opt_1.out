@@ -1,0 +1,9 @@
+{4: none}
+some(none)
+none
+1
+[some(none)]
+true
+[{4: none}, {4: none}]
+some({4: none})
+{4: none}

@@ -1,0 +1,28 @@
+const held_ = <T>(x: T): T => x;
+import { allOf, anyOf, fresh, known, same, solve } from "std/logic";
+type RcBool = { x: boolean; k: Int };
+type Hold = { v: [RcBool, Int]; w: List<[RcBool, Int]>; t: [[RcBool, Int], Int]; in_: { q: [RcBool, Int] } };
+const keep = (v: [RcBool, Int]): [RcBool, Int] => v;
+const sc = schema<[RcBool, Int]>();
+const all = Do(function* () {
+  const a = keep([{ x: true, k: 3 }, 0]);
+  const b = keep([{ x: false, k: 2 }, 0]);
+  const c = keep([{ x: false, k: 1 }, 3]);
+  const hold: Hold = { v: a, w: list<[RcBool, Int]>(b), t: [c, 1], in_: { q: a } };
+  yield* print(show(list<[RcBool, Int]>(a, b, c)));
+  yield* print(show(hold));
+  yield* print(show(field(hold, (h) => h.v).set(c)));
+  yield* print(show(field(hold, (h) => h.w).update((l) => l.concat(l))));
+  yield* print(show(field(hold, (h) => h.t[0]).set(b)));
+  yield* print(show(field(hold, (h) => h.in_.q).update((_) => keep(c))));
+  yield* print(show({ ...hold, v: b }));
+  yield* print(show(hold.in_.q));
+  yield* print(show(hold.t[0]));
+  yield* print(hold === held_({ ...hold, v: a }));
+  yield* print(hold === held_({ ...hold, v: b }));
+  yield* print(show(solve(sc, 3, 100, (q) => same(q, known(sc, a)))));
+  yield* print(show(solve(sc, 3, 100, (q) => anyOf(same(q, known(sc, a)), same(q, known(sc, b))))));
+  yield* print(show(solve(sc, 3, 100, (q) => allOf(same(q, known(sc, a)), same(q, known(sc, c))))));
+  return yield* print(show(solve(sc, 3, 100, (q) => fresh<[RcBool, Int]>((m) => allOf(same(m, known(sc, b)), same(q, m))))));
+});
+export const main: Main = all;

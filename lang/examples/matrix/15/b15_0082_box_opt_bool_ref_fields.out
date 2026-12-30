@@ -1,0 +1,16 @@
+[{ v: none, n: 1 }, { v: none, n: 2 }, { v: some(false), n: 3 }]
+{ v: none, n: 1 }
+{ v: none, n: 2 }
+{ v: some(false), n: 3 }
+[{ v: some(false), n: 3 }, { v: none, n: 1 }]
+some({ v: none, n: 1 })
+{ v: { v: none, n: 1 }, w: [{ v: none, n: 2 }], t: [{ v: some(false), n: 3 }, 1], in_: { q: { v: none, n: 1 } } }
+{ v: { v: some(false), n: 3 }, w: [{ v: none, n: 2 }], t: [{ v: some(false), n: 3 }, 1], in_: { q: { v: none, n: 1 } } }
+{ v: { v: none, n: 1 }, w: [{ v: none, n: 2 }, { v: none, n: 2 }], t: [{ v: some(false), n: 3 }, 1], in_: { q: { v: none, n: 1 } } }
+{ v: { v: none, n: 1 }, w: [{ v: none, n: 2 }], t: [{ v: none, n: 2 }, 1], in_: { q: { v: none, n: 1 } } }
+{ v: { v: none, n: 1 }, w: [{ v: none, n: 2 }], t: [{ v: some(false), n: 3 }, 1], in_: { q: { v: some(false), n: 3 } } }
+{ v: { v: none, n: 2 }, w: [{ v: none, n: 2 }], t: [{ v: some(false), n: 3 }, 1], in_: { q: { v: none, n: 1 } } }
+{ v: none, n: 1 }
+{ v: some(false), n: 3 }
+true
+false

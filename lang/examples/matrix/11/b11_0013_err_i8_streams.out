@@ -1,0 +1,12 @@
+[err(-3), err(0), ok(4)]
+[err(-3), err(0), ok(4)]
+[[err(-3)], [err(0)], [ok(4)]]
+[err(0)]
+[[err(-3)], [err(-3), err(0)], [err(-3), err(0), ok(4)]]
+[err(-3), err(0), ok(4)]
+[err(-3), err(-3)]
+[err(-3), err(0), ok(4), err(-3)]
+some(err(-3))
+[ok(4), err(0), err(-3)]
+[]
+[err(0), err(0)]

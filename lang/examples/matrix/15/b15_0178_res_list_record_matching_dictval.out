@@ -1,0 +1,18 @@
+[err("é😀"), ok([{ n: -3, s: "a" }, { n: -2, s: "back\\slash" }, { n: 3, s: "<a&b>" }]), err("é😀")]
+[err("é😀"), ok([{ n: -3, s: "a" }, { n: -2, s: "back\\slash" }, { n: 3, s: "<a&b>" }]), err("é😀")]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: err("é😀") }
+false
+["right", "left"]
+err("é😀")
+ok([{ n: -3, s: "a" }, { n: -2, s: "back\\slash" }, { n: 3, s: "<a&b>" }])
+err("é😀")
+err("é😀")
+{1: ok([{ n: -3, s: "a" }, { n: -2, s: "back\\slash" }, { n: 3, s: "<a&b>" }]), 2: err("é😀"), 3: err("é😀")}
+some(err("é😀"))
+none
+{1: ok([{ n: -3, s: "a" }, { n: -2, s: "back\\slash" }, { n: 3, s: "<a&b>" }]), 3: err("é😀")}
+some(err("é😀"))
+[some(ok([{ n: -3, s: "a" }, { n: -2, s: "back\\slash" }, { n: 3, s: "<a&b>" }])), some(err("é😀")), some(err("é😀"))]
+[ok([{ n: -3, s: "a" }, { n: -2, s: "back\\slash" }, { n: 3, s: "<a&b>" }]), err("é😀"), err("é😀")]
+true

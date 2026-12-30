@@ -1,0 +1,6 @@
+[{-1: { tag: "num", n: -2 }, 5: { tag: "nil" }, 8: { tag: "str", s: "9" }}, {-4: { tag: "num", n: 2 }, 13: { tag: "nil" }}, {-3: { tag: "nil" }, 0: { tag: "num", n: 2 }, 17: { tag: "str", s: "a" }}]
+{-1: { tag: "num", n: -2 }, 5: { tag: "nil" }, 8: { tag: "str", s: "9" }}
+{-4: { tag: "num", n: 2 }, 13: { tag: "nil" }}
+{-3: { tag: "nil" }, 0: { tag: "num", n: 2 }, 17: { tag: "str", s: "a" }}
+[{-3: { tag: "nil" }, 0: { tag: "num", n: 2 }, 17: { tag: "str", s: "a" }}, {-1: { tag: "num", n: -2 }, 5: { tag: "nil" }, 8: { tag: "str", s: "9" }}]
+some({-1: { tag: "num", n: -2 }, 5: { tag: "nil" }, 8: { tag: "str", s: "9" }})

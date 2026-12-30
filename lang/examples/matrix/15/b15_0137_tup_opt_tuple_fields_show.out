@@ -1,0 +1,15 @@
+[[none, 1], [none, 3], [none, 1]]
+{ v: [none, 1], w: [[none, 3]], t: [[none, 1], 1], in_: { q: [none, 1] } }
+{ v: [none, 1], w: [[none, 3]], t: [[none, 1], 1], in_: { q: [none, 1] } }
+{ v: [none, 1], w: [[none, 3], [none, 3]], t: [[none, 1], 1], in_: { q: [none, 1] } }
+{ v: [none, 1], w: [[none, 3]], t: [[none, 3], 1], in_: { q: [none, 1] } }
+{ v: [none, 1], w: [[none, 3]], t: [[none, 1], 1], in_: { q: [none, 1] } }
+{ v: [none, 3], w: [[none, 3]], t: [[none, 1], 1], in_: { q: [none, 1] } }
+[none, 1]
+[none, 1]
+true
+false
+[none, 1]
+[[none, 1], [none, 3], [none, 1]]
+some([none, 1])
+{ one: [none, 3] }

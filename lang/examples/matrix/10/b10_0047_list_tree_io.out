@@ -1,0 +1,8 @@
+[[{ v: 3, kids: [{ v: 5, kids: [{ v: 1, kids: [] }] }] }, { v: 9, kids: [] }], [], [{ v: 3, kids: [{ v: 5, kids: [{ v: 1, kids: [] }] }] }, { v: 9, kids: [] }]]
+[[], [{ v: 3, kids: [{ v: 5, kids: [{ v: 1, kids: [] }] }] }, { v: 9, kids: [] }]]
+err([])
+[{ v: 3, kids: [{ v: 5, kids: [{ v: 1, kids: [] }] }] }, { v: 9, kids: [] }]
+err([[{ v: 3, kids: [{ v: 5, kids: [{ v: 1, kids: [] }] }] }, { v: 9, kids: [] }], [{ v: 3, kids: [{ v: 5, kids: [{ v: 1, kids: [] }] }] }, { v: 9, kids: [] }]])
+ok([])
+5
+err([{ v: 3, kids: [{ v: 5, kids: [{ v: 1, kids: [] }] }] }, { v: 9, kids: [] }])

@@ -1,0 +1,32 @@
+[ok(5), err([unit, 2]), ok(5)]
+[ok(5), err([unit, 2]), ok(5)]
+some(err([unit, 2]))
+none
+[ok(5), err([unit, 2]), ok(5)]
+[ok(5), ok(5)]
+[ok(5), err([unit, 2]), ok(5), ok(5)]
+[ok(5), err([unit, 2]), ok(5)]
+[ok(5), ok(5), ok(5)]
+[[ok(5), err([unit, 2])], [ok(5)]]
+[{ first: ok(5), second: 1 }, { first: err([unit, 2]), second: 2 }]
+[ok(5), err([unit, 2]), ok(5)]
+6
+[ok(5), err([unit, 2]), ok(5)]
+some(ok(5))
+some(ok(5))
+[err([unit, 2])]
+[ok(5), err([unit, 2])]
+[ok(5), err([unit, 2]), ok(5)]
+[ok(5), err([unit, 2]), ok(5)]
+{ tag: "cons", head: ok(5), tail: [err([unit, 2]), ok(5)] }
+ok(5)
+{ v: ok(5), w: [err([unit, 2])], t: [ok(5), 1], in_: { q: ok(5) } }
+{ v: ok(5), w: [err([unit, 2])], t: [ok(5), 1], in_: { q: ok(5) } }
+{ v: ok(5), w: [err([unit, 2]), err([unit, 2])], t: [ok(5), 1], in_: { q: ok(5) } }
+{ v: ok(5), w: [err([unit, 2])], t: [err([unit, 2]), 1], in_: { q: ok(5) } }
+{ v: ok(5), w: [err([unit, 2])], t: [ok(5), 1], in_: { q: ok(5) } }
+{ v: err([unit, 2]), w: [err([unit, 2])], t: [ok(5), 1], in_: { q: ok(5) } }
+ok(5)
+ok(5)
+true
+false

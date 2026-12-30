@@ -1,0 +1,9 @@
+ok({ f0: [3], f1: 9223372036854775807, f2: 6, f3: [] })
+ok({ f0: [3], f1: 9223372036854775807, f2: 6, f3: [] })
+{"f0":[3],"f1":9223372036854775807,"f2":6,"f3":[]}
+err({ tag: "syntax" })
+err({ tag: "wrongType", field: "" })
+err({ tag: "syntax" })
+err({ tag: "missing", field: "f0" })
+err({ tag: "unexpected", field: "zz" })
+err({ tag: "wrongType", field: "f0" })

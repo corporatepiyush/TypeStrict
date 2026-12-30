@@ -1,0 +1,10 @@
+5
+[none, none, some(2), some(3), some(0)]
+none
+some(none)
+some(some(2))
+some(some(0))
+none
+none
+none
+some(0)

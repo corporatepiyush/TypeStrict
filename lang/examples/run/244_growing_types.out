@@ -1,0 +1,1 @@
+1 10 [{ next: none, v: 1 }, { next: none, v: 5 }, { next: some({ next: none, v: 0 }), v: 1 }] true false

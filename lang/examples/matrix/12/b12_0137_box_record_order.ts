@@ -1,0 +1,23 @@
+type Flat = { n: Int; s: string };
+type Box<T> = { v: T; n: Int };
+const keep = (v: Box<Flat>): Box<Flat> => v;
+const all = Do(function* () {
+  const a = keep({ v: { n: 1, s: "<a&b>" }, n: 0 });
+  const b = keep({ v: { n: -3, s: "" }, n: 2 });
+  const c = keep({ v: { n: -2, s: "10" }, n: 1 });
+  const oxs = list<Box<Flat>>(a, b, c, a);
+  const ord = derive<Box<Flat>>();
+  yield* print(show(list<Box<Flat>>(a, b, c)));
+  yield* print(show(oxs.sortBy(ord)));
+  yield* print(show(oxs.sorted()));
+  yield* print(show(oxs.unique()));
+  yield* print(show(oxs.unique(ord)));
+  yield* print(show(nonEmpty<Box<Flat>>(a, b, c).max(ord)));
+  yield* print(show(nonEmpty<Box<Flat>>(a, b, c).min(ord)));
+  yield* print(show(oxs.groupBy((v) => v).keys()));
+  yield* print(oxs.groupBy((v) => v).size());
+  yield* print(ord.compare(a, b).tag);
+  yield* print(ord.equals(a, c));
+  return yield* print(ord.show(b));
+});
+export const main: Main = all;

@@ -1,0 +1,12 @@
+[err("a"), err("bee"), ok(6)]
+[err("a"), err("bee"), ok(6)]
+[[err("a")], [err("bee")], [ok(6)]]
+[err("bee")]
+[[err("a")], [err("a"), err("bee")], [err("a"), err("bee"), ok(6)]]
+[err("a"), err("bee"), ok(6)]
+[err("a"), err("a")]
+[err("a"), err("bee"), ok(6), err("a")]
+some(err("a"))
+[ok(6), err("bee"), err("a")]
+[]
+[err("bee"), err("bee")]

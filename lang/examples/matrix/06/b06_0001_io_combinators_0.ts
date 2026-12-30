@@ -1,0 +1,20 @@
+type Bad = { tag: "bad"; n: Int };
+const step = (n: Int): IO<Int, Bad, never> => n >= 0 ? pure(n) : fail({ tag: "bad", n });
+export const main: Main = Do(function* () {
+const a = yield* step(5).attempt();
+const b = yield* step(5).map((x) => x * 2).attempt();
+const c = yield* step(5).recover((e) => pure(e.n * 100));
+const d = yield* step(5).mapError((e) => `E${e.n}`).attempt();
+const e = yield* step(5).andThen((x) => step(x + 7)).attempt();
+const f = yield* step(5).recover((e) => fail({ tag: "bad", n: e.n - 1 })).attempt();
+const g = yield* step(5).recover((_) => print("recovering").map((_) => 0));
+const h = yield* step(5).attempt().map((r) => r.map((x) => x));
+  yield* print(show(a));
+  yield* print(show(b));
+  yield* print(c);
+  yield* print(show(d));
+  yield* print(show(e));
+  yield* print(show(f));
+  yield* print(g);
+  return yield* print(show(h));
+});

@@ -1,0 +1,38 @@
+false
+false
+false
+-1
+["back\\slash"]
+"back\\slash"
+true
+true
+true
+true
+0
+["b", "a", "c", "k", "\\", "s", "l", "a", "s", "h"]
+true
+false
+false
+6
+["back\\s", "ash"]
+"back\\s_ash"
+true
+false
+false
+false
+-1
+["back\\slash"]
+"back\\slash"
+true
+false
+false
+false
+-1
+["back\\slash"]
+"back\\slash"
+true
+true
+true
+true
+0
+["b", "a", "c", "k", "\\", "s", "l", "a", "s", "h"]

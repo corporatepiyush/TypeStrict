@@ -1,0 +1,16 @@
+[some({3: unit, 12: unit, 18: unit}), some({16: unit}), some({3: unit, 12: unit, 18: unit})]
+[some({3: unit, 12: unit, 18: unit}), some({3: unit, 12: unit, 18: unit}), some({3: unit, 12: unit, 18: unit})]
+20000
+some({3: unit, 12: unit, 18: unit})
+some({16: unit})
+2000
+[some({16: unit}), some({3: unit, 12: unit, 18: unit}), some({16: unit})]
+[some({3: unit, 12: unit, 18: unit}), some({3: unit, 12: unit, 18: unit})]
+{1: some({16: unit}), 2: some({3: unit, 12: unit, 18: unit}), 3: some({3: unit, 12: unit, 18: unit})}
+some(some({3: unit, 12: unit, 18: unit}))
+none
+{1: some({16: unit}), 3: some({3: unit, 12: unit, 18: unit})}
+some(some({3: unit, 12: unit, 18: unit}))
+[some(some({16: unit})), some(some({3: unit, 12: unit, 18: unit})), some(some({3: unit, 12: unit, 18: unit}))]
+[some({16: unit}), some({3: unit, 12: unit, 18: unit}), some({3: unit, 12: unit, 18: unit})]
+true

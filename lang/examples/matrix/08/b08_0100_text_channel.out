@@ -1,0 +1,6 @@
+["x y", "new\nline", "bee"]
+some("x y")
+some("new\nline")
+some("bee")
+none
+some("new\nline")

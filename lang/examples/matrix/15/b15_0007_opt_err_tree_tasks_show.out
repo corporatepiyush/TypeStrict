@@ -1,0 +1,11 @@
+[some(err({ v: 6, kids: [{ v: 1, kids: [{ v: 1, kids: [] }] }, { v: 8, kids: [{ v: 1, kids: [] }, { v: 7, kids: [] }] }] })), some(ok(2)), some(ok(8))]
+[some(err({ v: 6, kids: [{ v: 1, kids: [{ v: 1, kids: [] }] }, { v: 8, kids: [{ v: 1, kids: [] }, { v: 7, kids: [] }] }] })), some(ok(2)), some(ok(8))]
+[[some(ok(8))], [some(ok(2))]]
+{ first: some(err({ v: 6, kids: [{ v: 1, kids: [{ v: 1, kids: [] }] }, { v: 8, kids: [{ v: 1, kids: [] }, { v: 7, kids: [] }] }] })), second: some(ok(2)) }
+{ u: some(ok(8)), w: 1 }
+[some(err({ v: 6, kids: [{ v: 1, kids: [{ v: 1, kids: [] }] }, { v: 8, kids: [{ v: 1, kids: [] }, { v: 7, kids: [] }] }] })), some(ok(2))]
+some(some(ok(8)))
+some(err({ v: 6, kids: [{ v: 1, kids: [{ v: 1, kids: [] }] }, { v: 8, kids: [{ v: 1, kids: [] }, { v: 7, kids: [] }] }] }))
+[some(err({ v: 6, kids: [{ v: 1, kids: [{ v: 1, kids: [] }] }, { v: 8, kids: [{ v: 1, kids: [] }, { v: 7, kids: [] }] }] })), some(ok(2)), some(ok(8))]
+some(some(err({ v: 6, kids: [{ v: 1, kids: [{ v: 1, kids: [] }] }, { v: 8, kids: [{ v: 1, kids: [] }, { v: 7, kids: [] }] }] })))
+{ one: some(ok(2)) }

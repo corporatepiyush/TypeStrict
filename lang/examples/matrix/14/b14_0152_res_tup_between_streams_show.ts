@@ -1,0 +1,24 @@
+const keep = (v: Result<[Between<0, 9>, Int], string>): Result<[Between<0, 9>, Int], string> => v;
+const all = Do(function* () {
+  const a = keep(ok<[Between<0, 9>, Int], string>([4, 2]));
+  const b = keep(ok<[Between<0, 9>, Int], string>([7, 3]));
+  const c = keep(ok<[Between<0, 9>, Int], string>([1, 3]));
+  const st = stream(list<Result<[Between<0, 9>, Int], string>>(a, b, c));
+  yield* print(show(list<Result<[Between<0, 9>, Int], string>>(a, b, c)));
+  yield* print(show(st.toList()));
+  yield* print(show(st.map((v) => list<Result<[Between<0, 9>, Int], string>>(v)).toList()));
+  yield* print(show(st.drop(1).take(1).toList()));
+  yield* print(show(st.scan(list<Result<[Between<0, 9>, Int], string>>(), (acc, v) => acc.concat(list<Result<[Between<0, 9>, Int], string>>(v))).toList()));
+  yield* print(show(st.zip(countFrom(0)).map((z) => z.first).toList()));
+  yield* print(show(iterate(a, (v) => v).take(2).toList()));
+  yield* print(show(st.append(st.take(1)).toList()));
+  yield* print(show(st.find((_) => true)));
+  yield* print(show(st.fold(list<Result<[Between<0, 9>, Int], string>>(), (acc, v) => list<Result<[Between<0, 9>, Int], string>>(v).concat(acc))));
+  yield* print(show(st.filter((_) => true).takeWhile((_) => false).toList()));
+  yield* print(show(unfold(0, (n) => n < 2 ? some({ item: keep(b), next: n + 1 }) : none()).take(5).toList()));
+  yield* print(show(a));
+  yield* print(show(list<Result<[Between<0, 9>, Int], string>>(a, b, c)));
+  yield* print(show(some<Result<[Between<0, 9>, Int], string>>(a)));
+  return yield* print(show({ one: b }));
+});
+export const main: Main = all;

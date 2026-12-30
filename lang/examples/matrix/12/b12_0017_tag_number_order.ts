@@ -1,0 +1,22 @@
+type TgNumber = { tag: "full"; v: number } | { tag: "empty" };
+const keep = (v: TgNumber): TgNumber => v;
+const all = Do(function* () {
+  const a = keep({ tag: "full", v: -2.5 });
+  const b = keep({ tag: "empty" });
+  const c = keep({ tag: "full", v: -2.5 });
+  const oxs = list<TgNumber>(a, b, c, a);
+  const ord = derive<TgNumber>();
+  yield* print(show(list<TgNumber>(a, b, c)));
+  yield* print(show(oxs.sortBy(ord)));
+  yield* print(show(oxs.sorted()));
+  yield* print(show(oxs.unique()));
+  yield* print(show(oxs.unique(ord)));
+  yield* print(show(nonEmpty<TgNumber>(a, b, c).max(ord)));
+  yield* print(show(nonEmpty<TgNumber>(a, b, c).min(ord)));
+  yield* print(show(oxs.groupBy((v) => v).keys()));
+  yield* print(oxs.groupBy((v) => v).size());
+  yield* print(ord.compare(a, b).tag);
+  yield* print(ord.equals(a, c));
+  return yield* print(ord.show(b));
+});
+export const main: Main = all;

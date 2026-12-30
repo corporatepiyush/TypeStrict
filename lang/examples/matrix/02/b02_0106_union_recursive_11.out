@@ -1,0 +1,6 @@
+-1
+-(-(-(-(-1))))
+{ tag: "lit", n: -1 }
+-1
+false
+{ tag: "neg", e: { tag: "neg", e: { tag: "neg", e: { tag: "neg", e: { tag: "lit", n: -1 } } } } }

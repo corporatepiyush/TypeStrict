@@ -1,0 +1,9 @@
+ok({ f0: 2, f1: 9, f2: [["a", "a"], ["a", "a"]], f3: false })
+ok({ f0: 2, f1: 9, f2: [["a", "a"], ["a", "a"]], f3: false })
+{"f0":2,"f1":9,"f2":[["a","a"],["a","a"]],"f3":false}
+err({ tag: "syntax" })
+err({ tag: "wrongType", field: "" })
+err({ tag: "syntax" })
+err({ tag: "missing", field: "f3" })
+err({ tag: "unexpected", field: "zz" })
+err({ tag: "wrongType", field: "f3" })

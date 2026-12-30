@@ -1,0 +1,13 @@
+[[], [], [{ v: 4, kids: [{ v: 1, kids: [] }, { v: 8, kids: [{ v: 2, kids: [] }, { v: 8, kids: [] }] }] }, { v: 2, kids: [{ v: 5, kids: [{ v: 4, kids: [] }] }] }, { v: 4, kids: [{ v: 1, kids: [] }, { v: 2, kids: [] }] }]]
+{[]: 2, [{ v: 4, kids: [{ v: 1, kids: [] }, { v: 8, kids: [{ v: 2, kids: [] }, { v: 8, kids: [] }] }] }, { v: 2, kids: [{ v: 5, kids: [{ v: 4, kids: [] }] }] }, { v: 4, kids: [{ v: 1, kids: [] }, { v: 2, kids: [] }] }]: 3}
+2
+some(2)
+[[], [{ v: 4, kids: [{ v: 1, kids: [] }, { v: 8, kids: [{ v: 2, kids: [] }, { v: 8, kids: [] }] }] }, { v: 2, kids: [{ v: 5, kids: [{ v: 4, kids: [] }] }] }, { v: 4, kids: [{ v: 1, kids: [] }, { v: 2, kids: [] }] }]]
+[[{ v: 4, kids: [{ v: 1, kids: [] }, { v: 8, kids: [{ v: 2, kids: [] }, { v: 8, kids: [] }] }] }, { v: 2, kids: [{ v: 5, kids: [{ v: 4, kids: [] }] }] }, { v: 4, kids: [{ v: 1, kids: [] }, { v: 2, kids: [] }] }]]
+some([])
+some([{ v: 4, kids: [{ v: 1, kids: [] }, { v: 8, kids: [{ v: 2, kids: [] }, { v: 8, kids: [] }] }] }, { v: 2, kids: [{ v: 5, kids: [{ v: 4, kids: [] }] }] }, { v: 4, kids: [{ v: 1, kids: [] }, { v: 2, kids: [] }] }])
+some([])
+some([{ v: 4, kids: [{ v: 1, kids: [] }, { v: 8, kids: [{ v: 2, kids: [] }, { v: 8, kids: [] }] }] }, { v: 2, kids: [{ v: 5, kids: [{ v: 4, kids: [] }] }] }, { v: 4, kids: [{ v: 1, kids: [] }, { v: 2, kids: [] }] }])
+[[]]
+[[], [{ v: 4, kids: [{ v: 1, kids: [] }, { v: 8, kids: [{ v: 2, kids: [] }, { v: 8, kids: [] }] }] }, { v: 2, kids: [{ v: 5, kids: [{ v: 4, kids: [] }] }] }, { v: 4, kids: [{ v: 1, kids: [] }, { v: 2, kids: [] }] }]]
+23

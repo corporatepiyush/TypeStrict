@@ -1,0 +1,27 @@
+[{ v: { v: unit, n: 2 }, n: 0 }, { v: { v: unit, n: 2 }, n: 0 }, { v: { v: unit, n: 2 }, n: 0 }]
+some({ v: { v: unit, n: 2 }, n: 0 })
+some({ v: { v: unit, n: 2 }, n: 0 })
+some({ v: { v: unit, n: 2 }, n: 0 })
+none
+some({ v: { v: unit, n: 2 }, n: 0 })
+[{ v: { v: unit, n: 2 }, n: 0 }, { v: { v: unit, n: 2 }, n: 0 }, { v: { v: unit, n: 2 }, n: 0 }]
+some({ v: { v: unit, n: 2 }, n: 0 })
+none
+[{ v: { v: unit, n: 2 }, n: 0 }, { v: { v: unit, n: 2 }, n: 0 }, { v: { v: unit, n: 2 }, n: 0 }]
+[{ v: { v: unit, n: 2 }, n: 0 }, { v: { v: unit, n: 2 }, n: 0 }]
+[{ v: { v: unit, n: 2 }, n: 0 }, { v: { v: unit, n: 2 }, n: 0 }, { v: { v: unit, n: 2 }, n: 0 }, { v: { v: unit, n: 2 }, n: 0 }]
+[{ v: { v: unit, n: 2 }, n: 0 }, { v: { v: unit, n: 2 }, n: 0 }, { v: { v: unit, n: 2 }, n: 0 }]
+[{ v: { v: unit, n: 2 }, n: 0 }, { v: { v: unit, n: 2 }, n: 0 }, { v: { v: unit, n: 2 }, n: 0 }]
+[[{ v: { v: unit, n: 2 }, n: 0 }, { v: { v: unit, n: 2 }, n: 0 }], [{ v: { v: unit, n: 2 }, n: 0 }]]
+[{ first: { v: { v: unit, n: 2 }, n: 0 }, second: 1 }, { first: { v: { v: unit, n: 2 }, n: 0 }, second: 2 }]
+[{ v: { v: unit, n: 2 }, n: 0 }, { v: { v: unit, n: 2 }, n: 0 }, { v: { v: unit, n: 2 }, n: 0 }]
+6
+[{ v: { v: unit, n: 2 }, n: 0 }, { v: { v: unit, n: 2 }, n: 0 }, { v: { v: unit, n: 2 }, n: 0 }]
+some({ v: { v: unit, n: 2 }, n: 0 })
+some({ v: { v: unit, n: 2 }, n: 0 })
+[{ v: { v: unit, n: 2 }, n: 0 }]
+[{ v: { v: unit, n: 2 }, n: 0 }, { v: { v: unit, n: 2 }, n: 0 }]
+[{ v: { v: unit, n: 2 }, n: 0 }, { v: { v: unit, n: 2 }, n: 0 }, { v: { v: unit, n: 2 }, n: 0 }]
+[{ v: { v: unit, n: 2 }, n: 0 }, { v: { v: unit, n: 2 }, n: 0 }, { v: { v: unit, n: 2 }, n: 0 }]
+{ tag: "cons", head: { v: { v: unit, n: 2 }, n: 0 }, tail: [{ v: { v: unit, n: 2 }, n: 0 }, { v: { v: unit, n: 2 }, n: 0 }] }
+{ v: { v: unit, n: 2 }, n: 0 }

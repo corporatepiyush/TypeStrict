@@ -1,0 +1,21 @@
+type RcBytes = { x: Bytes; k: Int };
+const keep = (v: RcBytes): RcBytes => v;
+const all = Do(function* () {
+  const a = keep({ x: utf8("x y"), k: 3 });
+  const b = keep({ x: utf8("<a&b>"), k: 0 });
+  const c = keep({ x: utf8("é😀"), k: 0 });
+  const st = stream(list<RcBytes>(a, b, c));
+  yield* print(show(list<RcBytes>(a, b, c)));
+  yield* print(show(st.toList()));
+  yield* print(show(st.map((v) => list<RcBytes>(v)).toList()));
+  yield* print(show(st.drop(1).take(1).toList()));
+  yield* print(show(st.scan(list<RcBytes>(), (acc, v) => acc.concat(list<RcBytes>(v))).toList()));
+  yield* print(show(st.zip(countFrom(0)).map((z) => z.first).toList()));
+  yield* print(show(iterate(a, (v) => v).take(2).toList()));
+  yield* print(show(st.append(st.take(1)).toList()));
+  yield* print(show(st.find((_) => true)));
+  yield* print(show(st.fold(list<RcBytes>(), (acc, v) => list<RcBytes>(v).concat(acc))));
+  yield* print(show(st.filter((_) => true).takeWhile((_) => false).toList()));
+  return yield* print(show(unfold(0, (n) => n < 2 ? some({ item: keep(b), next: n + 1 }) : none()).take(5).toList()));
+});
+export const main: Main = all;

@@ -1,0 +1,25 @@
+{{ tag: "z", n: 1 }: 1, { tag: "z", n: 4 }: 2}
+2
+[{ tag: "z", n: 1 }, { tag: "z", n: 4 }]
+some({ tag: "z", n: 1 })
+some({ tag: "z", n: 4 })
+some(2)
+some({ tag: "z", n: 4 })
+some({ tag: "z", n: 4 })
+{{ tag: "z", n: 1 }: 1}
+{{ tag: "z", n: 1 }: 1, { tag: "z", n: 4 }: -1}
+none
+some({ tag: "z", n: 4 })
+none
+{{ tag: "z", n: 1 }: 1, { tag: "z", n: 4 }: 2}
+{{ tag: "z", n: 1 }: 1, { tag: "z", n: 4 }: 2, { tag: "a" }: -1}
+none
+some({ tag: "z", n: 4 })
+none
+{{ tag: "z", n: 1 }: 1, { tag: "z", n: 4 }: 2}
+{{ tag: "z", n: 1 }: 1, { tag: "z", n: 4 }: 2, { tag: "a" }: -1}
+[]
+58
+"{ tag: \"z\", n: 1 }:1;{ tag: \"z\", n: 4 }:2;"
+true
+{{ tag: "z", n: 1 }: 1, { tag: "z", n: 4 }: 2}

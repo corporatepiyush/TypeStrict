@@ -1,0 +1,11 @@
+[ok({ n: -1, s: "<a&b>" }), err("back\\slash"), ok({ n: 1, s: "tab\t!" })]
+{ v: ok({ n: -1, s: "<a&b>" }), w: [err("back\\slash")], t: [ok({ n: 1, s: "tab\t!" }), 1], in_: { q: ok({ n: -1, s: "<a&b>" }) } }
+{ v: ok({ n: 1, s: "tab\t!" }), w: [err("back\\slash")], t: [ok({ n: 1, s: "tab\t!" }), 1], in_: { q: ok({ n: -1, s: "<a&b>" }) } }
+{ v: ok({ n: -1, s: "<a&b>" }), w: [err("back\\slash"), err("back\\slash")], t: [ok({ n: 1, s: "tab\t!" }), 1], in_: { q: ok({ n: -1, s: "<a&b>" }) } }
+{ v: ok({ n: -1, s: "<a&b>" }), w: [err("back\\slash")], t: [err("back\\slash"), 1], in_: { q: ok({ n: -1, s: "<a&b>" }) } }
+{ v: ok({ n: -1, s: "<a&b>" }), w: [err("back\\slash")], t: [ok({ n: 1, s: "tab\t!" }), 1], in_: { q: ok({ n: 1, s: "tab\t!" }) } }
+{ v: err("back\\slash"), w: [err("back\\slash")], t: [ok({ n: 1, s: "tab\t!" }), 1], in_: { q: ok({ n: -1, s: "<a&b>" }) } }
+ok({ n: -1, s: "<a&b>" })
+ok({ n: 1, s: "tab\t!" })
+true
+false

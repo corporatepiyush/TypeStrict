@@ -1,0 +1,13 @@
+[ok(some(bytes(61))), err("é😀"), ok(some(bytes(c3a9f09f9880)))]
+[ok(some(bytes(61))), ok(some(bytes(61))), ok(some(bytes(61)))]
+20000
+ok(some(bytes(c3a9f09f9880)))
+err("é😀")
+[ok(some(bytes(c3a9f09f9880))), ok(some(bytes(c3a9f09f9880)))]
+[ok(some(bytes(61))), err("é😀"), ok(some(bytes(c3a9f09f9880)))]
+[[ok(some(bytes(61)))], [err("é😀")], [ok(some(bytes(c3a9f09f9880)))]]
+[ok(some(bytes(61))), err("é😀"), ok(some(bytes(c3a9f09f9880)))]
+err("é😀")
+some(ok(some(bytes(c3a9f09f9880))))
+none
+[ok(some(bytes(61))), err("é😀"), ok(some(bytes(c3a9f09f9880)))]

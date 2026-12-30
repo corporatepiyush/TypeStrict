@@ -1,0 +1,27 @@
+type IntOrText = Int | string;
+const keep = (v: Result<Dict<Int, IntOrText>, string>): Result<Dict<Int, IntOrText>, string> => v;
+const rep = (n: Int, x: Result<Dict<Int, IntOrText>, string>, acc: List<Result<Dict<Int, IntOrText>, string>>): List<Result<Dict<Int, IntOrText>, string>> => n === 0 ? acc : rep(n - 1, x, acc.append(x));
+const last_ = (l: List<Result<Dict<Int, IntOrText>, string>>, d: Result<Dict<Int, IntOrText>, string>): Result<Dict<Int, IntOrText>, string> => match(view(l), { nil: () => d, cons: (c) => last_(c.tail, c.head) });
+const all = Do(function* () {
+  const a = keep(ok<Dict<Int, IntOrText>, string>(dict<Int, IntOrText>().set(10, "é😀").set(5, "B").set(4, "B")));
+  const b = keep(ok<Dict<Int, IntOrText>, string>(dict<Int, IntOrText>()));
+  const c = keep(ok<Dict<Int, IntOrText>, string>(dict<Int, IntOrText>()));
+  const dv = dict<Int, Result<Dict<Int, IntOrText>, string>>().set(2, a).set(1, b).set(3, c);
+  yield* print(show(list<Result<Dict<Int, IntOrText>, string>>(a, b, c)));
+  yield* print(show(rep(3, a, list<Result<Dict<Int, IntOrText>, string>>())));
+  yield* print(rep(20000, b, list<Result<Dict<Int, IntOrText>, string>>()).len());
+  yield* print(show(last_(list<Result<Dict<Int, IntOrText>, string>>(a, b, c), a)));
+  yield* print(show(last_(list<Result<Dict<Int, IntOrText>, string>>(), b)));
+  yield* print(show(rep(2000, c, list<Result<Dict<Int, IntOrText>, string>>()).filter((v) => v === c).len()));
+  yield* print(show(generate(3, (i) => i === 1 ? keep(a) : keep(b))));
+  yield* print(show(filled(2, c)));
+  yield* print(show(dv));
+  yield* print(show(dv.get(2)));
+  yield* print(show(dv.get(9)));
+  yield* print(show(dv.remove(2)));
+  yield* print(show(dv.set(2, c).get(2)));
+  yield* print(show(dv.keys().map((n) => dv.get(n))));
+  yield* print(show(dv.fold(list<Result<Dict<Int, IntOrText>, string>>(), (acc, _n, v) => acc.concat(list<Result<Dict<Int, IntOrText>, string>>(v)))));
+  return yield* print(dv === dict<Int, Result<Dict<Int, IntOrText>, string>>().set(1, b).set(2, a).set(3, c));
+});
+export const main: Main = all;

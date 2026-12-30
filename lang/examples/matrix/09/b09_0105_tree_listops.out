@@ -1,0 +1,22 @@
+[{ v: 5, kids: [] }, { v: 2, kids: [{ v: 9, kids: [{ v: 5, kids: [] }, { v: 8, kids: [] }] }, { v: 3, kids: [{ v: 1, kids: [] }] }] }, { v: 5, kids: [] }]
+[{ v: 5, kids: [] }, { v: 2, kids: [{ v: 9, kids: [{ v: 5, kids: [] }, { v: 8, kids: [] }] }, { v: 3, kids: [{ v: 1, kids: [] }] }] }, { v: 5, kids: [] }]
+some({ v: 2, kids: [{ v: 9, kids: [{ v: 5, kids: [] }, { v: 8, kids: [] }] }, { v: 3, kids: [{ v: 1, kids: [] }] }] })
+none
+[{ v: 5, kids: [] }, { v: 2, kids: [{ v: 9, kids: [{ v: 5, kids: [] }, { v: 8, kids: [] }] }, { v: 3, kids: [{ v: 1, kids: [] }] }] }, { v: 5, kids: [] }]
+[{ v: 5, kids: [] }, { v: 5, kids: [] }]
+[{ v: 5, kids: [] }, { v: 2, kids: [{ v: 9, kids: [{ v: 5, kids: [] }, { v: 8, kids: [] }] }, { v: 3, kids: [{ v: 1, kids: [] }] }] }, { v: 5, kids: [] }, { v: 5, kids: [] }]
+[{ v: 5, kids: [] }, { v: 2, kids: [{ v: 9, kids: [{ v: 5, kids: [] }, { v: 8, kids: [] }] }, { v: 3, kids: [{ v: 1, kids: [] }] }] }, { v: 5, kids: [] }]
+[{ v: 5, kids: [] }, { v: 5, kids: [] }, { v: 5, kids: [] }]
+[[{ v: 5, kids: [] }, { v: 2, kids: [{ v: 9, kids: [{ v: 5, kids: [] }, { v: 8, kids: [] }] }, { v: 3, kids: [{ v: 1, kids: [] }] }] }], [{ v: 5, kids: [] }]]
+[{ first: { v: 5, kids: [] }, second: 1 }, { first: { v: 2, kids: [{ v: 9, kids: [{ v: 5, kids: [] }, { v: 8, kids: [] }] }, { v: 3, kids: [{ v: 1, kids: [] }] }] }, second: 2 }]
+[{ v: 5, kids: [] }, { v: 2, kids: [{ v: 9, kids: [{ v: 5, kids: [] }, { v: 8, kids: [] }] }, { v: 3, kids: [{ v: 1, kids: [] }] }] }, { v: 5, kids: [] }]
+6
+[{ v: 5, kids: [] }, { v: 2, kids: [{ v: 9, kids: [{ v: 5, kids: [] }, { v: 8, kids: [] }] }, { v: 3, kids: [{ v: 1, kids: [] }] }] }, { v: 5, kids: [] }]
+some({ v: 5, kids: [] })
+some({ v: 5, kids: [] })
+[{ v: 2, kids: [{ v: 9, kids: [{ v: 5, kids: [] }, { v: 8, kids: [] }] }, { v: 3, kids: [{ v: 1, kids: [] }] }] }]
+[{ v: 5, kids: [] }, { v: 2, kids: [{ v: 9, kids: [{ v: 5, kids: [] }, { v: 8, kids: [] }] }, { v: 3, kids: [{ v: 1, kids: [] }] }] }]
+[{ v: 5, kids: [] }, { v: 2, kids: [{ v: 9, kids: [{ v: 5, kids: [] }, { v: 8, kids: [] }] }, { v: 3, kids: [{ v: 1, kids: [] }] }] }, { v: 5, kids: [] }]
+[{ v: 5, kids: [] }, { v: 2, kids: [{ v: 9, kids: [{ v: 5, kids: [] }, { v: 8, kids: [] }] }, { v: 3, kids: [{ v: 1, kids: [] }] }] }, { v: 5, kids: [] }]
+{ tag: "cons", head: { v: 5, kids: [] }, tail: [{ v: 2, kids: [{ v: 9, kids: [{ v: 5, kids: [] }, { v: 8, kids: [] }] }, { v: 3, kids: [{ v: 1, kids: [] }] }] }, { v: 5, kids: [] }] }
+{ v: 5, kids: [] }

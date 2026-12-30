@@ -1,0 +1,7 @@
+[ok(8), err({ n: 1, s: "back\\slash" }), err({ n: 1, s: "é😀" })]
+ok(8)
+err({ n: 1, s: "back\\slash" })
+[err({ n: 1, s: "back\\slash" }), err({ n: 1, s: "é😀" })]
+[ok(8), ok(8)]
+err({ n: 1, s: "é😀" })
+[ok(8), err({ n: 1, s: "back\\slash" })]

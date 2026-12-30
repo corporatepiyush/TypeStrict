@@ -1,0 +1,9 @@
+[{ tag: "str", s: "tab\t!" }, { tag: "num", n: 3 }, { tag: "num", n: -2 }]
+{1: { tag: "num", n: 3 }, 2: { tag: "str", s: "tab\t!" }, 3: { tag: "num", n: -2 }}
+some({ tag: "str", s: "tab\t!" })
+none
+{1: { tag: "num", n: 3 }, 3: { tag: "num", n: -2 }}
+some({ tag: "num", n: -2 })
+[some({ tag: "num", n: 3 }), some({ tag: "str", s: "tab\t!" }), some({ tag: "num", n: -2 })]
+[{ tag: "num", n: 3 }, { tag: "str", s: "tab\t!" }, { tag: "num", n: -2 }]
+true

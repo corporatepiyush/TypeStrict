@@ -1,0 +1,3 @@
+const next=s=>Number((BigInt(s)*1103515245n+12345n)%2147483648n),pick=(s,r)=>Math.floor(s/256)%r,mix=(h,v)=>(h*131+v)%1000000007;
+const pr=new Map();const q=[];const cmp=(a,b)=>a[0]-b[0]||a[1]-b[1];const lower=x=>{let lo=0,hi=q.length;while(lo<hi){const m=(lo+hi)>>1;cmp(q[m],x)<0?lo=m+1:hi=m;}return lo;};
+let seed=10,seen=0;for(let i=0;i<200000;i++){seed=next(seed);if(Math.floor(seed/8)%4===0&&q.length){const[p,n]=q.shift();pr.delete(n);seen=mix(mix(seen,n),p);}else{const n=pick(seed,5000),p=Math.floor(seed/32)%100000;if(pr.has(n))q.splice(lower([pr.get(n),n]),1);pr.set(n,p);q.splice(lower([p,n]),0,[p,n]);}}console.log(`${q.length} ${seen}`);

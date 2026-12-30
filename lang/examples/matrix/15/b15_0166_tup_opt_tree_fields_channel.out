@@ -1,0 +1,16 @@
+[[none, 0], [some({ v: 7, kids: [] }), 2], [some({ v: 4, kids: [{ v: 9, kids: [] }] }), 1]]
+{ v: [none, 0], w: [[some({ v: 7, kids: [] }), 2]], t: [[some({ v: 4, kids: [{ v: 9, kids: [] }] }), 1], 1], in_: { q: [none, 0] } }
+{ v: [some({ v: 4, kids: [{ v: 9, kids: [] }] }), 1], w: [[some({ v: 7, kids: [] }), 2]], t: [[some({ v: 4, kids: [{ v: 9, kids: [] }] }), 1], 1], in_: { q: [none, 0] } }
+{ v: [none, 0], w: [[some({ v: 7, kids: [] }), 2], [some({ v: 7, kids: [] }), 2]], t: [[some({ v: 4, kids: [{ v: 9, kids: [] }] }), 1], 1], in_: { q: [none, 0] } }
+{ v: [none, 0], w: [[some({ v: 7, kids: [] }), 2]], t: [[some({ v: 7, kids: [] }), 2], 1], in_: { q: [none, 0] } }
+{ v: [none, 0], w: [[some({ v: 7, kids: [] }), 2]], t: [[some({ v: 4, kids: [{ v: 9, kids: [] }] }), 1], 1], in_: { q: [some({ v: 4, kids: [{ v: 9, kids: [] }] }), 1] } }
+{ v: [some({ v: 7, kids: [] }), 2], w: [[some({ v: 7, kids: [] }), 2]], t: [[some({ v: 4, kids: [{ v: 9, kids: [] }] }), 1], 1], in_: { q: [none, 0] } }
+[none, 0]
+[some({ v: 4, kids: [{ v: 9, kids: [] }] }), 1]
+true
+false
+some([none, 0])
+some([some({ v: 7, kids: [] }), 2])
+some([some({ v: 4, kids: [{ v: 9, kids: [] }] }), 1])
+none
+some([some({ v: 7, kids: [] }), 2])

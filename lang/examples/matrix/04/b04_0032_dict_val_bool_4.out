@@ -1,0 +1,9 @@
+{2: true, 3: false, 5: false}
+some(true)
+none
+3
+[some(true), some(false), some(false)]
+true
+[{2: true, 3: false, 5: false}, {2: true, 3: false, 5: false}]
+some({2: true, 3: false, 5: false})
+{2: true, 3: false, 5: false}

@@ -1,0 +1,21 @@
+const held_ = <T>(x: T): T => x;
+type Hold = { v: Result<Between<0, 9>, string>; w: List<Result<Between<0, 9>, string>>; t: [Result<Between<0, 9>, string>, Int]; in_: { q: Result<Between<0, 9>, string> } };
+const keep = (v: Result<Between<0, 9>, string>): Result<Between<0, 9>, string> => v;
+const all = Do(function* () {
+  const a = keep(ok<Between<0, 9>, string>(0));
+  const b = keep(ok<Between<0, 9>, string>(6));
+  const c = keep(ok<Between<0, 9>, string>(4));
+  const hold: Hold = { v: a, w: list<Result<Between<0, 9>, string>>(b), t: [c, 1], in_: { q: a } };
+  yield* print(show(list<Result<Between<0, 9>, string>>(a, b, c)));
+  yield* print(show(hold));
+  yield* print(show(field(hold, (h) => h.v).set(c)));
+  yield* print(show(field(hold, (h) => h.w).update((l) => l.concat(l))));
+  yield* print(show(field(hold, (h) => h.t[0]).set(b)));
+  yield* print(show(field(hold, (h) => h.in_.q).update((_) => keep(c))));
+  yield* print(show({ ...hold, v: b }));
+  yield* print(show(hold.in_.q));
+  yield* print(show(hold.t[0]));
+  yield* print(hold === held_({ ...hold, v: a }));
+  return yield* print(hold === held_({ ...hold, v: b }));
+});
+export const main: Main = all;

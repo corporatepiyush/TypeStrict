@@ -1,0 +1,16 @@
+["q\"uote", 2, "q\"uote"]
+ok(["q\"uote", 2])
+err("q\"uote")
+some(["q\"uote", "q\"uote"])
+none
+ok(["q\"uote", 2])
+err("e1")
+["q\"uote", "q\"uote"]
+ok({ p: "q\"uote", q: 2 })
+err(["bad", "worse"])
+err([2, "q\"uote"])
+ok(1)
+err(["q\"uote"])
+["q\"uote", "q\"uote"]
+2
+some("q\"uote")

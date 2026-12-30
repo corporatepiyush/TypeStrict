@@ -1,0 +1,9 @@
+[{ x: false, k: 3 }, { x: false, k: 0 }, { x: true, k: 3 }]
+{1: { x: false, k: 0 }, 2: { x: false, k: 3 }, 3: { x: true, k: 3 }}
+some({ x: false, k: 3 })
+none
+{1: { x: false, k: 0 }, 3: { x: true, k: 3 }}
+some({ x: true, k: 3 })
+[some({ x: false, k: 0 }), some({ x: false, k: 3 }), some({ x: true, k: 3 })]
+[{ x: false, k: 0 }, { x: false, k: 3 }, { x: true, k: 3 }]
+true

@@ -1,0 +1,20 @@
+const keep = (v: Result<Int, Int>): Result<Int, Int> => v;
+const all = Do(function* () {
+  const a = keep(err<Int, Int>(-1));
+  const b = keep(err<Int, Int>(7));
+  const c = keep(ok<Int, Int>(7));
+  const p1 = yield* parallel(list<Result<Int, Int>>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<Result<Int, Int>>(c, b), (v) => pure(list<Result<Int, Int>>(v)));
+  const p3 = yield* both(pure<Result<Int, Int>>(a), pure<Result<Int, Int>>(b));
+  const p4 = yield* together({ u: pure<Result<Int, Int>>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<Result<Int, Int>>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<Result<Int, Int>>(x, y); }));
+  const p6 = yield* timeout(5000, pure<Result<Int, Int>>(c));
+  yield* print(show(list<Result<Int, Int>>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  return yield* print(show(p6));
+});
+export const main: Main = all;

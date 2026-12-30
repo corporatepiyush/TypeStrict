@@ -1,0 +1,6 @@
+[err(-1), err(-5), err(0)]
+some(err(-1))
+some(err(-5))
+some(err(0))
+none
+some(err(-5))

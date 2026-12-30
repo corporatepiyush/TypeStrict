@@ -1,0 +1,18 @@
+[[{ tag: "full", v: 41 }, 2], [{ tag: "full", v: 18446744073709551615 }, 0], [{ tag: "empty" }, 0]]
+{[{ tag: "full", v: 41 }, 2]: 1, [{ tag: "full", v: 18446744073709551615 }, 0]: 2, [{ tag: "empty" }, 0]: 3}
+3
+some(1)
+[[{ tag: "full", v: 41 }, 2], [{ tag: "full", v: 18446744073709551615 }, 0], [{ tag: "empty" }, 0]]
+[[{ tag: "full", v: 18446744073709551615 }, 0], [{ tag: "empty" }, 0]]
+some([{ tag: "full", v: 41 }, 2])
+some([{ tag: "empty" }, 0])
+some([{ tag: "full", v: 18446744073709551615 }, 0])
+some([{ tag: "empty" }, 0])
+[[{ tag: "full", v: 41 }, 2]]
+[[{ tag: "full", v: 41 }, 2], [{ tag: "full", v: 18446744073709551615 }, 0], [{ tag: "empty" }, 0]]
+123
+some([{ tag: "full", v: 41 }, 2])
+some([{ tag: "full", v: 18446744073709551615 }, 0])
+some([{ tag: "empty" }, 0])
+none
+some([{ tag: "full", v: 18446744073709551615 }, 0])

@@ -1,0 +1,27 @@
+[{ tag: "full", v: { tag: "empty" } }, { tag: "full", v: { tag: "full", v: -2.5 } }, { tag: "full", v: { tag: "empty" } }]
+[{ tag: "full", v: { tag: "full", v: -2.5 } }, { tag: "full", v: { tag: "empty" } }, { tag: "full", v: { tag: "empty" } }, { tag: "full", v: { tag: "empty" } }]
+[{ tag: "full", v: { tag: "full", v: -2.5 } }, { tag: "full", v: { tag: "empty" } }, { tag: "full", v: { tag: "empty" } }, { tag: "full", v: { tag: "empty" } }]
+[{ tag: "full", v: { tag: "full", v: -2.5 } }, { tag: "full", v: { tag: "empty" } }]
+[{ tag: "full", v: { tag: "full", v: -2.5 } }, { tag: "full", v: { tag: "empty" } }]
+{ tag: "full", v: { tag: "empty" } }
+{ tag: "full", v: { tag: "full", v: -2.5 } }
+[{ tag: "full", v: { tag: "full", v: -2.5 } }, { tag: "full", v: { tag: "empty" } }]
+2
+greater
+true
+{ tag: "full", v: { tag: "full", v: -2.5 } }
+ok([{ tag: "full", v: { tag: "empty" } }, { tag: "full", v: { tag: "full", v: -2.5 } }])
+err({ tag: "full", v: { tag: "empty" } })
+some([{ tag: "full", v: { tag: "empty" } }, { tag: "full", v: { tag: "empty" } }])
+none
+ok([{ tag: "full", v: { tag: "empty" } }, { tag: "full", v: { tag: "full", v: -2.5 } }])
+err("e1")
+[{ tag: "full", v: { tag: "empty" } }, { tag: "full", v: { tag: "empty" } }]
+ok({ p: { tag: "full", v: { tag: "empty" } }, q: { tag: "full", v: { tag: "full", v: -2.5 } } })
+err(["bad", "worse"])
+err([{ tag: "full", v: { tag: "full", v: -2.5 } }, { tag: "full", v: { tag: "empty" } }])
+ok(1)
+err([{ tag: "full", v: { tag: "empty" } }])
+[{ tag: "full", v: { tag: "empty" } }, { tag: "full", v: { tag: "empty" } }]
+{ tag: "full", v: { tag: "full", v: -2.5 } }
+some({ tag: "full", v: { tag: "empty" } })

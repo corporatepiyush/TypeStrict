@@ -1,0 +1,5 @@
+[{ x: "zz", k: 0 }, { x: "mm", k: 3 }, { x: "aa", k: 0 }]
+none
+none
+true
+{ x: "zz", k: 0 }

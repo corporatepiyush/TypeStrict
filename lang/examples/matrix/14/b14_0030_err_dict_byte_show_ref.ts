@@ -1,0 +1,25 @@
+const keep = (v: Result<Int, Dict<Int, Byte>>): Result<Int, Dict<Int, Byte>> => v;
+const all = Do(function* () {
+  const a = keep(err<Dict<Int, Byte>, Int>(dict<Int, Byte>().set(17, 33).set(13, 128)));
+  const b = keep(err<Dict<Int, Byte>, Int>(dict<Int, Byte>()));
+  const c = keep(ok<Int, Dict<Int, Byte>>(7));
+  const cell = yield* atomically(ref<Result<Int, Dict<Int, Byte>>>(a));
+  const r1 = yield* atomically(cell.read());
+  yield* atomically(cell.write(b));
+  const r2 = yield* atomically(cell.read());
+  yield* atomically(cell.update((_) => keep(c)));
+  const r3 = yield* atomically(cell.read());
+  const r4 = yield* atomically(Do(function* () { const old = yield* cell.read(); yield* cell.write(a); const now_ = yield* cell.read(); return list<Result<Int, Dict<Int, Byte>>>(old, now_); }));
+  const r5 = yield* atomically(cell.read().map((v) => some<Result<Int, Dict<Int, Byte>>>(v)));
+  yield* print(show(list<Result<Int, Dict<Int, Byte>>>(a, b, c)));
+  yield* print(show(a));
+  yield* print(show(list<Result<Int, Dict<Int, Byte>>>(a, b, c)));
+  yield* print(show(some<Result<Int, Dict<Int, Byte>>>(a)));
+  yield* print(show({ one: b }));
+  yield* print(show(r1));
+  yield* print(show(r2));
+  yield* print(show(r3));
+  yield* print(show(r4));
+  return yield* print(show(r5));
+});
+export const main: Main = all;

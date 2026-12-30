@@ -1,0 +1,21 @@
+[{ x: { v: unit, n: 3 }, k: 2 }, { x: { v: unit, n: 2 }, k: 1 }, { x: { v: unit, n: 0 }, k: 1 }]
+ok([{ x: { v: unit, n: 3 }, k: 2 }, { x: { v: unit, n: 2 }, k: 1 }])
+err({ x: { v: unit, n: 0 }, k: 1 })
+some([{ x: { v: unit, n: 0 }, k: 1 }, { x: { v: unit, n: 3 }, k: 2 }])
+none
+ok([{ x: { v: unit, n: 3 }, k: 2 }, { x: { v: unit, n: 2 }, k: 1 }])
+err("e1")
+[{ x: { v: unit, n: 3 }, k: 2 }, { x: { v: unit, n: 0 }, k: 1 }]
+ok({ p: { x: { v: unit, n: 3 }, k: 2 }, q: { x: { v: unit, n: 2 }, k: 1 } })
+err(["bad", "worse"])
+err([{ x: { v: unit, n: 2 }, k: 1 }, { x: { v: unit, n: 0 }, k: 1 }])
+ok(1)
+err([{ x: { v: unit, n: 3 }, k: 2 }])
+[{ x: { v: unit, n: 3 }, k: 2 }, { x: { v: unit, n: 3 }, k: 2 }]
+{ x: { v: unit, n: 2 }, k: 1 }
+some({ x: { v: unit, n: 0 }, k: 1 })
+some({ x: { v: unit, n: 3 }, k: 2 })
+some({ x: { v: unit, n: 2 }, k: 1 })
+some({ x: { v: unit, n: 0 }, k: 1 })
+none
+some({ x: { v: unit, n: 2 }, k: 1 })

@@ -1,0 +1,20 @@
+export const main: Main = Do(function* () {
+const v0 = dict<Int, Int>().set(1, 1);
+const v1 = v0.set(1, 1);
+const v2 = v0.set(2, 2);
+const v3 = v1.set(4, 3);
+const v4 = v3.set(1, 4);
+const v5 = v4.set(1, 5);
+const v6 = v1.set(4, 6);
+const v7 = v0.set(4, 7);
+const v8 = v7.remove(0);
+  yield* print(show(v0));
+  yield* print(show(v1));
+  yield* print(show(v2));
+  yield* print(show(v3));
+  yield* print(show(v4));
+  yield* print(show(v5));
+  yield* print(show(v6));
+  yield* print(show(v7));
+  return yield* print(show(v8));
+});

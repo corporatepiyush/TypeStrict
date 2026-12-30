@@ -1,0 +1,22 @@
+const held_ = <T>(x: T): T => x;
+type Box<T> = { v: T; n: Int };
+type Hold = { v: Box<Byte>; w: List<Box<Byte>>; t: [Box<Byte>, Int]; in_: { q: Box<Byte> } };
+const keep = (v: Box<Byte>): Box<Byte> => v;
+const all = Do(function* () {
+  const a = keep({ v: 127, n: 1 });
+  const b = keep({ v: 0, n: 1 });
+  const c = keep({ v: 0, n: 3 });
+  const hold: Hold = { v: a, w: list<Box<Byte>>(b), t: [c, 1], in_: { q: a } };
+  yield* print(show(list<Box<Byte>>(a, b, c)));
+  yield* print(show(hold));
+  yield* print(show(field(hold, (h) => h.v).set(c)));
+  yield* print(show(field(hold, (h) => h.w).update((l) => l.concat(l))));
+  yield* print(show(field(hold, (h) => h.t[0]).set(b)));
+  yield* print(show(field(hold, (h) => h.in_.q).update((_) => keep(c))));
+  yield* print(show({ ...hold, v: b }));
+  yield* print(show(hold.in_.q));
+  yield* print(show(hold.t[0]));
+  yield* print(hold === held_({ ...hold, v: a }));
+  return yield* print(hold === held_({ ...hold, v: b }));
+});
+export const main: Main = all;

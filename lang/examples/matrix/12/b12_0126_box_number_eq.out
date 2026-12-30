@@ -1,0 +1,9 @@
+[{ v: 1234567.5, n: 2 }, { v: 1234567.5, n: 0 }, { v: 1234567.5, n: 2 }]
+false
+true
+true
+true
+false
+false
+false
+false

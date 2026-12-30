@@ -1,0 +1,19 @@
+[{ tag: "empty" }, { tag: "empty" }, { tag: "empty" }]
+true
+false
+true
+true
+true
+true
+false
+true
+{ v: { tag: "empty" }, w: [{ tag: "empty" }], t: [{ tag: "empty" }, 1], in_: { q: { tag: "empty" } } }
+{ v: { tag: "empty" }, w: [{ tag: "empty" }], t: [{ tag: "empty" }, 1], in_: { q: { tag: "empty" } } }
+{ v: { tag: "empty" }, w: [{ tag: "empty" }, { tag: "empty" }], t: [{ tag: "empty" }, 1], in_: { q: { tag: "empty" } } }
+{ v: { tag: "empty" }, w: [{ tag: "empty" }], t: [{ tag: "empty" }, 1], in_: { q: { tag: "empty" } } }
+{ v: { tag: "empty" }, w: [{ tag: "empty" }], t: [{ tag: "empty" }, 1], in_: { q: { tag: "empty" } } }
+{ v: { tag: "empty" }, w: [{ tag: "empty" }], t: [{ tag: "empty" }, 1], in_: { q: { tag: "empty" } } }
+{ tag: "empty" }
+{ tag: "empty" }
+true
+true

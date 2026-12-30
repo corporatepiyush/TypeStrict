@@ -1,0 +1,16 @@
+[{ v: { tag: "nil" }, n: 3 }, { v: { tag: "num", n: -1 }, n: 0 }, { v: { tag: "nil" }, n: 3 }]
+ok([{ v: { tag: "nil" }, n: 3 }, { v: { tag: "num", n: -1 }, n: 0 }])
+err({ v: { tag: "nil" }, n: 3 })
+some([{ v: { tag: "nil" }, n: 3 }, { v: { tag: "nil" }, n: 3 }])
+none
+ok([{ v: { tag: "nil" }, n: 3 }, { v: { tag: "num", n: -1 }, n: 0 }])
+err("e1")
+[{ v: { tag: "nil" }, n: 3 }, { v: { tag: "nil" }, n: 3 }]
+ok({ p: { v: { tag: "nil" }, n: 3 }, q: { v: { tag: "num", n: -1 }, n: 0 } })
+err(["bad", "worse"])
+err([{ v: { tag: "num", n: -1 }, n: 0 }, { v: { tag: "nil" }, n: 3 }])
+ok(1)
+err([{ v: { tag: "nil" }, n: 3 }])
+[{ v: { tag: "nil" }, n: 3 }, { v: { tag: "nil" }, n: 3 }]
+{ v: { tag: "num", n: -1 }, n: 0 }
+some({ v: { tag: "nil" }, n: 3 })

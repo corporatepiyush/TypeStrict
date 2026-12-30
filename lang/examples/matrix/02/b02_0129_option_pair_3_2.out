@@ -1,0 +1,9 @@
+some(0)
+some(-1)
+none
+-1
+false
+[some(-1), some(0)]
+[0, -1, 0]
+got 0
+some(some(0))

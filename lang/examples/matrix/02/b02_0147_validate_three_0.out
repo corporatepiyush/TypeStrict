@@ -1,0 +1,2 @@
+err([{ tag: "empty" }, { tag: "young", age: -1 }])
+2 errors

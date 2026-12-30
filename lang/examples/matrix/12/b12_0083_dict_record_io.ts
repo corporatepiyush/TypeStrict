@@ -1,0 +1,25 @@
+type Flat = { n: Int; s: string };
+const keep = (v: Dict<Int, Flat>): Dict<Int, Flat> => v;
+const failing = (v: Dict<Int, Flat>): IO<Int, Dict<Int, Flat>, never> => fail(v);
+const giving = (v: Dict<Int, Flat>): IO<Dict<Int, Flat>, Int, never> => pure(v);
+const all = Do(function* () {
+  const a = keep(dict<Int, Flat>());
+  const b = keep(dict<Int, Flat>().set(-3, { n: 0, s: "q\"uote" }));
+  const c = keep(dict<Int, Flat>());
+  const i1 = yield* pure<Dict<Int, Flat>>(a).map((v) => list<Dict<Int, Flat>>(v, b)).andThen((l) => pure(l.reverse()));
+  const i2 = yield* failing(b).attempt();
+  const i3 = yield* failing(c).map((n) => show(n)).recover((e) => pure(show(e)));
+  const i4 = yield* failing(a).mapError((e) => list<Dict<Int, Flat>>(e, e)).attempt();
+  const i5 = yield* giving(b).attempt();
+  const i6 = yield* failing(a).recover((e) => failing(e)).recover((e) => giving(e).map((_) => 5).recover((n) => pure(n)));
+  const i7 = yield* Do(function* () { const u = yield* giving(a); const w = yield* failing(u); return w; }).attempt();
+  yield* print(show(list<Dict<Int, Flat>>(a, b, c)));
+  yield* print(show(i1));
+  yield* print(show(i2));
+  yield* print(i3);
+  yield* print(show(i4));
+  yield* print(show(i5));
+  yield* print(i6);
+  return yield* print(show(i7));
+});
+export const main: Main = all;

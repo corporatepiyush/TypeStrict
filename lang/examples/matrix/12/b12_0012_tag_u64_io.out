@@ -1,0 +1,8 @@
+[{ tag: "full", v: 9223372036854775808 }, { tag: "empty" }, { tag: "empty" }]
+[{ tag: "empty" }, { tag: "full", v: 9223372036854775808 }]
+err({ tag: "empty" })
+{ tag: "empty" }
+err([{ tag: "full", v: 9223372036854775808 }, { tag: "full", v: 9223372036854775808 }])
+ok({ tag: "empty" })
+5
+err({ tag: "full", v: 9223372036854775808 })

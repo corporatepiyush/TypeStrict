@@ -1,0 +1,22 @@
+[err("<a&b>"), err("é😀"), err("")]
+{ v: err("<a&b>"), w: [err("é😀")], t: [err(""), 1], in_: { q: err("<a&b>") } }
+{ v: err(""), w: [err("é😀")], t: [err(""), 1], in_: { q: err("<a&b>") } }
+{ v: err("<a&b>"), w: [err("é😀"), err("é😀")], t: [err(""), 1], in_: { q: err("<a&b>") } }
+{ v: err("<a&b>"), w: [err("é😀")], t: [err("é😀"), 1], in_: { q: err("<a&b>") } }
+{ v: err("<a&b>"), w: [err("é😀")], t: [err(""), 1], in_: { q: err("") } }
+{ v: err("é😀"), w: [err("é😀")], t: [err(""), 1], in_: { q: err("<a&b>") } }
+err("<a&b>")
+err("")
+true
+false
+[err("<a&b>"), err("é😀"), err("")]
+[[err("<a&b>")], [err("é😀")], [err("")]]
+[err("é😀")]
+[[err("<a&b>")], [err("<a&b>"), err("é😀")], [err("<a&b>"), err("é😀"), err("")]]
+[err("<a&b>"), err("é😀"), err("")]
+[err("<a&b>"), err("<a&b>")]
+[err("<a&b>"), err("é😀"), err(""), err("<a&b>")]
+some(err("<a&b>"))
+[err(""), err("é😀"), err("<a&b>")]
+[]
+[err("é😀"), err("é😀")]

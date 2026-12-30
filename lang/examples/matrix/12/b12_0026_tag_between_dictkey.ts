@@ -1,0 +1,22 @@
+type TgBetween = { tag: "full"; v: Between<0, 9> } | { tag: "empty" };
+const keep = (v: TgBetween): TgBetween => v;
+const all = Do(function* () {
+  const a = keep({ tag: "full", v: 7 });
+  const b = keep({ tag: "empty" });
+  const c = keep({ tag: "full", v: 7 });
+  const dk = dict<TgBetween, Int>(derive<TgBetween>()).set(a, 1).set(b, 2).set(c, 3);
+  yield* print(show(list<TgBetween>(a, b, c)));
+  yield* print(show(dk));
+  yield* print(dk.size());
+  yield* print(show(dk.get(a)));
+  yield* print(show(dk.keys()));
+  yield* print(show(dk.remove(a).keys()));
+  yield* print(show(dk.firstKey()));
+  yield* print(show(dk.lastKey()));
+  yield* print(show(dk.floorKey(b)));
+  yield* print(show(dk.ceilingKey(c)));
+  yield* print(show(dk.keysBetween(a, a)));
+  yield* print(show(dk.fold(list<TgBetween>(), (acc, key, _v) => acc.concat(list<TgBetween>(key)))));
+  return yield* print(dk.fold(0, (t, _k, v) => t * 10 + v));
+});
+export const main: Main = all;

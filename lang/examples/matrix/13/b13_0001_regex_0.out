@@ -1,0 +1,12 @@
+some({ year: 2026, month: 12 })
+some({ year: 2026, month: 12 })
+none
+none
+none
+some({ year: 2026, month: 12 })
+none
+some({ year: 2026, month: 12 })
+none
+none
+none
+some({ year: 1, month: 0 })

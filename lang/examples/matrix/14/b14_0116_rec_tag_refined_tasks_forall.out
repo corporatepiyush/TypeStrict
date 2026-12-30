@@ -1,0 +1,11 @@
+[{ x: { tag: "full", v: 8 }, k: 0 }, { x: { tag: "full", v: 8 }, k: 3 }, { x: { tag: "empty" }, k: 1 }]
+[{ x: { tag: "full", v: 8 }, k: 0 }, { x: { tag: "full", v: 8 }, k: 3 }, { x: { tag: "empty" }, k: 1 }]
+[[{ x: { tag: "empty" }, k: 1 }], [{ x: { tag: "full", v: 8 }, k: 3 }]]
+{ first: { x: { tag: "full", v: 8 }, k: 0 }, second: { x: { tag: "full", v: 8 }, k: 3 } }
+{ u: { x: { tag: "empty" }, k: 1 }, w: 1 }
+[{ x: { tag: "full", v: 8 }, k: 0 }, { x: { tag: "full", v: 8 }, k: 3 }]
+some({ x: { tag: "empty" }, k: 1 })
+none
+none
+true
+{ x: { tag: "full", v: 8 }, k: 0 }

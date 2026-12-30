@@ -1,0 +1,12 @@
+[ok(ok(3)), err("B"), err("<a&b>")]
+[ok(ok(3)), err("B"), err("<a&b>")]
+[[err("<a&b>")], [err("B")]]
+{ first: ok(ok(3)), second: err("B") }
+{ u: err("<a&b>"), w: 1 }
+[ok(ok(3)), err("B")]
+some(err("<a&b>"))
+ok(ok(3))
+err("B")
+err("<a&b>")
+[err("<a&b>"), ok(ok(3))]
+some(ok(ok(3)))

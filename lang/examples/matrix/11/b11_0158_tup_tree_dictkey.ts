@@ -1,0 +1,22 @@
+type Tree = { v: Int; kids: List<Tree> };
+const keep = (v: [Tree, Int]): [Tree, Int] => v;
+const all = Do(function* () {
+  const a = keep([{ v: 5, kids: list<Tree>() }, 3]);
+  const b = keep([{ v: 8, kids: list<Tree>() }, 1]);
+  const c = keep([{ v: 2, kids: list<Tree>({ v: 8, kids: list<Tree>({ v: 1, kids: list<Tree>() }) }) }, 1]);
+  const dk = dict<[Tree, Int], Int>(derive<[Tree, Int]>()).set(a, 1).set(b, 2).set(c, 3);
+  yield* print(show(list<[Tree, Int]>(a, b, c)));
+  yield* print(show(dk));
+  yield* print(dk.size());
+  yield* print(show(dk.get(a)));
+  yield* print(show(dk.keys()));
+  yield* print(show(dk.remove(a).keys()));
+  yield* print(show(dk.firstKey()));
+  yield* print(show(dk.lastKey()));
+  yield* print(show(dk.floorKey(b)));
+  yield* print(show(dk.ceilingKey(c)));
+  yield* print(show(dk.keysBetween(a, a)));
+  yield* print(show(dk.fold(list<[Tree, Int]>(), (acc, key, _v) => acc.concat(list<[Tree, Int]>(key)))));
+  return yield* print(dk.fold(0, (t, _k, v) => t * 10 + v));
+});
+export const main: Main = all;

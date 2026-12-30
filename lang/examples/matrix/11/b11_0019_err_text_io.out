@@ -1,0 +1,8 @@
+[err(""), err("10"), err("")]
+[err("10"), err("")]
+err(err("10"))
+err("")
+err([err(""), err("")])
+ok(err("10"))
+5
+err(err(""))

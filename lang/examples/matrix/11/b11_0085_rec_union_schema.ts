@@ -1,0 +1,20 @@
+type Un = { tag: "num"; n: Int } | { tag: "str"; s: string } | { tag: "nil" };
+type RcUnion = { x: Un; k: Int };
+const keep = (v: RcUnion): RcUnion => v;
+const sc = schema<RcUnion>();
+const scl = schema<List<RcUnion>>();
+const back = (s: string): Result<RcUnion, DecodeError> => sc.decode(untrustedOf(utf8(s)));
+const backl = (s: string): Result<List<RcUnion>, DecodeError> => scl.decode(untrustedOf(utf8(s)));
+const all = Do(function* () {
+  const a = keep({ x: { tag: "num", n: 2 }, k: 0 });
+  const b = keep({ x: { tag: "nil" }, k: 1 });
+  const c = keep({ x: { tag: "str", s: "x y" }, k: 0 });
+  yield* print(show(list<RcUnion>(a, b, c)));
+  yield* print(sc.encode(a));
+  yield* print(scl.encode(list<RcUnion>(a, b, c)));
+  yield* print(show(back(sc.encode(a))));
+  yield* print(show(backl(scl.encode(list<RcUnion>(a, b, c)))));
+  yield* print(match(back(sc.encode(b)), { ok: (r) => r.value === b, err: (_) => false }));
+  return yield* print(match(back("{"), { ok: (_) => "ok", err: (e) => e.error.tag }));
+});
+export const main: Main = all;

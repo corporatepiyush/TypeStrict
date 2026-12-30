@@ -1,0 +1,14 @@
+[[{ v: { tag: "nil" }, n: 0 }, 2], [{ v: { tag: "nil" }, n: 1 }, 0], [{ v: { tag: "nil" }, n: 0 }, 2]]
+[{ v: { tag: "nil" }, n: 0 }, 2]
+[[{ v: { tag: "nil" }, n: 0 }, 2], [{ v: { tag: "nil" }, n: 1 }, 0], [{ v: { tag: "nil" }, n: 0 }, 2]]
+some([{ v: { tag: "nil" }, n: 0 }, 2])
+{ one: [{ v: { tag: "nil" }, n: 1 }, 0] }
+[[{ v: { tag: "nil" }, n: 0 }, 2], [{ v: { tag: "nil" }, n: 1 }, 0], [{ v: { tag: "nil" }, n: 0 }, 2]]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: [{ v: { tag: "nil" }, n: 0 }, 2] }
+false
+["right", "left"]
+[{ v: { tag: "nil" }, n: 0 }, 2]
+[{ v: { tag: "nil" }, n: 1 }, 0]
+[{ v: { tag: "nil" }, n: 0 }, 2]
+[{ v: { tag: "nil" }, n: 0 }, 2]

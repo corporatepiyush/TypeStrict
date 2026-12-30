@@ -1,0 +1,6 @@
+[{ n: -1, s: "é😀" }, { n: -2, s: "x y" }, { n: -2, s: "new\nline" }]
+some({ n: -1, s: "é😀" })
+some({ n: -2, s: "x y" })
+some({ n: -2, s: "new\nline" })
+none
+some({ n: -2, s: "x y" })

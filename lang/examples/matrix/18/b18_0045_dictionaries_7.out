@@ -1,0 +1,9 @@
+{ name: "cy", age: 5 }
+{ name: "cy", age: 5 }
+[{ name: "cy", age: 1 }, { name: "al", age: 2 }, { name: "cy", age: 5 }]
+[{ name: "al", age: 2 }, { name: "cy", age: 1 }, { name: "cy", age: 5 }]
+{ name: "al", age: 2 }
+true
+less
+greater
+true

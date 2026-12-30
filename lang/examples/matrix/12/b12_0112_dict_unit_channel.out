@@ -1,0 +1,6 @@
+[{}, {-4: unit, 9: unit}, {}]
+some({})
+some({-4: unit, 9: unit})
+some({})
+none
+some({-4: unit, 9: unit})

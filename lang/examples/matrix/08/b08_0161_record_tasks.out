@@ -1,0 +1,7 @@
+[{ n: 1, s: "x y" }, { n: -2, s: "back\\slash" }, { n: -3, s: "{}" }]
+[{ n: 1, s: "x y" }, { n: -2, s: "back\\slash" }, { n: -3, s: "{}" }]
+[[{ n: -3, s: "{}" }], [{ n: -2, s: "back\\slash" }]]
+{ first: { n: 1, s: "x y" }, second: { n: -2, s: "back\\slash" } }
+{ u: { n: -3, s: "{}" }, w: 1 }
+[{ n: 1, s: "x y" }, { n: -2, s: "back\\slash" }]
+some({ n: -3, s: "{}" })

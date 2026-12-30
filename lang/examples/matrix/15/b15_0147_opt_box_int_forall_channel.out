@@ -1,0 +1,10 @@
+[some({ v: -2, n: 1 }), some({ v: -3, n: 3 }), some({ v: -2, n: 1 })]
+none
+none
+true
+some({ v: -2, n: 1 })
+some(some({ v: -2, n: 1 }))
+some(some({ v: -3, n: 3 }))
+some(some({ v: -2, n: 1 }))
+none
+some(some({ v: -3, n: 3 }))

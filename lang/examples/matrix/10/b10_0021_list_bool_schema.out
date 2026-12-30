@@ -1,0 +1,7 @@
+[[false], [], [false, true]]
+[false]
+[[false],[],[false,true]]
+ok([false])
+ok([[false], [], [false, true]])
+true
+syntax

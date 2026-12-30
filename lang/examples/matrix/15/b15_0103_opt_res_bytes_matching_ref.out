@@ -1,0 +1,14 @@
+[some(err("<a&b>")), some(ok(bytes(39))), some(ok(bytes(c3a9f09f9880)))]
+[some(err("<a&b>")), some(ok(bytes(39))), some(ok(bytes(c3a9f09f9880)))]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: some(err("<a&b>")) }
+["right", "left"]
+some(err("<a&b>"))
+some(ok(bytes(39)))
+some(ok(bytes(c3a9f09f9880)))
+some(err("<a&b>"))
+some(err("<a&b>"))
+some(ok(bytes(39)))
+some(ok(bytes(c3a9f09f9880)))
+[some(ok(bytes(c3a9f09f9880))), some(err("<a&b>"))]
+some(some(err("<a&b>")))

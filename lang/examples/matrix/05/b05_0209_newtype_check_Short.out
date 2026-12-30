@@ -1,0 +1,12 @@
+some("")
+some("")
+some("ab")
+some("ab")
+none
+none
+some("é😀")
+some("é😀")
+none
+none
+["", "ab", "é😀"]
+true

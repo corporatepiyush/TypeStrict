@@ -1,0 +1,22 @@
+type RcInt = { x: Int; k: Int };
+const keep = (v: RcInt): RcInt => v;
+const all = Do(function* () {
+  const a = keep({ x: 9223372036854775807, k: 0 });
+  const b = keep({ x: 1, k: 3 });
+  const c = keep({ x: -9223372036854775808, k: 2 });
+  const oxs = list<RcInt>(a, b, c, a);
+  const ord = derive<RcInt>();
+  yield* print(show(list<RcInt>(a, b, c)));
+  yield* print(show(oxs.sortBy(ord)));
+  yield* print(show(oxs.sorted()));
+  yield* print(show(oxs.unique()));
+  yield* print(show(oxs.unique(ord)));
+  yield* print(show(nonEmpty<RcInt>(a, b, c).max(ord)));
+  yield* print(show(nonEmpty<RcInt>(a, b, c).min(ord)));
+  yield* print(show(oxs.groupBy((v) => v).keys()));
+  yield* print(oxs.groupBy((v) => v).size());
+  yield* print(ord.compare(a, b).tag);
+  yield* print(ord.equals(a, c));
+  return yield* print(ord.show(b));
+});
+export const main: Main = all;

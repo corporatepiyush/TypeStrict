@@ -1,0 +1,6 @@
+[{ v: 7, kids: [] }, { v: 2, kids: [{ v: 5, kids: [{ v: 1, kids: [] }] }] }, { v: 5, kids: [{ v: 3, kids: [] }] }]
+some({ v: 7, kids: [] })
+some({ v: 2, kids: [{ v: 5, kids: [{ v: 1, kids: [] }] }] })
+some({ v: 5, kids: [{ v: 3, kids: [] }] })
+none
+some({ v: 2, kids: [{ v: 5, kids: [{ v: 1, kids: [] }] }] })

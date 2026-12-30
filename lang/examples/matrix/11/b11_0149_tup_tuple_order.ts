@@ -1,0 +1,21 @@
+const keep = (v: [[Int, string], Int]): [[Int, string], Int] => v;
+const all = Do(function* () {
+  const a = keep([[0, "x y"], 1]);
+  const b = keep([[-3, "x y"], 3]);
+  const c = keep([[0, "x y"], 1]);
+  const oxs = list<[[Int, string], Int]>(a, b, c, a);
+  const ord = derive<[[Int, string], Int]>();
+  yield* print(show(list<[[Int, string], Int]>(a, b, c)));
+  yield* print(show(oxs.sortBy(ord)));
+  yield* print(show(oxs.sorted()));
+  yield* print(show(oxs.unique()));
+  yield* print(show(oxs.unique(ord)));
+  yield* print(show(nonEmpty<[[Int, string], Int]>(a, b, c).max(ord)));
+  yield* print(show(nonEmpty<[[Int, string], Int]>(a, b, c).min(ord)));
+  yield* print(show(oxs.groupBy((v) => v).keys()));
+  yield* print(oxs.groupBy((v) => v).size());
+  yield* print(ord.compare(a, b).tag);
+  yield* print(ord.equals(a, c));
+  return yield* print(ord.show(b));
+});
+export const main: Main = all;

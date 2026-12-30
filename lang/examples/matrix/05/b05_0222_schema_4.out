@@ -1,0 +1,9 @@
+ok({ f0: [1] })
+ok({ f0: [1] })
+{"f0":[1]}
+err({ tag: "syntax" })
+err({ tag: "wrongType", field: "" })
+err({ tag: "syntax" })
+err({ tag: "missing", field: "f0" })
+err({ tag: "unexpected", field: "zz" })
+err({ tag: "wrongType", field: "f0" })

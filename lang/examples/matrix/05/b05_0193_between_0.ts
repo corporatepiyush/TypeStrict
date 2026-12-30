@@ -1,0 +1,22 @@
+export const main: Main = Do(function* () {
+  yield* print(show(between<1, 64>(0)));
+  yield* print(between<1, 64>(0).map((n) => n * 2 + 1).orElse(-77));
+  yield* print(between<1, 64>(0).map((n) => 1000 / n).orElse(-77));
+  yield* print(between<1, 64>(0).map((n) => 1000 % n).orElse(-77));
+  yield* print(show(between<1, 64>(1)));
+  yield* print(between<1, 64>(1).map((n) => n * 2 + 1).orElse(-77));
+  yield* print(between<1, 64>(1).map((n) => 1000 / n).orElse(-77));
+  yield* print(between<1, 64>(1).map((n) => 1000 % n).orElse(-77));
+  yield* print(show(between<1, 64>(32)));
+  yield* print(between<1, 64>(32).map((n) => n * 2 + 1).orElse(-77));
+  yield* print(between<1, 64>(32).map((n) => 1000 / n).orElse(-77));
+  yield* print(between<1, 64>(32).map((n) => 1000 % n).orElse(-77));
+  yield* print(show(between<1, 64>(64)));
+  yield* print(between<1, 64>(64).map((n) => n * 2 + 1).orElse(-77));
+  yield* print(between<1, 64>(64).map((n) => 1000 / n).orElse(-77));
+  yield* print(between<1, 64>(64).map((n) => 1000 % n).orElse(-77));
+  yield* print(show(between<1, 64>(65)));
+  yield* print(between<1, 64>(65).map((n) => n * 2 + 1).orElse(-77));
+  yield* print(between<1, 64>(65).map((n) => 1000 / n).orElse(-77));
+  return yield* print(between<1, 64>(65).map((n) => 1000 % n).orElse(-77));
+});

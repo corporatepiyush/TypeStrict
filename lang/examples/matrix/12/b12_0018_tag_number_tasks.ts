@@ -1,0 +1,21 @@
+type TgNumber = { tag: "full"; v: number } | { tag: "empty" };
+const keep = (v: TgNumber): TgNumber => v;
+const all = Do(function* () {
+  const a = keep({ tag: "full", v: 1234567.5 });
+  const b = keep({ tag: "empty" });
+  const c = keep({ tag: "full", v: 0.125 });
+  const p1 = yield* parallel(list<TgNumber>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<TgNumber>(c, b), (v) => pure(list<TgNumber>(v)));
+  const p3 = yield* both(pure<TgNumber>(a), pure<TgNumber>(b));
+  const p4 = yield* together({ u: pure<TgNumber>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<TgNumber>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<TgNumber>(x, y); }));
+  const p6 = yield* timeout(5000, pure<TgNumber>(c));
+  yield* print(show(list<TgNumber>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  return yield* print(show(p6));
+});
+export const main: Main = all;

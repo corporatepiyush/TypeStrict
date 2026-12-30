@@ -1,0 +1,21 @@
+type Word = "zz" | "aa" | "mm";
+const keep = (v: Result<Word, string>): Result<Word, string> => v;
+const all = Do(function* () {
+  const a = keep(ok<Word, string>("mm"));
+  const b = keep(ok<Word, string>("zz"));
+  const c = keep(ok<Word, string>("aa"));
+  const p1 = yield* parallel(list<Result<Word, string>>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<Result<Word, string>>(c, b), (v) => pure(list<Result<Word, string>>(v)));
+  const p3 = yield* both(pure<Result<Word, string>>(a), pure<Result<Word, string>>(b));
+  const p4 = yield* together({ u: pure<Result<Word, string>>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<Result<Word, string>>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<Result<Word, string>>(x, y); }));
+  const p6 = yield* timeout(5000, pure<Result<Word, string>>(c));
+  yield* print(show(list<Result<Word, string>>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  return yield* print(show(p6));
+});
+export const main: Main = all;

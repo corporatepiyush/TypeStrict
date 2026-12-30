@@ -1,0 +1,8 @@
+[{ x: false, k: 3 }, { x: false, k: 1 }, { x: true, k: 3 }]
+[{ x: false, k: 3 }, { x: false, k: 3 }, { x: false, k: 3 }]
+20000
+{ x: true, k: 3 }
+{ x: false, k: 1 }
+2000
+[{ x: false, k: 1 }, { x: false, k: 3 }, { x: false, k: 1 }]
+[{ x: true, k: 3 }, { x: true, k: 3 }]

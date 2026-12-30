@@ -1,0 +1,2 @@
+after first 1
+err({ tag: "bad", n: -2 }) none err({ tag: "bad", n: -2 })

@@ -1,0 +1,11 @@
+[{}, {7: "x y", 15: "<a&b>", 16: "back\\slash"}, {9: "tab\t!"}]
+{ v: {}, w: [{7: "x y", 15: "<a&b>", 16: "back\\slash"}], t: [{9: "tab\t!"}, 1], in_: { q: {} } }
+{ v: {9: "tab\t!"}, w: [{7: "x y", 15: "<a&b>", 16: "back\\slash"}], t: [{9: "tab\t!"}, 1], in_: { q: {} } }
+{ v: {}, w: [{7: "x y", 15: "<a&b>", 16: "back\\slash"}, {7: "x y", 15: "<a&b>", 16: "back\\slash"}], t: [{9: "tab\t!"}, 1], in_: { q: {} } }
+{ v: {}, w: [{7: "x y", 15: "<a&b>", 16: "back\\slash"}], t: [{7: "x y", 15: "<a&b>", 16: "back\\slash"}, 1], in_: { q: {} } }
+{ v: {}, w: [{7: "x y", 15: "<a&b>", 16: "back\\slash"}], t: [{9: "tab\t!"}, 1], in_: { q: {9: "tab\t!"} } }
+{ v: {7: "x y", 15: "<a&b>", 16: "back\\slash"}, w: [{7: "x y", 15: "<a&b>", 16: "back\\slash"}], t: [{9: "tab\t!"}, 1], in_: { q: {} } }
+{}
+{9: "tab\t!"}
+true
+false

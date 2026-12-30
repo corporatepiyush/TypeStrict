@@ -1,0 +1,21 @@
+type Tree = { v: Int; kids: List<Tree> };
+const keep = (v: Dict<Int, Tree>): Dict<Int, Tree> => v;
+const all = Do(function* () {
+  const a = keep(dict<Int, Tree>().set(9, { v: 5, kids: list<Tree>({ v: 8, kids: list<Tree>({ v: 6, kids: list<Tree>() }, { v: 9, kids: list<Tree>() }) }, { v: 4, kids: list<Tree>({ v: 8, kids: list<Tree>() }) }) }));
+  const b = keep(dict<Int, Tree>().set(17, { v: 4, kids: list<Tree>() }).set(3, { v: 6, kids: list<Tree>({ v: 0, kids: list<Tree>() }) }).set(-4, { v: 4, kids: list<Tree>({ v: 6, kids: list<Tree>({ v: 3, kids: list<Tree>() }) }, { v: 7, kids: list<Tree>({ v: 8, kids: list<Tree>() }, { v: 3, kids: list<Tree>() }) }) }));
+  const c = keep(dict<Int, Tree>().set(19, { v: 9, kids: list<Tree>({ v: 7, kids: list<Tree>() }) }).set(7, { v: 2, kids: list<Tree>({ v: 4, kids: list<Tree>() }) }).set(3, { v: 4, kids: list<Tree>({ v: 5, kids: list<Tree>({ v: 4, kids: list<Tree>() }, { v: 8, kids: list<Tree>() }) }, { v: 5, kids: list<Tree>({ v: 0, kids: list<Tree>() }) }) }));
+  const p1 = yield* parallel(list<Dict<Int, Tree>>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<Dict<Int, Tree>>(c, b), (v) => pure(list<Dict<Int, Tree>>(v)));
+  const p3 = yield* both(pure<Dict<Int, Tree>>(a), pure<Dict<Int, Tree>>(b));
+  const p4 = yield* together({ u: pure<Dict<Int, Tree>>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<Dict<Int, Tree>>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<Dict<Int, Tree>>(x, y); }));
+  const p6 = yield* timeout(5000, pure<Dict<Int, Tree>>(c));
+  yield* print(show(list<Dict<Int, Tree>>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  return yield* print(show(p6));
+});
+export const main: Main = all;

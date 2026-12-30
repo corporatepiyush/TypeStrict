@@ -1,0 +1,20 @@
+import { hoursOf, instantAt, millisOf } from "std/time";
+export const main: Main = Do(function* () {
+const x = hoursOf(3280);
+const y = millisOf(79);
+const t = instantAt(1013962527030);
+  yield* print(x.millis());
+  yield* print(x.seconds());
+  yield* print(x.show());
+  yield* print(x.plus(y).show());
+  yield* print(x.minus(y).millis());
+  yield* print(x.times(4).show());
+  yield* print(x.isLongerThan(y));
+  yield* print(t.plus(x).epochMillis());
+  yield* print(t.minus(x).epochMillis());
+  yield* print(t.plus(x).since(t).show());
+  yield* print(t.since(t.plus(y)).millis());
+  yield* print(t.isBefore(t.plus(x)));
+  yield* print(t.plus(x).equals(t));
+  return yield* print(t.plus(x).iso());
+});

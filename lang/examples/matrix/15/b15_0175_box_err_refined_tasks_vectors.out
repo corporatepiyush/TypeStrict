@@ -1,0 +1,14 @@
+[{ v: err(-4), n: 1 }, { v: err(-4), n: 2 }, { v: err(-4), n: 1 }]
+[{ v: err(-4), n: 1 }, { v: err(-4), n: 2 }, { v: err(-4), n: 1 }]
+[[{ v: err(-4), n: 1 }], [{ v: err(-4), n: 2 }]]
+{ first: { v: err(-4), n: 1 }, second: { v: err(-4), n: 2 } }
+{ u: { v: err(-4), n: 1 }, w: 1 }
+[{ v: err(-4), n: 1 }, { v: err(-4), n: 2 }]
+some({ v: err(-4), n: 1 })
+[{ v: err(-4), n: 1 }, { v: err(-4), n: 2 }, { v: err(-4), n: 1 }]
+[[{ v: err(-4), n: 1 }], [{ v: err(-4), n: 2 }], [{ v: err(-4), n: 1 }]]
+[{ v: err(-4), n: 1 }, { v: err(-4), n: 2 }, { v: err(-4), n: 1 }]
+{ v: err(-4), n: 2 }
+some({ v: err(-4), n: 1 })
+none
+[{ v: err(-4), n: 1 }, { v: err(-4), n: 2 }, { v: err(-4), n: 1 }]

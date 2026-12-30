@@ -1,0 +1,16 @@
+[{ tag: "full", v: "日本" }, { tag: "full", v: "10" }, { tag: "empty" }]
+ok([{ tag: "full", v: "日本" }, { tag: "full", v: "10" }])
+err({ tag: "empty" })
+some([{ tag: "empty" }, { tag: "full", v: "日本" }])
+none
+ok([{ tag: "full", v: "日本" }, { tag: "full", v: "10" }])
+err("e1")
+[{ tag: "full", v: "日本" }, { tag: "empty" }]
+ok({ p: { tag: "full", v: "日本" }, q: { tag: "full", v: "10" } })
+err(["bad", "worse"])
+err([{ tag: "full", v: "10" }, { tag: "empty" }])
+ok(1)
+err([{ tag: "full", v: "日本" }])
+[{ tag: "full", v: "日本" }, { tag: "full", v: "日本" }]
+{ tag: "full", v: "10" }
+some({ tag: "empty" })

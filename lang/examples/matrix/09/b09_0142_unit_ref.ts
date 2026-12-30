@@ -1,0 +1,21 @@
+const keep = (v: Unit): Unit => v;
+const all = Do(function* () {
+  const a = keep(unit);
+  const b = keep(unit);
+  const c = keep(unit);
+  const cell = yield* atomically(ref<Unit>(a));
+  const r1 = yield* atomically(cell.read());
+  yield* atomically(cell.write(b));
+  const r2 = yield* atomically(cell.read());
+  yield* atomically(cell.update((_) => keep(c)));
+  const r3 = yield* atomically(cell.read());
+  const r4 = yield* atomically(Do(function* () { const old = yield* cell.read(); yield* cell.write(a); const now_ = yield* cell.read(); return list<Unit>(old, now_); }));
+  const r5 = yield* atomically(cell.read().map((v) => some<Unit>(v)));
+  yield* print(show(list<Unit>(a, b, c)));
+  yield* print(show(r1));
+  yield* print(show(r2));
+  yield* print(show(r3));
+  yield* print(show(r4));
+  return yield* print(show(r5));
+});
+export const main: Main = all;

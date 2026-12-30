@@ -1,0 +1,25 @@
+{{ a: 1, b: false }: 4, { a: 1, b: true }: 1, { a: 3, b: false }: 7, { a: 3, b: true }: 6}
+4
+[{ a: 1, b: false }, { a: 1, b: true }, { a: 3, b: false }, { a: 3, b: true }]
+some({ a: 1, b: false })
+some({ a: 3, b: true })
+some(7)
+some({ a: 3, b: false })
+some({ a: 3, b: false })
+{{ a: 1, b: false }: 4, { a: 1, b: true }: 1, { a: 3, b: true }: 6}
+{{ a: 1, b: false }: 4, { a: 1, b: true }: 1, { a: 3, b: false }: -1, { a: 3, b: true }: 6}
+some(1)
+some({ a: 1, b: true })
+some({ a: 1, b: true })
+{{ a: 1, b: false }: 4, { a: 3, b: false }: 7, { a: 3, b: true }: 6}
+{{ a: 1, b: false }: 4, { a: 1, b: true }: -1, { a: 3, b: false }: 7, { a: 3, b: true }: 6}
+none
+some({ a: 1, b: true })
+some({ a: 3, b: false })
+{{ a: 1, b: false }: 4, { a: 1, b: true }: 1, { a: 3, b: false }: 7, { a: 3, b: true }: 6}
+{{ a: 1, b: false }: 4, { a: 1, b: true }: 1, { a: 2, b: false }: -1, { a: 3, b: false }: 7, { a: 3, b: true }: 6}
+[{ a: 1, b: true }]
+3877
+"{ a: 1, b: false }:4;{ a: 1, b: true }:1;{ a: 3, b: false }:7;{ a: 3, b: true }:6;"
+true
+{{ a: 1, b: false }: 4, { a: 1, b: true }: 1, { a: 3, b: false }: 7, { a: 3, b: true }: 6}

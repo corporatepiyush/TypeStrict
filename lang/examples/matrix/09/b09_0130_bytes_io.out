@@ -1,0 +1,8 @@
+[bytes(6e65770a6c696e65), bytes(), bytes(6e65770a6c696e65)]
+[bytes(), bytes(6e65770a6c696e65)]
+err(bytes())
+bytes(6e65770a6c696e65)
+err([bytes(6e65770a6c696e65), bytes(6e65770a6c696e65)])
+ok(bytes())
+5
+err(bytes(6e65770a6c696e65))

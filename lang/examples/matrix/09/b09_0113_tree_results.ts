@@ -1,0 +1,28 @@
+type Tree = { v: Int; kids: List<Tree> };
+const keep = (v: Tree): Tree => v;
+const all = Do(function* () {
+  const a = keep({ v: 1, kids: list<Tree>({ v: 6, kids: list<Tree>({ v: 2, kids: list<Tree>() }) }) });
+  const b = keep({ v: 2, kids: list<Tree>() });
+  const c = keep({ v: 4, kids: list<Tree>({ v: 8, kids: list<Tree>() }) });
+  const q1 = Do(function* () { const x = yield* ok<Tree, string>(a); const y = yield* ok<Tree, string>(b); return list<Tree>(x, y); });
+  const q2 = Do(function* () { const x = yield* ok<Int, Tree>(1); const y = yield* err<Tree, Int>(c); return x + y; });
+  const q3 = Do(function* () { const x = yield* some<Tree>(a); const y = yield* some<Tree>(c); return list<Tree>(y, x); });
+  const q4 = Do(function* () { const x = yield* some<Tree>(a); const y = yield* none<Tree>(); return list<Tree>(y, x); });
+  yield* print(show(list<Tree>(a, b, c)));
+  yield* print(show(q1));
+  yield* print(show(q2));
+  yield* print(show(q3));
+  yield* print(show(q4));
+  yield* print(show(collect(list(ok<Tree, string>(a), ok<Tree, string>(b)))));
+  yield* print(show(collect(list(ok<Tree, string>(a), err<string, Tree>("e1"), err<string, Tree>("e2")))));
+  yield* print(show(somes(list(some<Tree>(a), none<Tree>(), some<Tree>(c)))));
+  yield* print(show(validate({ p: ok<Tree, string>(a), q: ok<Tree, string>(b) })));
+  yield* print(show(validate({ p: ok<Tree, string>(a), q: err<string, Tree>("bad"), r: err<string, Int>("worse") })));
+  yield* print(show(validate({ p: err<Tree, Int>(b), q: err<Tree, Int>(c) })));
+  yield* print(show(ok<Tree, string>(a).map((v) => list<Tree>(v)).andThen((l) => ok<Int, string>(l.len()))));
+  yield* print(show(err<Tree, Int>(a).mapError((e) => list<Tree>(e))));
+  yield* print(show(some<Tree>(a).map((v) => list<Tree>(v, v)).orElse(list<Tree>())));
+  yield* print(show(none<Tree>().orElse(b)));
+  return yield* print(show(some<Tree>(c).andThen((v) => some<Tree>(v))));
+});
+export const main: Main = all;

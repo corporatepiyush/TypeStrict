@@ -1,0 +1,22 @@
+const keep = (v: Option<List<Between<0, 9>>>): Option<List<Between<0, 9>>> => v;
+const sc = schema<Option<List<Between<0, 9>>>>();
+const scl = schema<List<Option<List<Between<0, 9>>>>>();
+const back = (s: string): Result<Option<List<Between<0, 9>>>, DecodeError> => sc.decode(untrustedOf(utf8(s)));
+const backl = (s: string): Result<List<Option<List<Between<0, 9>>>>, DecodeError> => scl.decode(untrustedOf(utf8(s)));
+const all = Do(function* () {
+  const a = keep(some<List<Between<0, 9>>>(list<Between<0, 9>>(2, 9)));
+  const b = keep(none<List<Between<0, 9>>>());
+  const c = keep(some<List<Between<0, 9>>>(list<Between<0, 9>>(8)));
+  yield* print(show(list<Option<List<Between<0, 9>>>>(a, b, c)));
+  yield* print(sc.encode(a));
+  yield* print(scl.encode(list<Option<List<Between<0, 9>>>>(a, b, c)));
+  yield* print(show(back(sc.encode(a))));
+  yield* print(show(backl(scl.encode(list<Option<List<Between<0, 9>>>>(a, b, c)))));
+  yield* print(match(back(sc.encode(b)), { ok: (r) => r.value === b, err: (_) => false }));
+  yield* print(match(back("{"), { ok: (_) => "ok", err: (e) => e.error.tag }));
+  yield* print(show(counterexample((v: Option<List<Between<0, 9>>>) => v === v)));
+  yield* print(show(counterexample((v: Option<List<Between<0, 9>>>) => list<Option<List<Between<0, 9>>>>(v).len() === 1)));
+  yield* print(counterexample((v: Option<List<Between<0, 9>>>) => show(v) === show(v)) === none());
+  return yield* print(show(a));
+});
+export const main: Main = all;

@@ -1,0 +1,14 @@
+ok 2 a,bA
+
+ok 0 
+missing items[0].n
+unexpected items[0].x
+wrongType items[1].name
+wrongType items[0].n
+wrongType items[0]
+wrongType items
+duplicate items
+syntax
+wrongType 
+missing items
+ok 0 

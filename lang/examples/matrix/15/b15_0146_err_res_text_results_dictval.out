@@ -1,0 +1,24 @@
+[err(ok("é😀")), err(ok("{}")), err(ok("x y"))]
+ok([err(ok("é😀")), err(ok("{}"))])
+err(err(ok("x y")))
+some([err(ok("x y")), err(ok("é😀"))])
+none
+ok([err(ok("é😀")), err(ok("{}"))])
+err("e1")
+[err(ok("é😀")), err(ok("x y"))]
+ok({ p: err(ok("é😀")), q: err(ok("{}")) })
+err(["bad", "worse"])
+err([err(ok("{}")), err(ok("x y"))])
+ok(1)
+err([err(ok("é😀"))])
+[err(ok("é😀")), err(ok("é😀"))]
+err(ok("{}"))
+some(err(ok("x y")))
+{1: err(ok("{}")), 2: err(ok("é😀")), 3: err(ok("x y"))}
+some(err(ok("é😀")))
+none
+{1: err(ok("{}")), 3: err(ok("x y"))}
+some(err(ok("x y")))
+[some(err(ok("{}"))), some(err(ok("é😀"))), some(err(ok("x y")))]
+[err(ok("{}")), err(ok("é😀")), err(ok("x y"))]
+true

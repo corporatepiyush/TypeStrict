@@ -1,0 +1,17 @@
+[[[{ n: 3, s: "q\"uote" }], 0], [[{ n: -3, s: "bee" }, { n: 2, s: "back\\slash" }, { n: 2, s: "10" }], 2], [[{ n: -3, s: "bee" }], 1]]
+{1: [[{ n: -3, s: "bee" }, { n: 2, s: "back\\slash" }, { n: 2, s: "10" }], 2], 2: [[{ n: 3, s: "q\"uote" }], 0], 3: [[{ n: -3, s: "bee" }], 1]}
+some([[{ n: 3, s: "q\"uote" }], 0])
+none
+{1: [[{ n: -3, s: "bee" }, { n: 2, s: "back\\slash" }, { n: 2, s: "10" }], 2], 3: [[{ n: -3, s: "bee" }], 1]}
+some([[{ n: -3, s: "bee" }], 1])
+[some([[{ n: -3, s: "bee" }, { n: 2, s: "back\\slash" }, { n: 2, s: "10" }], 2]), some([[{ n: 3, s: "q\"uote" }], 0]), some([[{ n: -3, s: "bee" }], 1])]
+[[[{ n: -3, s: "bee" }, { n: 2, s: "back\\slash" }, { n: 2, s: "10" }], 2], [[{ n: 3, s: "q\"uote" }], 0], [[{ n: -3, s: "bee" }], 1]]
+true
+false
+true
+true
+true
+false
+false
+false
+false

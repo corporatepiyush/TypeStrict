@@ -1,0 +1,16 @@
+[[{ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }], [{ tag: "full", v: 127 }], [{ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }]]
+[[{ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }], [{ tag: "full", v: 127 }], [{ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }]]
+[[[{ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }]], [[{ tag: "full", v: 127 }]], [[{ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }]]]
+[[{ tag: "full", v: 127 }]]
+[[[{ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }]], [[{ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }], [{ tag: "full", v: 127 }]], [[{ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }], [{ tag: "full", v: 127 }], [{ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }]]]
+[[{ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }], [{ tag: "full", v: 127 }], [{ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }]]
+[[{ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }], [{ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }]]
+[[{ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }], [{ tag: "full", v: 127 }], [{ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }], [{ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }]]
+some([{ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }])
+[[{ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }], [{ tag: "full", v: 127 }], [{ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }]]
+[]
+[[{ tag: "full", v: 127 }], [{ tag: "full", v: 127 }]]
+[{ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }]
+[[{ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }], [{ tag: "full", v: 127 }], [{ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }]]
+some([{ tag: "full", v: 0 }, { tag: "empty" }, { tag: "full", v: 127 }])
+{ one: [{ tag: "full", v: 127 }] }

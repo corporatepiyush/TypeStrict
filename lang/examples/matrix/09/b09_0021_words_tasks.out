@@ -1,0 +1,7 @@
+["zz", "aa", "zz"]
+["zz", "aa", "zz"]
+[["zz"], ["aa"]]
+{ first: "zz", second: "aa" }
+{ u: "zz", w: 1 }
+["zz", "aa"]
+some("zz")

@@ -1,0 +1,10 @@
+[[-3, "tab\t!"], [-3, "back\\slash"], [-3, "tab\t!"]]
+[[-3, "tab\t!"], [-3, "back\\slash"], [-3, "tab\t!"]]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: [-3, "tab\t!"] }
+false
+["right", "left"]
+[-3, "tab\t!"]
+[-3, "back\\slash"]
+[-3, "tab\t!"]
+[-3, "tab\t!"]

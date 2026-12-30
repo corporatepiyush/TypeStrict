@@ -1,0 +1,22 @@
+type IntOrText = Int | string;
+const keep = (v: IntOrText): IntOrText => v;
+const all = Do(function* () {
+  const a = keep("tab\t!");
+  const b = keep("日本");
+  const c = keep(-3);
+  const dk = dict<IntOrText, Int>(derive<IntOrText>()).set(a, 1).set(b, 2).set(c, 3);
+  yield* print(show(list<IntOrText>(a, b, c)));
+  yield* print(show(dk));
+  yield* print(dk.size());
+  yield* print(show(dk.get(a)));
+  yield* print(show(dk.keys()));
+  yield* print(show(dk.remove(a).keys()));
+  yield* print(show(dk.firstKey()));
+  yield* print(show(dk.lastKey()));
+  yield* print(show(dk.floorKey(b)));
+  yield* print(show(dk.ceilingKey(c)));
+  yield* print(show(dk.keysBetween(a, a)));
+  yield* print(show(dk.fold(list<IntOrText>(), (acc, key, _v) => acc.concat(list<IntOrText>(key)))));
+  return yield* print(dk.fold(0, (t, _k, v) => t * 10 + v));
+});
+export const main: Main = all;

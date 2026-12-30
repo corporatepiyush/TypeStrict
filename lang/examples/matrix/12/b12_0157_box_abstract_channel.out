@@ -1,0 +1,6 @@
+[{ v: "é😀", n: 2 }, { v: "back\\slash", n: 1 }, { v: "<a&b>", n: 3 }]
+some({ v: "é😀", n: 2 })
+some({ v: "back\\slash", n: 1 })
+some({ v: "<a&b>", n: 3 })
+none
+some({ v: "back\\slash", n: 1 })

@@ -1,0 +1,8 @@
+[{ v: 6, kids: [{ v: 8, kids: [] }, { v: 8, kids: [{ v: 3, kids: [] }] }] }, { v: 3, kids: [{ v: 3, kids: [{ v: 5, kids: [] }] }, { v: 0, kids: [{ v: 3, kids: [] }] }] }, { v: 6, kids: [{ v: 8, kids: [] }, { v: 8, kids: [{ v: 3, kids: [] }] }] }]
+[{ v: 6, kids: [{ v: 8, kids: [] }, { v: 8, kids: [{ v: 3, kids: [] }] }] }, { v: 6, kids: [{ v: 8, kids: [] }, { v: 8, kids: [{ v: 3, kids: [] }] }] }, { v: 6, kids: [{ v: 8, kids: [] }, { v: 8, kids: [{ v: 3, kids: [] }] }] }]
+20000
+{ v: 6, kids: [{ v: 8, kids: [] }, { v: 8, kids: [{ v: 3, kids: [] }] }] }
+{ v: 3, kids: [{ v: 3, kids: [{ v: 5, kids: [] }] }, { v: 0, kids: [{ v: 3, kids: [] }] }] }
+2000
+[{ v: 3, kids: [{ v: 3, kids: [{ v: 5, kids: [] }] }, { v: 0, kids: [{ v: 3, kids: [] }] }] }, { v: 6, kids: [{ v: 8, kids: [] }, { v: 8, kids: [{ v: 3, kids: [] }] }] }, { v: 3, kids: [{ v: 3, kids: [{ v: 5, kids: [] }] }, { v: 0, kids: [{ v: 3, kids: [] }] }] }]
+[{ v: 6, kids: [{ v: 8, kids: [] }, { v: 8, kids: [{ v: 3, kids: [] }] }] }, { v: 6, kids: [{ v: 8, kids: [] }, { v: 8, kids: [{ v: 3, kids: [] }] }] }]

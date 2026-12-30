@@ -1,0 +1,10 @@
+[none, some(-128), some(0)]
+[none, some(-128), some(0)]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: none }
+false
+["right", "left"]
+none
+some(-128)
+some(0)
+none

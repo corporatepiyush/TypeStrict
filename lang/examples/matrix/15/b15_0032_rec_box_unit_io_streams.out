@@ -1,0 +1,19 @@
+[{ x: { v: unit, n: 3 }, k: 1 }, { x: { v: unit, n: 3 }, k: 2 }, { x: { v: unit, n: 1 }, k: 1 }]
+[{ x: { v: unit, n: 3 }, k: 2 }, { x: { v: unit, n: 3 }, k: 1 }]
+err({ x: { v: unit, n: 3 }, k: 2 })
+{ x: { v: unit, n: 1 }, k: 1 }
+err([{ x: { v: unit, n: 3 }, k: 1 }, { x: { v: unit, n: 3 }, k: 1 }])
+ok({ x: { v: unit, n: 3 }, k: 2 })
+5
+err({ x: { v: unit, n: 3 }, k: 1 })
+[{ x: { v: unit, n: 3 }, k: 1 }, { x: { v: unit, n: 3 }, k: 2 }, { x: { v: unit, n: 1 }, k: 1 }]
+[[{ x: { v: unit, n: 3 }, k: 1 }], [{ x: { v: unit, n: 3 }, k: 2 }], [{ x: { v: unit, n: 1 }, k: 1 }]]
+[{ x: { v: unit, n: 3 }, k: 2 }]
+[[{ x: { v: unit, n: 3 }, k: 1 }], [{ x: { v: unit, n: 3 }, k: 1 }, { x: { v: unit, n: 3 }, k: 2 }], [{ x: { v: unit, n: 3 }, k: 1 }, { x: { v: unit, n: 3 }, k: 2 }, { x: { v: unit, n: 1 }, k: 1 }]]
+[{ x: { v: unit, n: 3 }, k: 1 }, { x: { v: unit, n: 3 }, k: 2 }, { x: { v: unit, n: 1 }, k: 1 }]
+[{ x: { v: unit, n: 3 }, k: 1 }, { x: { v: unit, n: 3 }, k: 1 }]
+[{ x: { v: unit, n: 3 }, k: 1 }, { x: { v: unit, n: 3 }, k: 2 }, { x: { v: unit, n: 1 }, k: 1 }, { x: { v: unit, n: 3 }, k: 1 }]
+some({ x: { v: unit, n: 3 }, k: 1 })
+[{ x: { v: unit, n: 1 }, k: 1 }, { x: { v: unit, n: 3 }, k: 2 }, { x: { v: unit, n: 3 }, k: 1 }]
+[]
+[{ x: { v: unit, n: 3 }, k: 2 }, { x: { v: unit, n: 3 }, k: 2 }]

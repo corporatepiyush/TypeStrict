@@ -1,0 +1,10 @@
+[{ tag: "full", v: { v: "back\\slash", n: 2 } }, { tag: "full", v: { v: "q\"uote", n: 3 } }, { tag: "full", v: { v: "back\\slash", n: 2 } }]
+some({ tag: "full", v: { v: "back\\slash", n: 2 } })
+some({ tag: "full", v: { v: "q\"uote", n: 3 } })
+some({ tag: "full", v: { v: "back\\slash", n: 2 } })
+none
+some({ tag: "full", v: { v: "q\"uote", n: 3 } })
+none
+none
+true
+{ tag: "full", v: { v: "back\\slash", n: 2 } }

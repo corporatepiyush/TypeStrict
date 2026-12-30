@@ -1,0 +1,20 @@
+[{ tag: "full", v: err([-1, "bee"]) }, { tag: "full", v: err([2, "日本"]) }, { tag: "full", v: err([2, "10"]) }]
+[{ tag: "full", v: err([-1, "bee"]) }, { tag: "full", v: err([2, "日本"]) }, { tag: "full", v: err([2, "10"]) }]
+[[{ tag: "full", v: err([-1, "bee"]) }], [{ tag: "full", v: err([2, "日本"]) }], [{ tag: "full", v: err([2, "10"]) }]]
+[{ tag: "full", v: err([2, "日本"]) }]
+[[{ tag: "full", v: err([-1, "bee"]) }], [{ tag: "full", v: err([-1, "bee"]) }, { tag: "full", v: err([2, "日本"]) }], [{ tag: "full", v: err([-1, "bee"]) }, { tag: "full", v: err([2, "日本"]) }, { tag: "full", v: err([2, "10"]) }]]
+[{ tag: "full", v: err([-1, "bee"]) }, { tag: "full", v: err([2, "日本"]) }, { tag: "full", v: err([2, "10"]) }]
+[{ tag: "full", v: err([-1, "bee"]) }, { tag: "full", v: err([-1, "bee"]) }]
+[{ tag: "full", v: err([-1, "bee"]) }, { tag: "full", v: err([2, "日本"]) }, { tag: "full", v: err([2, "10"]) }, { tag: "full", v: err([-1, "bee"]) }]
+some({ tag: "full", v: err([-1, "bee"]) })
+[{ tag: "full", v: err([2, "10"]) }, { tag: "full", v: err([2, "日本"]) }, { tag: "full", v: err([-1, "bee"]) }]
+[]
+[{ tag: "full", v: err([2, "日本"]) }, { tag: "full", v: err([2, "日本"]) }]
+{1: { tag: "full", v: err([2, "日本"]) }, 2: { tag: "full", v: err([-1, "bee"]) }, 3: { tag: "full", v: err([2, "10"]) }}
+some({ tag: "full", v: err([-1, "bee"]) })
+none
+{1: { tag: "full", v: err([2, "日本"]) }, 3: { tag: "full", v: err([2, "10"]) }}
+some({ tag: "full", v: err([2, "10"]) })
+[some({ tag: "full", v: err([2, "日本"]) }), some({ tag: "full", v: err([-1, "bee"]) }), some({ tag: "full", v: err([2, "10"]) })]
+[{ tag: "full", v: err([2, "日本"]) }, { tag: "full", v: err([-1, "bee"]) }, { tag: "full", v: err([2, "10"]) }]
+true

@@ -1,0 +1,12 @@
+[ok(6), err(0), err(9)]
+[err(0), err(9), ok(6), ok(6)]
+[err(0), err(9), ok(6), ok(6)]
+[err(0), err(9), ok(6)]
+[err(0), err(9), ok(6)]
+ok(6)
+err(0)
+[err(0), err(9), ok(6)]
+3
+greater
+false
+err(0)

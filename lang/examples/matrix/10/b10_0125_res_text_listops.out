@@ -1,0 +1,22 @@
+[ok("tab\t!"), ok("a"), err("new\nline")]
+[err("new\nline"), ok("a"), ok("tab\t!")]
+some(ok("a"))
+none
+[err("new\nline"), ok("a"), err("new\nline")]
+[ok("tab\t!"), err("new\nline")]
+[ok("tab\t!"), ok("a"), err("new\nline"), ok("tab\t!")]
+[err("new\nline"), ok("a"), ok("tab\t!")]
+[ok("tab\t!"), ok("tab\t!"), err("new\nline")]
+[[ok("tab\t!"), ok("a")], [err("new\nline")]]
+[{ first: ok("tab\t!"), second: 1 }, { first: ok("a"), second: 2 }]
+[ok("tab\t!"), ok("a"), err("new\nline")]
+6
+[err("new\nline"), ok("a"), ok("tab\t!")]
+some(ok("tab\t!"))
+some(err("new\nline"))
+[ok("a")]
+[ok("tab\t!"), ok("a")]
+[ok("tab\t!"), ok("a"), err("new\nline")]
+[ok("tab\t!"), ok("a"), err("new\nline")]
+{ tag: "cons", head: ok("tab\t!"), tail: [ok("a"), err("new\nline")] }
+ok("tab\t!")

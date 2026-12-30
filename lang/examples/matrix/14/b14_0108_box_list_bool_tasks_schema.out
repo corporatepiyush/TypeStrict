@@ -1,0 +1,13 @@
+[{ v: [true, true, false], n: 1 }, { v: [true, false, false], n: 2 }, { v: [true], n: 2 }]
+[{ v: [true, true, false], n: 1 }, { v: [true, false, false], n: 2 }, { v: [true], n: 2 }]
+[[{ v: [true], n: 2 }], [{ v: [true, false, false], n: 2 }]]
+{ first: { v: [true, true, false], n: 1 }, second: { v: [true, false, false], n: 2 } }
+{ u: { v: [true], n: 2 }, w: 1 }
+[{ v: [true, true, false], n: 1 }, { v: [true, false, false], n: 2 }]
+some({ v: [true], n: 2 })
+{"n":1,"v":[true,true,false]}
+[{"n":1,"v":[true,true,false]},{"n":2,"v":[true,false,false]},{"n":2,"v":[true]}]
+ok({ v: [true, true, false], n: 1 })
+ok([{ v: [true, true, false], n: 1 }, { v: [true, false, false], n: 2 }, { v: [true], n: 2 }])
+true
+syntax

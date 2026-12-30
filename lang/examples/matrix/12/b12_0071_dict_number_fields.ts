@@ -1,0 +1,21 @@
+const held_ = <T>(x: T): T => x;
+type Hold = { v: Dict<Int, number>; w: List<Dict<Int, number>>; t: [Dict<Int, number>, Int]; in_: { q: Dict<Int, number> } };
+const keep = (v: Dict<Int, number>): Dict<Int, number> => v;
+const all = Do(function* () {
+  const a = keep(dict<Int, number>().set(14, 1000000000000000000000.000000));
+  const b = keep(dict<Int, number>());
+  const c = keep(dict<Int, number>().set(14, 1000000000000000000000.000000));
+  const hold: Hold = { v: a, w: list<Dict<Int, number>>(b), t: [c, 1], in_: { q: a } };
+  yield* print(show(list<Dict<Int, number>>(a, b, c)));
+  yield* print(show(hold));
+  yield* print(show(field(hold, (h) => h.v).set(c)));
+  yield* print(show(field(hold, (h) => h.w).update((l) => l.concat(l))));
+  yield* print(show(field(hold, (h) => h.t[0]).set(b)));
+  yield* print(show(field(hold, (h) => h.in_.q).update((_) => keep(c))));
+  yield* print(show({ ...hold, v: b }));
+  yield* print(show(hold.in_.q));
+  yield* print(show(hold.t[0]));
+  yield* print(hold === held_({ ...hold, v: a }));
+  return yield* print(hold === held_({ ...hold, v: b }));
+});
+export const main: Main = all;

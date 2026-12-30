@@ -1,0 +1,8 @@
+[["<a&b>", "B", "new\nline"], [], ["日本", "new\nline"]]
+[[], ["<a&b>", "B", "new\nline"]]
+err([])
+["日本", "new\nline"]
+err([["<a&b>", "B", "new\nline"], ["<a&b>", "B", "new\nline"]])
+ok([])
+5
+err(["<a&b>", "B", "new\nline"])

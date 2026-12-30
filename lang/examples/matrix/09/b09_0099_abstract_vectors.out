@@ -1,0 +1,8 @@
+["back\\slash", "a", "é😀"]
+["back\\slash", "a", "é😀"]
+[["back\\slash"], ["a"], ["é😀"]]
+["back\\slash", "a", "é😀"]
+"a"
+some("é😀")
+none
+["back\\slash", "a", "é😀"]

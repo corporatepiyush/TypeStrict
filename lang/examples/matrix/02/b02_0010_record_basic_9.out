@@ -1,0 +1,9 @@
+{ id: 764, name: "bee", on: false, score: 2.5 }
+764
+bee
+{ id: 765, name: "bee", on: false, score: 2.5 }
+{ id: 764, name: "z", on: true, score: 2.5 }
+true
+false
+true
+{ id: 764, name: "bee", on: false, score: 2.5 }

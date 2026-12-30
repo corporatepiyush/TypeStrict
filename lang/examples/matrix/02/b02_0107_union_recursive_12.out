@@ -1,0 +1,6 @@
+-4
+(-(-5) + -(((1 + 3) + -(-5))))
+{ tag: "add", l: { tag: "neg", e: { tag: "lit", n: -5 } }, r: { tag: "neg", e: { tag: "add", l: { tag: "add", l: { tag: "lit", n: 1 }, r: { tag: "lit", n: 3 } }, r: { tag: "neg", e: { tag: "lit", n: -5 } } } } }
+-4
+true
+{ tag: "add", l: { tag: "neg", e: { tag: "lit", n: -5 } }, r: { tag: "neg", e: { tag: "add", l: { tag: "add", l: { tag: "lit", n: 1 }, r: { tag: "lit", n: 3 } }, r: { tag: "neg", e: { tag: "lit", n: -5 } } } } }

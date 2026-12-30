@@ -1,0 +1,14 @@
+[ok(2), ok(8), err(none)]
+[ok(2), ok(8), err(none)]
+[[err(none)], [ok(8)]]
+{ first: ok(2), second: ok(8) }
+{ u: err(none), w: 1 }
+[ok(2), ok(8)]
+some(err(none))
+[ok(2), ok(8), err(none)]
+[[ok(2)], [ok(8)], [err(none)]]
+[ok(2), ok(8), err(none)]
+ok(8)
+some(err(none))
+none
+[ok(2), ok(8), err(none)]

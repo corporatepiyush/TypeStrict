@@ -1,0 +1,22 @@
+[false, false, true]
+[true, false, false]
+some(false)
+none
+[true, false, true]
+[false, true]
+[false, false, true, false]
+[true, false, false]
+[false, false, true]
+[[false, false], [true]]
+[{ first: false, second: 1 }, { first: false, second: 2 }]
+[false, false, true]
+6
+[true, false, false]
+some(false)
+some(true)
+[false]
+[false, false]
+[false, false, true]
+[false, false, true]
+{ tag: "cons", head: false, tail: [false, true] }
+false

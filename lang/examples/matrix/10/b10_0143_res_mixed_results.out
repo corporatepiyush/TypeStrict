@@ -1,0 +1,16 @@
+[ok(-1), ok("é😀"), ok(-1)]
+ok([ok(-1), ok("é😀")])
+err(ok(-1))
+some([ok(-1), ok(-1)])
+none
+ok([ok(-1), ok("é😀")])
+err("e1")
+[ok(-1), ok(-1)]
+ok({ p: ok(-1), q: ok("é😀") })
+err(["bad", "worse"])
+err([ok("é😀"), ok(-1)])
+ok(1)
+err([ok(-1)])
+[ok(-1), ok(-1)]
+ok("é😀")
+some(ok(-1))

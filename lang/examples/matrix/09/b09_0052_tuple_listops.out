@@ -1,0 +1,22 @@
+[[2, "{}"], [-1, "new\nline"], [1, "tab\t!"]]
+[[1, "tab\t!"], [-1, "new\nline"], [2, "{}"]]
+some([-1, "new\nline"])
+none
+[[1, "tab\t!"], [-1, "new\nline"], [1, "tab\t!"]]
+[[2, "{}"], [1, "tab\t!"]]
+[[2, "{}"], [-1, "new\nline"], [1, "tab\t!"], [2, "{}"]]
+[[1, "tab\t!"], [-1, "new\nline"], [2, "{}"]]
+[[2, "{}"], [2, "{}"], [1, "tab\t!"]]
+[[[2, "{}"], [-1, "new\nline"]], [[1, "tab\t!"]]]
+[{ first: [2, "{}"], second: 1 }, { first: [-1, "new\nline"], second: 2 }]
+[[2, "{}"], [-1, "new\nline"], [1, "tab\t!"]]
+6
+[[1, "tab\t!"], [-1, "new\nline"], [2, "{}"]]
+some([2, "{}"])
+some([1, "tab\t!"])
+[[-1, "new\nline"]]
+[[2, "{}"], [-1, "new\nline"]]
+[[2, "{}"], [-1, "new\nline"], [1, "tab\t!"]]
+[[2, "{}"], [-1, "new\nline"], [1, "tab\t!"]]
+{ tag: "cons", head: [2, "{}"], tail: [[-1, "new\nline"], [1, "tab\t!"]] }
+[2, "{}"]

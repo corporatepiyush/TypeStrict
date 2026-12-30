@@ -1,0 +1,10 @@
+[[true, 0], [true, 1], [true, 0]]
+[[true, 0], [true, 1], [true, 0]]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: [true, 0] }
+false
+["right", "left"]
+[true, 0]
+[true, 1]
+[true, 0]
+[true, 0]

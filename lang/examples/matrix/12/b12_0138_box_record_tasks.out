@@ -1,0 +1,7 @@
+[{ v: { n: 0, s: "B" }, n: 1 }, { v: { n: 3, s: "a" }, n: 0 }, { v: { n: 3, s: "new\nline" }, n: 3 }]
+[{ v: { n: 0, s: "B" }, n: 1 }, { v: { n: 3, s: "a" }, n: 0 }, { v: { n: 3, s: "new\nline" }, n: 3 }]
+[[{ v: { n: 3, s: "new\nline" }, n: 3 }], [{ v: { n: 3, s: "a" }, n: 0 }]]
+{ first: { v: { n: 0, s: "B" }, n: 1 }, second: { v: { n: 3, s: "a" }, n: 0 } }
+{ u: { v: { n: 3, s: "new\nline" }, n: 3 }, w: 1 }
+[{ v: { n: 0, s: "B" }, n: 1 }, { v: { n: 3, s: "a" }, n: 0 }]
+some({ v: { n: 3, s: "new\nline" }, n: 3 })

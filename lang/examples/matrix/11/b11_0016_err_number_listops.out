@@ -1,0 +1,22 @@
+[err(0.125), err(0.125), ok(3)]
+[ok(3), err(0.125), err(0.125)]
+some(err(0.125))
+none
+[ok(3), err(0.125), ok(3)]
+[err(0.125), ok(3)]
+[err(0.125), err(0.125), ok(3), err(0.125)]
+[ok(3), err(0.125), err(0.125)]
+[err(0.125), err(0.125), ok(3)]
+[[err(0.125), err(0.125)], [ok(3)]]
+[{ first: err(0.125), second: 1 }, { first: err(0.125), second: 2 }]
+[err(0.125), err(0.125), ok(3)]
+6
+[ok(3), err(0.125), err(0.125)]
+some(err(0.125))
+some(ok(3))
+[err(0.125)]
+[err(0.125), err(0.125)]
+[err(0.125), err(0.125), ok(3)]
+[err(0.125), err(0.125), ok(3)]
+{ tag: "cons", head: err(0.125), tail: [err(0.125), ok(3)] }
+err(0.125)

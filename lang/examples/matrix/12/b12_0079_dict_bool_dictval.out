@@ -1,0 +1,9 @@
+[{}, {12: true, 16: true}, {}]
+{1: {12: true, 16: true}, 2: {}, 3: {}}
+some({})
+none
+{1: {12: true, 16: true}, 3: {}}
+some({})
+[some({12: true, 16: true}), some({}), some({})]
+[{12: true, 16: true}, {}, {}]
+true

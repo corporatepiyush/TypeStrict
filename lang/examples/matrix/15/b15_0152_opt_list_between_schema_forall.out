@@ -1,0 +1,11 @@
+[some([2, 9]), none, some([8])]
+[2,9]
+[[2,9],null,[8]]
+ok(some([2, 9]))
+ok([some([2, 9]), none, some([8])])
+true
+syntax
+none
+none
+true
+some([2, 9])

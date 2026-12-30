@@ -1,0 +1,25 @@
+type Tree = { v: Int; kids: List<Tree> };
+const keep = (v: Tree): Tree => v;
+const all = Do(function* () {
+  const a = keep({ v: 7, kids: list<Tree>() });
+  const b = keep({ v: 2, kids: list<Tree>({ v: 5, kids: list<Tree>({ v: 1, kids: list<Tree>() }) }) });
+  const c = keep({ v: 5, kids: list<Tree>({ v: 3, kids: list<Tree>() }) });
+  const ch = yield* channel<Tree>(3);
+  yield* ch.send(a).recover((_) => pure(unit));
+  yield* ch.send(b).recover((_) => pure(unit));
+  yield* ch.send(c).recover((_) => pure(unit));
+  yield* ch.close();
+  const g1 = yield* ch.receive();
+  const g2 = yield* ch.receive();
+  const g3 = yield* ch.receive();
+  const g4 = yield* ch.receive();
+  const one = yield* channel<Tree>(0);
+  const got = yield* scoped((s) => Do(function* () { const w = yield* s.fork(one.send(b).recover((_) => pure(unit))); const v = yield* select(list(one), (m, _i) => pure(m)); yield* w.join(); return v; }));
+  yield* print(show(list<Tree>(a, b, c)));
+  yield* print(show(g1));
+  yield* print(show(g2));
+  yield* print(show(g3));
+  yield* print(show(g4));
+  return yield* print(show(got));
+});
+export const main: Main = all;

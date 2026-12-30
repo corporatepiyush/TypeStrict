@@ -1,0 +1,21 @@
+const keep = (v: Option<List<[Int, string]>>): Option<List<[Int, string]>> => v;
+const rep = (n: Int, x: Option<List<[Int, string]>>, acc: List<Option<List<[Int, string]>>>): List<Option<List<[Int, string]>>> => n === 0 ? acc : rep(n - 1, x, acc.append(x));
+const last_ = (l: List<Option<List<[Int, string]>>>, d: Option<List<[Int, string]>>): Option<List<[Int, string]>> => match(view(l), { nil: () => d, cons: (c) => last_(c.tail, c.head) });
+const all = Do(function* () {
+  const a = keep(some<List<[Int, string]>>(list<[Int, string]>()));
+  const b = keep(none<List<[Int, string]>>());
+  const c = keep(some<List<[Int, string]>>(list<[Int, string]>()));
+  yield* print(show(list<Option<List<[Int, string]>>>(a, b, c)));
+  yield* print(show(rep(3, a, list<Option<List<[Int, string]>>>())));
+  yield* print(rep(20000, b, list<Option<List<[Int, string]>>>()).len());
+  yield* print(show(last_(list<Option<List<[Int, string]>>>(a, b, c), a)));
+  yield* print(show(last_(list<Option<List<[Int, string]>>>(), b)));
+  yield* print(show(rep(2000, c, list<Option<List<[Int, string]>>>()).filter((v) => v === c).len()));
+  yield* print(show(generate(3, (i) => i === 1 ? keep(a) : keep(b))));
+  yield* print(show(filled(2, c)));
+  yield* print(show(a));
+  yield* print(show(list<Option<List<[Int, string]>>>(a, b, c)));
+  yield* print(show(some<Option<List<[Int, string]>>>(a)));
+  return yield* print(show({ one: b }));
+});
+export const main: Main = all;

@@ -1,0 +1,4 @@
+some({ a: 1 })
+some({ a: 2 })
+none
+err({ tag: "closed" })

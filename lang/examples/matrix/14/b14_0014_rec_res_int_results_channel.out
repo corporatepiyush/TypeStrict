@@ -1,0 +1,21 @@
+[{ x: ok(-8), k: 2 }, { x: err("9"), k: 3 }, { x: ok(-1), k: 1 }]
+ok([{ x: ok(-8), k: 2 }, { x: err("9"), k: 3 }])
+err({ x: ok(-1), k: 1 })
+some([{ x: ok(-1), k: 1 }, { x: ok(-8), k: 2 }])
+none
+ok([{ x: ok(-8), k: 2 }, { x: err("9"), k: 3 }])
+err("e1")
+[{ x: ok(-8), k: 2 }, { x: ok(-1), k: 1 }]
+ok({ p: { x: ok(-8), k: 2 }, q: { x: err("9"), k: 3 } })
+err(["bad", "worse"])
+err([{ x: err("9"), k: 3 }, { x: ok(-1), k: 1 }])
+ok(1)
+err([{ x: ok(-8), k: 2 }])
+[{ x: ok(-8), k: 2 }, { x: ok(-8), k: 2 }]
+{ x: err("9"), k: 3 }
+some({ x: ok(-1), k: 1 })
+some({ x: ok(-8), k: 2 })
+some({ x: err("9"), k: 3 })
+some({ x: ok(-1), k: 1 })
+none
+some({ x: err("9"), k: 3 })

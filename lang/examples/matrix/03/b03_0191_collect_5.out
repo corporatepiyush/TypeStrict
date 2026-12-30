@@ -1,0 +1,6 @@
+[6, 9, 6]
+err("e2")
+err("e2")
+3
+[none, some(6), some(9), none, some(6)]
+[ok(2), ok(4), err("e2"), ok(6), ok(7)]

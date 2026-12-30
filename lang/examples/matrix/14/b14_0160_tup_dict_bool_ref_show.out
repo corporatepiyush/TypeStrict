@@ -1,0 +1,10 @@
+[[{6: false, 8: false}, 3], [{-1: false}, 3], [{2: false, 17: false, 18: true}, 0]]
+[{6: false, 8: false}, 3]
+[{-1: false}, 3]
+[{2: false, 17: false, 18: true}, 0]
+[[{2: false, 17: false, 18: true}, 0], [{6: false, 8: false}, 3]]
+some([{6: false, 8: false}, 3])
+[{6: false, 8: false}, 3]
+[[{6: false, 8: false}, 3], [{-1: false}, 3], [{2: false, 17: false, 18: true}, 0]]
+some([{6: false, 8: false}, 3])
+{ one: [{-1: false}, 3] }

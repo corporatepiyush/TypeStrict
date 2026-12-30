@@ -1,0 +1,7 @@
+[err(-1), err(7), ok(7)]
+[err(-1), err(7), ok(7)]
+[[ok(7)], [err(7)]]
+{ first: err(-1), second: err(7) }
+{ u: ok(7), w: 1 }
+[err(-1), err(7)]
+some(ok(7))

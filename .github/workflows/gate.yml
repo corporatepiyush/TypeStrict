@@ -1,0 +1,31 @@
+# The checks of `go run ./tools/dev verify` on every push and pull request. The corpus of thousands
+# is left to a run started by hand.
+name: gate
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.27.5"
+          cache: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - name: Install the TypeScript checker
+        run: npm install --no-audit --no-fund
+        working-directory: lang
+      - name: Check
+        run: go run ./tools/dev verify ${{ github.event_name == 'workflow_dispatch' && '--network' || '--fast --network' }}
+        working-directory: lang
+      - name: The document server, end to end
+        run: go run ./tools/dev apps docstore
+        working-directory: lang

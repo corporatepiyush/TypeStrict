@@ -1,0 +1,8 @@
+[{ tag: "nil" }, { tag: "num", n: 3 }, { tag: "nil" }]
+[{ tag: "nil" }, { tag: "nil" }, { tag: "nil" }]
+20000
+{ tag: "nil" }
+{ tag: "num", n: 3 }
+2000
+[{ tag: "num", n: 3 }, { tag: "nil" }, { tag: "num", n: 3 }]
+[{ tag: "nil" }, { tag: "nil" }]

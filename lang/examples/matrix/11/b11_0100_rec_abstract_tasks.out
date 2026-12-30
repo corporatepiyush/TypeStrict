@@ -1,0 +1,7 @@
+[{ x: "back\\slash", k: 2 }, { x: "", k: 2 }, { x: "", k: 2 }]
+[{ x: "back\\slash", k: 2 }, { x: "", k: 2 }, { x: "", k: 2 }]
+[[{ x: "", k: 2 }], [{ x: "", k: 2 }]]
+{ first: { x: "back\\slash", k: 2 }, second: { x: "", k: 2 } }
+{ u: { x: "", k: 2 }, w: 1 }
+[{ x: "back\\slash", k: 2 }, { x: "", k: 2 }]
+some({ x: "", k: 2 })

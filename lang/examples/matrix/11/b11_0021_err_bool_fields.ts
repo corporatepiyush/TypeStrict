@@ -1,0 +1,21 @@
+const held_ = <T>(x: T): T => x;
+type Hold = { v: Result<Int, boolean>; w: List<Result<Int, boolean>>; t: [Result<Int, boolean>, Int]; in_: { q: Result<Int, boolean> } };
+const keep = (v: Result<Int, boolean>): Result<Int, boolean> => v;
+const all = Do(function* () {
+  const a = keep(err<boolean, Int>(true));
+  const b = keep(err<boolean, Int>(true));
+  const c = keep(err<boolean, Int>(false));
+  const hold: Hold = { v: a, w: list<Result<Int, boolean>>(b), t: [c, 1], in_: { q: a } };
+  yield* print(show(list<Result<Int, boolean>>(a, b, c)));
+  yield* print(show(hold));
+  yield* print(show(field(hold, (h) => h.v).set(c)));
+  yield* print(show(field(hold, (h) => h.w).update((l) => l.concat(l))));
+  yield* print(show(field(hold, (h) => h.t[0]).set(b)));
+  yield* print(show(field(hold, (h) => h.in_.q).update((_) => keep(c))));
+  yield* print(show({ ...hold, v: b }));
+  yield* print(show(hold.in_.q));
+  yield* print(show(hold.t[0]));
+  yield* print(hold === held_({ ...hold, v: a }));
+  return yield* print(hold === held_({ ...hold, v: b }));
+});
+export const main: Main = all;

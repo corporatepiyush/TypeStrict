@@ -1,0 +1,5 @@
+[ok({ tag: "num", n: 2 }), err("new\nline"), ok({ tag: "num", n: 0 })]
+ok({ tag: "num", n: 2 })
+[ok({ tag: "num", n: 2 }), err("new\nline"), ok({ tag: "num", n: 0 })]
+some(ok({ tag: "num", n: 2 }))
+{ one: err("new\nline") }

@@ -1,0 +1,7 @@
+[{ tag: "full", v: 1234567.5 }, { tag: "empty" }, { tag: "full", v: 0.125 }]
+[{ tag: "full", v: 1234567.5 }, { tag: "empty" }, { tag: "full", v: 0.125 }]
+[[{ tag: "full", v: 0.125 }], [{ tag: "empty" }]]
+{ first: { tag: "full", v: 1234567.5 }, second: { tag: "empty" } }
+{ u: { tag: "full", v: 0.125 }, w: 1 }
+[{ tag: "full", v: 1234567.5 }, { tag: "empty" }]
+some({ tag: "full", v: 0.125 })

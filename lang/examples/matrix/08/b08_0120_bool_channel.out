@@ -1,0 +1,6 @@
+[false, false, true]
+some(false)
+some(false)
+some(true)
+none
+some(false)

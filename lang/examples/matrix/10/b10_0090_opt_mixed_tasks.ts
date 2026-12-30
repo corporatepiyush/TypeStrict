@@ -1,0 +1,21 @@
+type IntOrText = Int | string;
+const keep = (v: Option<IntOrText>): Option<IntOrText> => v;
+const all = Do(function* () {
+  const a = keep(some<IntOrText>(""));
+  const b = keep(none<IntOrText>());
+  const c = keep(some<IntOrText>(""));
+  const p1 = yield* parallel(list<Option<IntOrText>>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<Option<IntOrText>>(c, b), (v) => pure(list<Option<IntOrText>>(v)));
+  const p3 = yield* both(pure<Option<IntOrText>>(a), pure<Option<IntOrText>>(b));
+  const p4 = yield* together({ u: pure<Option<IntOrText>>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<Option<IntOrText>>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<Option<IntOrText>>(x, y); }));
+  const p6 = yield* timeout(5000, pure<Option<IntOrText>>(c));
+  yield* print(show(list<Option<IntOrText>>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  return yield* print(show(p6));
+});
+export const main: Main = all;

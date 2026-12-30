@@ -1,0 +1,4 @@
+some([1, "a"])
+some([2, "b"])
+none
+err({ tag: "closed" })

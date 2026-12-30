@@ -1,0 +1,11 @@
+[some(true), some(false), some(true)]
+{ v: some(true), w: [some(false)], t: [some(true), 1], in_: { q: some(true) } }
+{ v: some(true), w: [some(false)], t: [some(true), 1], in_: { q: some(true) } }
+{ v: some(true), w: [some(false), some(false)], t: [some(true), 1], in_: { q: some(true) } }
+{ v: some(true), w: [some(false)], t: [some(false), 1], in_: { q: some(true) } }
+{ v: some(true), w: [some(false)], t: [some(true), 1], in_: { q: some(true) } }
+{ v: some(false), w: [some(false)], t: [some(true), 1], in_: { q: some(true) } }
+some(true)
+some(true)
+true
+false

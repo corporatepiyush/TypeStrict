@@ -1,0 +1,15 @@
+[{ tag: "full", v: some(unit) }, { tag: "full", v: none }, { tag: "full", v: none }]
+{ tag: "full", v: some(unit) }
+{ tag: "full", v: none }
+{ tag: "full", v: none }
+[{ tag: "full", v: none }, { tag: "full", v: some(unit) }]
+some({ tag: "full", v: some(unit) })
+[{ tag: "full", v: some(unit) }, { tag: "full", v: none }, { tag: "full", v: none }]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: { tag: "full", v: some(unit) } }
+false
+["right", "left"]
+{ tag: "full", v: some(unit) }
+{ tag: "full", v: none }
+{ tag: "full", v: none }
+{ tag: "full", v: some(unit) }

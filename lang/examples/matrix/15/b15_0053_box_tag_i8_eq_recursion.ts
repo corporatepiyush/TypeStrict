@@ -1,0 +1,28 @@
+const held_ = <T>(x: T): T => x;
+type TgI8 = { tag: "full"; v: Integer<"i8"> } | { tag: "empty" };
+type Box<T> = { v: T; n: Int };
+const keep = (v: Box<TgI8>): Box<TgI8> => v;
+const rep = (n: Int, x: Box<TgI8>, acc: List<Box<TgI8>>): List<Box<TgI8>> => n === 0 ? acc : rep(n - 1, x, acc.append(x));
+const last_ = (l: List<Box<TgI8>>, d: Box<TgI8>): Box<TgI8> => match(view(l), { nil: () => d, cons: (c) => last_(c.tail, c.head) });
+const all = Do(function* () {
+  const a = keep({ v: { tag: "empty" }, n: 1 });
+  const b = keep({ v: { tag: "full", v: -6 }, n: 1 });
+  const c = keep({ v: { tag: "empty" }, n: 0 });
+  yield* print(show(list<Box<TgI8>>(a, b, c)));
+  yield* print(a === b);
+  yield* print(a !== b);
+  yield* print(a === a);
+  yield* print(a === keep({ v: { tag: "empty" }, n: 1 }));
+  yield* print(list<Box<TgI8>>(a, b) === list<Box<TgI8>>(a, c));
+  yield* print(some<Box<TgI8>>(a) === some<Box<TgI8>>(b));
+  yield* print(some<Box<TgI8>>(c) === none<Box<TgI8>>());
+  yield* print(held_({ p: a, q: b }) === held_({ p: a, q: c }));
+  yield* print(show(rep(3, a, list<Box<TgI8>>())));
+  yield* print(rep(20000, b, list<Box<TgI8>>()).len());
+  yield* print(show(last_(list<Box<TgI8>>(a, b, c), a)));
+  yield* print(show(last_(list<Box<TgI8>>(), b)));
+  yield* print(show(rep(2000, c, list<Box<TgI8>>()).filter((v) => v === c).len()));
+  yield* print(show(generate(3, (i) => i === 1 ? keep(a) : keep(b))));
+  return yield* print(show(filled(2, c)));
+});
+export const main: Main = all;

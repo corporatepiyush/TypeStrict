@@ -1,0 +1,25 @@
+log of 2685651 bytes: 18400 documents
+{"age":{"$gte":30,"$lt":33},"city":"Pune"}
+  index, 1600 candidates; 0 found: 
+{"$or":[{"city":"Delhi"},{"score":{"$gt":990}}],"active":true}
+  scan of 18400; 2773 found: {"name":"p1","age":37,"city":"Delhi","tags":["go"],"score":907,"active":true,"owner":{"team":"t1"}} {"name":"p11","age":27,"city":"Delhi","tags":["go","db"],"score":977,"active":true,"owner":{"team":"t4"}}
+{"tags":"go","owner.team":{"$in":["t1","t2"]}}
+  scan of 18400; 2627 found: {"name":"p1","age":37,"city":"Delhi","tags":["go"],"score":907,"active":true,"owner":{"team":"t1"}} {"name":"p9","age":39,"city":"Kolkata","tags":["go","ops"],"score":163,"active":false,"owner":{"team":"t2"}}
+{"tags":{"$all":["go","db"]},"name":{"$ne":"p3"}}
+  scan of 18400; 4599 found: {"name":"p7","age":51,"city":"Mumbai","tags":["go","db","ml"],"score":349,"active":true,"owner":{"team":"t0"}} {"name":"p11","age":27,"city":"Delhi","tags":["go","db"],"score":977,"active":true,"owner":{"team":"t4"}}
+{"age":{"$not":{"$gt":20}},"nickname":{"$exists":false}}
+  scan of 18400; 0 found: 
+{"score":{"$lte":5},"tags":{"$size":2}}
+  scan of 18400; 30 found: {"name":"p43","age":35,"city":"Chennai","tags":["go","db"],"score":1,"active":true,"owner":{"team":"t1"}} {"name":"p86","age":52,"city":"Delhi","tags":["db","web"],"score":2,"active":true,"owner":{"team":"t2"}}
+{"name":"p10292","age":66} {"name":"p10342","age":66}
+[{"$match":{"active":true}},{"$group":{"_id":"$city","n":{"$sum":1},"total":{"$sum":"$score"},"oldest":{"$max":"$age"},"mean":{"$avg":"$age"}}},{"$sort":{"total":-1}}]
+  {"_id":"Delhi","n":2667,"total":1333124,"oldest":67,"mean":44.493438320209975}
+  {"_id":"Pune","n":2400,"total":1210395,"oldest":63,"mean":43.00625}
+  {"_id":"Mumbai","n":2400,"total":1206135,"oldest":66,"mean":45.99791666666667}
+  {"_id":"Kolkata","n":2400,"total":1205130,"oldest":64,"mean":44.00416666666667}
+  {"_id":"Chennai","n":2399,"total":1197679,"oldest":65,"mean":45.00833680700292}
+[{"$unwind":"$tags"},{"$group":{"_id":"$tags","n":{"$sum":1}}},{"$sort":{"n":-1,"_id":1}},{"$limit":3}]
+  {"_id":"db","n":9200}
+  {"_id":"go","n":9200}
+  {"_id":"ml","n":6900}
+compacted to 2524264 bytes: 18400 documents, the same answers true

@@ -1,0 +1,5 @@
+collatz steps=2344212 maxPeak=50143264
+streams fibTrib=241391 primes=12000 finiteFold=549462 viewHash=3752 primeSpan=128187
+taylor sum=2771.521650
+kernels fusedSum=-211 fusedSum2=-1195 prefixLast=304930342 prefixMod11=13411
+nonEmpty head=344206 min=211 max=929430 xor=176920

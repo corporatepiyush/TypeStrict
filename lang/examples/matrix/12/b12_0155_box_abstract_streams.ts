@@ -1,0 +1,23 @@
+type Tag = Abstract<string, "Tag">;
+type Box<T> = { v: T; n: Int };
+const tags = newtype<string, "Tag">("Tag");
+const keep = (v: Box<Tag>): Box<Tag> => v;
+const all = Do(function* () {
+  const a = keep({ v: tags.wrap("a"), n: 2 });
+  const b = keep({ v: tags.wrap("x y"), n: 3 });
+  const c = keep({ v: tags.wrap("bee"), n: 3 });
+  const st = stream(list<Box<Tag>>(a, b, c));
+  yield* print(show(list<Box<Tag>>(a, b, c)));
+  yield* print(show(st.toList()));
+  yield* print(show(st.map((v) => list<Box<Tag>>(v)).toList()));
+  yield* print(show(st.drop(1).take(1).toList()));
+  yield* print(show(st.scan(list<Box<Tag>>(), (acc, v) => acc.concat(list<Box<Tag>>(v))).toList()));
+  yield* print(show(st.zip(countFrom(0)).map((z) => z.first).toList()));
+  yield* print(show(iterate(a, (v) => v).take(2).toList()));
+  yield* print(show(st.append(st.take(1)).toList()));
+  yield* print(show(st.find((_) => true)));
+  yield* print(show(st.fold(list<Box<Tag>>(), (acc, v) => list<Box<Tag>>(v).concat(acc))));
+  yield* print(show(st.filter((_) => true).takeWhile((_) => false).toList()));
+  return yield* print(show(unfold(0, (n) => n < 2 ? some({ item: keep(b), next: n + 1 }) : none()).take(5).toList()));
+});
+export const main: Main = all;

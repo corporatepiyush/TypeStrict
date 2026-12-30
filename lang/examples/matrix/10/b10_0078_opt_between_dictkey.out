@@ -1,0 +1,13 @@
+[none, some(5), none]
+{none: 3, some(5): 2}
+2
+some(3)
+[none, some(5)]
+[some(5)]
+some(none)
+some(some(5))
+some(some(5))
+some(none)
+[none]
+[none, some(5)]
+32

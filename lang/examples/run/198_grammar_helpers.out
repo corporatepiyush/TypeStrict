@@ -1,0 +1,4 @@
+[1,{"a"=[true,null],"b"={}},[]]
+1:9 expected text, found "}"
+2:4 expected close/comma, found "3"
+1:1 expected a token, found 't'

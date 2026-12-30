@@ -1,0 +1,20 @@
+[ok({ x: 0, k: 2 }), err("B"), ok({ x: 0, k: 2 })]
+false
+true
+true
+true
+false
+false
+false
+false
+[err("B"), ok({ x: 0, k: 2 }), ok({ x: 0, k: 2 }), ok({ x: 0, k: 2 })]
+[err("B"), ok({ x: 0, k: 2 }), ok({ x: 0, k: 2 }), ok({ x: 0, k: 2 })]
+[err("B"), ok({ x: 0, k: 2 })]
+[err("B"), ok({ x: 0, k: 2 })]
+ok({ x: 0, k: 2 })
+err("B")
+[err("B"), ok({ x: 0, k: 2 })]
+2
+greater
+true
+err("B")

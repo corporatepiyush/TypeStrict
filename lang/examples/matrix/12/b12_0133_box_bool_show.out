@@ -1,0 +1,5 @@
+[{ v: false, n: 0 }, { v: true, n: 0 }, { v: true, n: 2 }]
+{ v: false, n: 0 }
+[{ v: false, n: 0 }, { v: true, n: 0 }, { v: true, n: 2 }]
+some({ v: false, n: 0 })
+{ one: { v: true, n: 0 } }

@@ -1,0 +1,22 @@
+type Un = { tag: "num"; n: Int } | { tag: "str"; s: string } | { tag: "nil" };
+const keep = (v: Dict<Int, Un>): Dict<Int, Un> => v;
+const all = Do(function* () {
+  const a = keep(dict<Int, Un>().set(8, { tag: "str", s: "9" }).set(5, { tag: "nil" }).set(-1, { tag: "num", n: -2 }));
+  const b = keep(dict<Int, Un>().set(13, { tag: "nil" }).set(-4, { tag: "num", n: 2 }));
+  const c = keep(dict<Int, Un>().set(17, { tag: "str", s: "a" }).set(0, { tag: "num", n: 2 }).set(-3, { tag: "nil" }));
+  const cell = yield* atomically(ref<Dict<Int, Un>>(a));
+  const r1 = yield* atomically(cell.read());
+  yield* atomically(cell.write(b));
+  const r2 = yield* atomically(cell.read());
+  yield* atomically(cell.update((_) => keep(c)));
+  const r3 = yield* atomically(cell.read());
+  const r4 = yield* atomically(Do(function* () { const old = yield* cell.read(); yield* cell.write(a); const now_ = yield* cell.read(); return list<Dict<Int, Un>>(old, now_); }));
+  const r5 = yield* atomically(cell.read().map((v) => some<Dict<Int, Un>>(v)));
+  yield* print(show(list<Dict<Int, Un>>(a, b, c)));
+  yield* print(show(r1));
+  yield* print(show(r2));
+  yield* print(show(r3));
+  yield* print(show(r4));
+  return yield* print(show(r5));
+});
+export const main: Main = all;

@@ -1,0 +1,5 @@
+[{ x: "", k: 3 }, { x: "q\"uote", k: 2 }, { x: "back\\slash", k: 2 }]
+none
+none
+true
+{ x: "", k: 3 }

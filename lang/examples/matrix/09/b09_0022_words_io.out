@@ -1,0 +1,8 @@
+["aa", "zz", "mm"]
+["zz", "aa"]
+err("zz")
+"mm"
+err(["aa", "aa"])
+ok("zz")
+5
+err("aa")

@@ -1,0 +1,26 @@
+const even = newtype<Int, "Even">("Even", (n) => n % 2 === 0);
+const mkEven = (n: Int): Refined<Int, "Even"> => match(even.parse(n), { some: (s) => s.value, none: () => mkEven(n + 1) });
+const keep = (v: Result<Refined<Int, "Even">, string>): Result<Refined<Int, "Even">, string> => v;
+const failing = (v: Result<Refined<Int, "Even">, string>): IO<Int, Result<Refined<Int, "Even">, string>, never> => fail(v);
+const giving = (v: Result<Refined<Int, "Even">, string>): IO<Result<Refined<Int, "Even">, string>, Int, never> => pure(v);
+const all = Do(function* () {
+  const a = keep(ok<Refined<Int, "Even">, string>(mkEven(6)));
+  const b = keep(ok<Refined<Int, "Even">, string>(mkEven(8)));
+  const c = keep(err<string, Refined<Int, "Even">>("日本"));
+  const i1 = yield* pure<Result<Refined<Int, "Even">, string>>(a).map((v) => list<Result<Refined<Int, "Even">, string>>(v, b)).andThen((l) => pure(l.reverse()));
+  const i2 = yield* failing(b).attempt();
+  const i3 = yield* failing(c).map((n) => show(n)).recover((e) => pure(show(e)));
+  const i4 = yield* failing(a).mapError((e) => list<Result<Refined<Int, "Even">, string>>(e, e)).attempt();
+  const i5 = yield* giving(b).attempt();
+  const i6 = yield* failing(a).recover((e) => failing(e)).recover((e) => giving(e).map((_) => 5).recover((n) => pure(n)));
+  const i7 = yield* Do(function* () { const u = yield* giving(a); const w = yield* failing(u); return w; }).attempt();
+  yield* print(show(list<Result<Refined<Int, "Even">, string>>(a, b, c)));
+  yield* print(show(i1));
+  yield* print(show(i2));
+  yield* print(i3);
+  yield* print(show(i4));
+  yield* print(show(i5));
+  yield* print(i6);
+  return yield* print(show(i7));
+});
+export const main: Main = all;

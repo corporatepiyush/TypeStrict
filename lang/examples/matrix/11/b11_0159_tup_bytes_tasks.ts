@@ -1,0 +1,20 @@
+const keep = (v: [Bytes, Int]): [Bytes, Int] => v;
+const all = Do(function* () {
+  const a = keep([utf8("a"), 0]);
+  const b = keep([utf8("10"), 0]);
+  const c = keep([utf8(""), 1]);
+  const p1 = yield* parallel(list<[Bytes, Int]>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<[Bytes, Int]>(c, b), (v) => pure(list<[Bytes, Int]>(v)));
+  const p3 = yield* both(pure<[Bytes, Int]>(a), pure<[Bytes, Int]>(b));
+  const p4 = yield* together({ u: pure<[Bytes, Int]>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<[Bytes, Int]>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<[Bytes, Int]>(x, y); }));
+  const p6 = yield* timeout(5000, pure<[Bytes, Int]>(c));
+  yield* print(show(list<[Bytes, Int]>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  return yield* print(show(p6));
+});
+export const main: Main = all;

@@ -1,0 +1,16 @@
+[{ name: "al", age: 2, score: 0.5 }, { name: "al", age: 3, score: 0 }, { name: "bo", age: 3, score: 0.5 }, { name: "al", age: 3, score: 0 }]
+[{ name: "al", age: 2, score: 0.5 }, { name: "al", age: 3, score: 0 }, { name: "al", age: 3, score: 0 }, { name: "bo", age: 3, score: 0.5 }]
+[{ name: "al", age: 3, score: 0 }, { name: "bo", age: 3, score: 0.5 }, { name: "al", age: 3, score: 0 }, { name: "al", age: 2, score: 0.5 }]
+[{ name: "al", age: 2, score: 0.5 }, { name: "al", age: 3, score: 0 }, { name: "al", age: 3, score: 0 }, { name: "bo", age: 3, score: 0.5 }]
+[{ name: "al", age: 2, score: 0.5 }, { name: "al", age: 3, score: 0 }, { name: "al", age: 3, score: 0 }, { name: "bo", age: 3, score: 0.5 }]
+[{ name: "al", age: 2, score: 0.5 }, { name: "al", age: 3, score: 0 }, { name: "al", age: 3, score: 0 }, { name: "bo", age: 3, score: 0.5 }]
+[{ name: "al", age: 2, score: 0.5 }, { name: "al", age: 3, score: 0 }]
+[{ name: "al", age: 2, score: 0.5 }, { name: "al", age: 3, score: 0 }, { name: "bo", age: 3, score: 0.5 }]
+some({ name: "al", age: 3, score: 0 })
+some({ name: "al", age: 2, score: 0.5 })
+["al", "bo"]
+[3, 2]
+some(1)
+true
+true
+[{ name: "al", age: 2, score: 0.5 }, { name: "al", age: 3, score: 0 }, { name: "bo", age: 3, score: 0.5 }, { name: "al", age: 3, score: 0 }]

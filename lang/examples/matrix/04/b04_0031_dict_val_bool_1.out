@@ -1,0 +1,9 @@
+{0: true}
+some(true)
+none
+1
+[some(true)]
+true
+[{0: true}, {0: true}]
+some({0: true})
+{0: true}

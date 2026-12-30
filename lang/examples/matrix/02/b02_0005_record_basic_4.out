@@ -1,0 +1,9 @@
+{ id: -514, name: "Q\"q", on: false, score: 2.5 }
+-514
+Q"q
+{ id: -513, name: "Q\"q", on: false, score: 2.5 }
+{ id: -514, name: "z", on: true, score: 2.5 }
+true
+false
+true
+{ id: -514, name: "Q\"q", on: false, score: 2.5 }

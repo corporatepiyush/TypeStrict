@@ -1,0 +1,10 @@
+[{ tag: "str", s: "<a&b>" }, { tag: "num", n: 1 }, { tag: "num", n: -3 }]
+[{ tag: "str", s: "<a&b>" }, { tag: "num", n: 1 }, { tag: "num", n: -3 }]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: { tag: "str", s: "<a&b>" } }
+false
+["right", "left"]
+{ tag: "str", s: "<a&b>" }
+{ tag: "num", n: 1 }
+{ tag: "num", n: -3 }
+{ tag: "str", s: "<a&b>" }

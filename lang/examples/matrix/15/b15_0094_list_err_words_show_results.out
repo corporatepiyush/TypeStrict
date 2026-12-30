@@ -1,0 +1,20 @@
+[[], [err("zz"), err("aa")], [err("zz"), err("zz"), err("zz")]]
+[]
+[[], [err("zz"), err("aa")], [err("zz"), err("zz"), err("zz")]]
+some([])
+{ one: [err("zz"), err("aa")] }
+ok([[], [err("zz"), err("aa")]])
+err([err("zz"), err("zz"), err("zz")])
+some([[err("zz"), err("zz"), err("zz")], []])
+none
+ok([[], [err("zz"), err("aa")]])
+err("e1")
+[[], [err("zz"), err("zz"), err("zz")]]
+ok({ p: [], q: [err("zz"), err("aa")] })
+err(["bad", "worse"])
+err([[err("zz"), err("aa")], [err("zz"), err("zz"), err("zz")]])
+ok(1)
+err([[]])
+[[], []]
+[err("zz"), err("aa")]
+some([err("zz"), err("zz"), err("zz")])

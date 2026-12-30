@@ -1,0 +1,27 @@
+const held_ = <T>(x: T): T => x;
+type Box<T> = { v: T; n: Int };
+const keep = (v: Box<Option<Byte>>): Box<Option<Byte>> => v;
+const all = Do(function* () {
+  const a = keep({ v: some<Byte>(1), n: 0 });
+  const b = keep({ v: none<Byte>(), n: 2 });
+  const c = keep({ v: none<Byte>(), n: 3 });
+  const dv = dict<Int, Box<Option<Byte>>>().set(2, a).set(1, b).set(3, c);
+  yield* print(show(list<Box<Option<Byte>>>(a, b, c)));
+  yield* print(show(dv));
+  yield* print(show(dv.get(2)));
+  yield* print(show(dv.get(9)));
+  yield* print(show(dv.remove(2)));
+  yield* print(show(dv.set(2, c).get(2)));
+  yield* print(show(dv.keys().map((n) => dv.get(n))));
+  yield* print(show(dv.fold(list<Box<Option<Byte>>>(), (acc, _n, v) => acc.concat(list<Box<Option<Byte>>>(v)))));
+  yield* print(dv === dict<Int, Box<Option<Byte>>>().set(1, b).set(2, a).set(3, c));
+  yield* print(a === b);
+  yield* print(a !== b);
+  yield* print(a === a);
+  yield* print(a === keep({ v: some<Byte>(1), n: 0 }));
+  yield* print(list<Box<Option<Byte>>>(a, b) === list<Box<Option<Byte>>>(a, c));
+  yield* print(some<Box<Option<Byte>>>(a) === some<Box<Option<Byte>>>(b));
+  yield* print(some<Box<Option<Byte>>>(c) === none<Box<Option<Byte>>>());
+  return yield* print(held_({ p: a, q: b }) === held_({ p: a, q: c }));
+});
+export const main: Main = all;

@@ -1,0 +1,23 @@
+import { allOf, anyOf, fresh, known, same, solve } from "std/logic";
+type RcBetween = { x: Between<0, 9>; k: Int };
+const keep = (v: List<RcBetween>): List<RcBetween> => v;
+const sc = schema<List<RcBetween>>();
+const all = Do(function* () {
+  const a = keep(list<RcBetween>());
+  const b = keep(list<RcBetween>({ x: 8, k: 2 }, { x: 1, k: 0 }, { x: 3, k: 0 }));
+  const c = keep(list<RcBetween>());
+  const vv = vec(a, b, c);
+  yield* print(show(list<List<RcBetween>>(a, b, c)));
+  yield* print(show(solve(sc, 3, 100, (q) => same(q, known(sc, a)))));
+  yield* print(show(solve(sc, 3, 100, (q) => anyOf(same(q, known(sc, a)), same(q, known(sc, b))))));
+  yield* print(show(solve(sc, 3, 100, (q) => allOf(same(q, known(sc, a)), same(q, known(sc, c))))));
+  yield* print(show(solve(sc, 3, 100, (q) => fresh<List<RcBetween>>((m) => allOf(same(m, known(sc, b)), same(q, m))))));
+  yield* print(show(vv.toList()));
+  yield* print(show(vv.map((v) => list<List<RcBetween>>(v)).toList()));
+  yield* print(show(vv.zip(vv).map((z) => z.second).toList()));
+  yield* print(show(vv.nth<1>(1)));
+  yield* print(show(vv.check(2).map((i) => vv.get(i))));
+  yield* print(show(vv.check(3)));
+  return yield* print(show(vv));
+});
+export const main: Main = all;

@@ -1,0 +1,9 @@
+[{ tag: "full", v: { v: 0, kids: [{ v: 4, kids: [] }] } }, { tag: "full", v: { v: 8, kids: [] } }, { tag: "full", v: { v: 0, kids: [{ v: 4, kids: [] }] } }]
+false
+true
+true
+true
+false
+false
+false
+false

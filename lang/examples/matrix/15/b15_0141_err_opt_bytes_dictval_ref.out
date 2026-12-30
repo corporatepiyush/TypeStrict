@@ -1,0 +1,13 @@
+[err(some(bytes(626565))), err(none), ok(0)]
+{1: err(none), 2: err(some(bytes(626565))), 3: ok(0)}
+some(err(some(bytes(626565))))
+none
+{1: err(none), 3: ok(0)}
+some(ok(0))
+[some(err(none)), some(err(some(bytes(626565)))), some(ok(0))]
+[err(none), err(some(bytes(626565))), ok(0)]
+err(some(bytes(626565)))
+err(none)
+ok(0)
+[ok(0), err(some(bytes(626565)))]
+some(err(some(bytes(626565))))

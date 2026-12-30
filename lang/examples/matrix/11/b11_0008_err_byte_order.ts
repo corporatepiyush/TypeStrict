@@ -1,0 +1,21 @@
+const keep = (v: Result<Int, Byte>): Result<Int, Byte> => v;
+const all = Do(function* () {
+  const a = keep(err<Byte, Int>(255));
+  const b = keep(ok<Int, Byte>(1));
+  const c = keep(err<Byte, Int>(255));
+  const oxs = list<Result<Int, Byte>>(a, b, c, a);
+  const ord = derive<Result<Int, Byte>>();
+  yield* print(show(list<Result<Int, Byte>>(a, b, c)));
+  yield* print(show(oxs.sortBy(ord)));
+  yield* print(show(oxs.sorted()));
+  yield* print(show(oxs.unique()));
+  yield* print(show(oxs.unique(ord)));
+  yield* print(show(nonEmpty<Result<Int, Byte>>(a, b, c).max(ord)));
+  yield* print(show(nonEmpty<Result<Int, Byte>>(a, b, c).min(ord)));
+  yield* print(show(oxs.groupBy((v) => v).keys()));
+  yield* print(oxs.groupBy((v) => v).size());
+  yield* print(ord.compare(a, b).tag);
+  yield* print(ord.equals(a, c));
+  return yield* print(ord.show(b));
+});
+export const main: Main = all;

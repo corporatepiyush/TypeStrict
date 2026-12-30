@@ -1,0 +1,23 @@
+type Flat = { n: Int; s: string };
+type RcRecord = { x: Flat; k: Int };
+const keep = (v: RcRecord): RcRecord => v;
+const all = Do(function* () {
+  const a = keep({ x: { n: -1, s: "bee" }, k: 1 });
+  const b = keep({ x: { n: -2, s: "new\nline" }, k: 1 });
+  const c = keep({ x: { n: -1, s: "bee" }, k: 1 });
+  const dk = dict<RcRecord, Int>(derive<RcRecord>()).set(a, 1).set(b, 2).set(c, 3);
+  yield* print(show(list<RcRecord>(a, b, c)));
+  yield* print(show(dk));
+  yield* print(dk.size());
+  yield* print(show(dk.get(a)));
+  yield* print(show(dk.keys()));
+  yield* print(show(dk.remove(a).keys()));
+  yield* print(show(dk.firstKey()));
+  yield* print(show(dk.lastKey()));
+  yield* print(show(dk.floorKey(b)));
+  yield* print(show(dk.ceilingKey(c)));
+  yield* print(show(dk.keysBetween(a, a)));
+  yield* print(show(dk.fold(list<RcRecord>(), (acc, key, _v) => acc.concat(list<RcRecord>(key)))));
+  return yield* print(dk.fold(0, (t, _k, v) => t * 10 + v));
+});
+export const main: Main = all;

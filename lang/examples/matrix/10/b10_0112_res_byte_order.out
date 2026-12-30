@@ -1,0 +1,12 @@
+[err("x y"), ok(0), ok(255)]
+[err("x y"), err("x y"), ok(0), ok(255)]
+[err("x y"), err("x y"), ok(0), ok(255)]
+[err("x y"), ok(0), ok(255)]
+[err("x y"), ok(0), ok(255)]
+ok(255)
+err("x y")
+[err("x y"), ok(0), ok(255)]
+3
+less
+false
+ok(0)

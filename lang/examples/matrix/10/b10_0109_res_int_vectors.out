@@ -1,0 +1,8 @@
+[err("new\nline"), ok(0), err("bee")]
+[err("new\nline"), ok(0), err("bee")]
+[[err("new\nline")], [ok(0)], [err("bee")]]
+[err("new\nline"), ok(0), err("bee")]
+ok(0)
+some(err("bee"))
+none
+[err("new\nline"), ok(0), err("bee")]

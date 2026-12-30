@@ -1,0 +1,8 @@
+[["q\"uote", 3], ["q\"uote", 1], ["tab\t!", 0]]
+[["q\"uote", 1], ["q\"uote", 3]]
+err(["q\"uote", 1])
+["tab\t!", 0]
+err([["q\"uote", 3], ["q\"uote", 3]])
+ok(["q\"uote", 1])
+5
+err(["q\"uote", 3])

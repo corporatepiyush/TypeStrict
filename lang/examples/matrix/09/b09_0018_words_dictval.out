@@ -1,0 +1,9 @@
+["mm", "mm", "zz"]
+{1: "mm", 2: "mm", 3: "zz"}
+some("mm")
+none
+{1: "mm", 3: "zz"}
+some("zz")
+[some("mm"), some("mm"), some("zz")]
+["mm", "mm", "zz"]
+true

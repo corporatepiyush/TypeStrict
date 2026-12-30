@@ -1,0 +1,9 @@
+ok({ f0: "two words", f1: 9, f2: 9223372036854775807, f3: "red" })
+ok({ f0: "two words", f1: 9, f2: 9223372036854775807, f3: "red" })
+{"f0":"two words","f1":9,"f2":9223372036854775807,"f3":"red"}
+err({ tag: "syntax" })
+err({ tag: "wrongType", field: "" })
+err({ tag: "syntax" })
+err({ tag: "missing", field: "f2" })
+err({ tag: "unexpected", field: "zz" })
+err({ tag: "wrongType", field: "f2" })

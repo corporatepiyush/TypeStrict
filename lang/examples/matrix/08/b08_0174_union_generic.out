@@ -1,0 +1,7 @@
+[{ tag: "num", n: -3 }, { tag: "num", n: -2 }, { tag: "str", s: "<a&b>" }]
+{ tag: "num", n: -3 }
+{ tag: "num", n: -2 }
+[{ tag: "num", n: -2 }, { tag: "str", s: "<a&b>" }]
+[{ tag: "num", n: -3 }, { tag: "num", n: -3 }]
+{ tag: "str", s: "<a&b>" }
+[{ tag: "num", n: -3 }, { tag: "num", n: -2 }]

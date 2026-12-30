@@ -1,0 +1,37 @@
+[[{ tag: "full", v: 8.25 }, 3], [{ tag: "full", v: 1234567.5 }, 0], [{ tag: "full", v: 1234567.5 }, 3]]
+ok([[{ tag: "full", v: 8.25 }, 3], [{ tag: "full", v: 1234567.5 }, 0]])
+err([{ tag: "full", v: 1234567.5 }, 3])
+some([[{ tag: "full", v: 1234567.5 }, 3], [{ tag: "full", v: 8.25 }, 3]])
+none
+ok([[{ tag: "full", v: 8.25 }, 3], [{ tag: "full", v: 1234567.5 }, 0]])
+err("e1")
+[[{ tag: "full", v: 8.25 }, 3], [{ tag: "full", v: 1234567.5 }, 3]]
+ok({ p: [{ tag: "full", v: 8.25 }, 3], q: [{ tag: "full", v: 1234567.5 }, 0] })
+err(["bad", "worse"])
+err([[{ tag: "full", v: 1234567.5 }, 0], [{ tag: "full", v: 1234567.5 }, 3]])
+ok(1)
+err([[{ tag: "full", v: 8.25 }, 3]])
+[[{ tag: "full", v: 8.25 }, 3], [{ tag: "full", v: 8.25 }, 3]]
+[{ tag: "full", v: 1234567.5 }, 0]
+some([{ tag: "full", v: 1234567.5 }, 3])
+[[{ tag: "full", v: 1234567.5 }, 3], [{ tag: "full", v: 1234567.5 }, 0], [{ tag: "full", v: 8.25 }, 3]]
+some([{ tag: "full", v: 1234567.5 }, 0])
+none
+[[{ tag: "full", v: 1234567.5 }, 3], [{ tag: "full", v: 1234567.5 }, 0], [{ tag: "full", v: 1234567.5 }, 3]]
+[[{ tag: "full", v: 8.25 }, 3], [{ tag: "full", v: 1234567.5 }, 3]]
+[[{ tag: "full", v: 8.25 }, 3], [{ tag: "full", v: 1234567.5 }, 0], [{ tag: "full", v: 1234567.5 }, 3], [{ tag: "full", v: 8.25 }, 3]]
+[[{ tag: "full", v: 1234567.5 }, 3], [{ tag: "full", v: 1234567.5 }, 0], [{ tag: "full", v: 8.25 }, 3]]
+[[{ tag: "full", v: 8.25 }, 3], [{ tag: "full", v: 8.25 }, 3], [{ tag: "full", v: 1234567.5 }, 3]]
+[[[{ tag: "full", v: 8.25 }, 3], [{ tag: "full", v: 1234567.5 }, 0]], [[{ tag: "full", v: 1234567.5 }, 3]]]
+[{ first: [{ tag: "full", v: 8.25 }, 3], second: 1 }, { first: [{ tag: "full", v: 1234567.5 }, 0], second: 2 }]
+[[{ tag: "full", v: 8.25 }, 3], [{ tag: "full", v: 1234567.5 }, 0], [{ tag: "full", v: 1234567.5 }, 3]]
+6
+[[{ tag: "full", v: 1234567.5 }, 3], [{ tag: "full", v: 1234567.5 }, 0], [{ tag: "full", v: 8.25 }, 3]]
+some([{ tag: "full", v: 8.25 }, 3])
+some([{ tag: "full", v: 1234567.5 }, 3])
+[[{ tag: "full", v: 1234567.5 }, 0]]
+[[{ tag: "full", v: 8.25 }, 3], [{ tag: "full", v: 1234567.5 }, 0]]
+[[{ tag: "full", v: 8.25 }, 3], [{ tag: "full", v: 1234567.5 }, 0], [{ tag: "full", v: 1234567.5 }, 3]]
+[[{ tag: "full", v: 8.25 }, 3], [{ tag: "full", v: 1234567.5 }, 0], [{ tag: "full", v: 1234567.5 }, 3]]
+{ tag: "cons", head: [{ tag: "full", v: 8.25 }, 3], tail: [[{ tag: "full", v: 1234567.5 }, 0], [{ tag: "full", v: 1234567.5 }, 3]] }
+[{ tag: "full", v: 8.25 }, 3]

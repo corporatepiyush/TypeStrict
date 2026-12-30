@@ -1,0 +1,18 @@
+[[{ tag: "empty" }, 1], [{ tag: "full", v: 25 }, 3], [{ tag: "empty" }, 1]]
+[[{ tag: "empty" }, 1], [{ tag: "full", v: 25 }, 3], [{ tag: "empty" }, 1]]
+[[[{ tag: "empty" }, 1]], [[{ tag: "full", v: 25 }, 3]]]
+{ first: [{ tag: "empty" }, 1], second: [{ tag: "full", v: 25 }, 3] }
+{ u: [{ tag: "empty" }, 1], w: 1 }
+[[{ tag: "empty" }, 1], [{ tag: "full", v: 25 }, 3]]
+some([{ tag: "empty" }, 1])
+[[{ tag: "full", v: 25 }, 3], [{ tag: "empty" }, 1], [{ tag: "empty" }, 1], [{ tag: "empty" }, 1]]
+[[{ tag: "full", v: 25 }, 3], [{ tag: "empty" }, 1], [{ tag: "empty" }, 1], [{ tag: "empty" }, 1]]
+[[{ tag: "full", v: 25 }, 3], [{ tag: "empty" }, 1]]
+[[{ tag: "full", v: 25 }, 3], [{ tag: "empty" }, 1]]
+[{ tag: "empty" }, 1]
+[{ tag: "full", v: 25 }, 3]
+[[{ tag: "full", v: 25 }, 3], [{ tag: "empty" }, 1]]
+2
+greater
+true
+[{ tag: "full", v: 25 }, 3]

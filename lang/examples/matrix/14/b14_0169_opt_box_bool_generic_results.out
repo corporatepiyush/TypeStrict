@@ -1,0 +1,22 @@
+[some({ v: true, n: 0 }), some({ v: false, n: 3 }), some({ v: false, n: 3 })]
+some({ v: true, n: 0 })
+some({ v: false, n: 3 })
+[some({ v: false, n: 3 }), some({ v: false, n: 3 })]
+[some({ v: true, n: 0 }), some({ v: true, n: 0 })]
+some({ v: false, n: 3 })
+[some({ v: true, n: 0 }), some({ v: false, n: 3 })]
+ok([some({ v: true, n: 0 }), some({ v: false, n: 3 })])
+err(some({ v: false, n: 3 }))
+some([some({ v: false, n: 3 }), some({ v: true, n: 0 })])
+none
+ok([some({ v: true, n: 0 }), some({ v: false, n: 3 })])
+err("e1")
+[some({ v: true, n: 0 }), some({ v: false, n: 3 })]
+ok({ p: some({ v: true, n: 0 }), q: some({ v: false, n: 3 }) })
+err(["bad", "worse"])
+err([some({ v: false, n: 3 }), some({ v: false, n: 3 })])
+ok(1)
+err([some({ v: true, n: 0 })])
+[some({ v: true, n: 0 }), some({ v: true, n: 0 })]
+some({ v: false, n: 3 })
+some(some({ v: false, n: 3 }))

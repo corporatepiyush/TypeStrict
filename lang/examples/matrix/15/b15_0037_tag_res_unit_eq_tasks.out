@@ -1,0 +1,15 @@
+[{ tag: "empty" }, { tag: "empty" }, { tag: "full", v: err("{}") }]
+true
+false
+true
+true
+false
+true
+false
+false
+[{ tag: "empty" }, { tag: "empty" }, { tag: "full", v: err("{}") }]
+[[{ tag: "full", v: err("{}") }], [{ tag: "empty" }]]
+{ first: { tag: "empty" }, second: { tag: "empty" } }
+{ u: { tag: "full", v: err("{}") }, w: 1 }
+[{ tag: "empty" }, { tag: "empty" }]
+some({ tag: "full", v: err("{}") })

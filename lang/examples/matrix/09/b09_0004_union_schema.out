@@ -1,0 +1,7 @@
+[{ tag: "nil" }, { tag: "str", s: "a" }, { tag: "num", n: -1 }]
+{"tag":"nil"}
+[{"tag":"nil"},{"s":"a","tag":"str"},{"n":-1,"tag":"num"}]
+ok({ tag: "nil" })
+ok([{ tag: "nil" }, { tag: "str", s: "a" }, { tag: "num", n: -1 }])
+true
+syntax

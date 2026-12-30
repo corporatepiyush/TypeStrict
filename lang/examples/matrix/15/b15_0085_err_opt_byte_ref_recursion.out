@@ -1,0 +1,13 @@
+[ok(0), err(none), ok(0)]
+ok(0)
+err(none)
+ok(0)
+[ok(0), ok(0)]
+some(ok(0))
+[ok(0), ok(0), ok(0)]
+20000
+ok(0)
+err(none)
+2000
+[err(none), ok(0), err(none)]
+[ok(0), ok(0)]

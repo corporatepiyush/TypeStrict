@@ -1,0 +1,566 @@
+"use strict";
+
+const earthRadius = 3440.0;
+const pi = 3.141592653589793;
+const twoPi = pi * 2.0;
+
+const toRadians = (deg) => (deg * pi) / 180.0;
+const toDegrees = (rad) => (rad * 180.0) / pi;
+const fmod360 = (deg) => deg - Math.floor(deg / 360.0) * 360.0;
+
+const latRe = /^(?<hem>[NSns-])?(?<deg>\d{1,2})(?: (?<min>[0-5]?\d\.\d{0,3})'?|(?<frac>\.\d{0,6}))?$/;
+const lonRe = /^(?<hem>[EWew-])?(?<deg>\d{1,3})(?: (?<min>[0-5]?\d\.\d{0,3})|(?<frac>\.\d{0,6}))?$/;
+const timeRe = /^(?<p1>\d{1,2})(?::(?<p2>\d{2}))?(?::(?<p3>\d{2}))?$/;
+const windModRe = /^(?<dir>\d{1,3})@(?<spd>\d{1,3})$/;
+const tasModRe = /^(?<tas>\d{1,3})KTS$/;
+const rallyWithFixRe = /^(?<fix>[0-9A-Z.]{3,16})\|(?<kind>START|TIMING)$/;
+const taxiRe = /^TAXI(?:\|(?<t>[0-9:]+))?$/;
+const runupRe = /^RUNUP(?:\|(?<t>[0-9:]+))?$/;
+const takeoffRe = /^TAKEOFF(?:\|(?<t>[0-9:]+))?(?:\|(?<brg>\d{1,3})@(?<dist>\d{1,2}(?:\.\d{1,4})?))?$/;
+const climbRe = /^CLIMB\|(?<alt>\d{3,5})\|(?<t>[0-9:]+)$/;
+const patternRe = /^PATTERN\|(?<t>[0-9:]+)$/;
+const turnRe = /^(?<dir>LEFT|RIGHT)(?:\|\+(?<extra>\d))?$/;
+
+function decimalLatitude(s) {
+  const m = latRe.exec(s);
+  if (!m) return 0.0;
+  const g = m.groups;
+  const sign = g.hem && (g.hem === "S" || g.hem === "s" || g.hem === "-") ? -1.0 : 1.0;
+  const deg = parseInt(g.deg, 10);
+  let extra = 0.0;
+  if (deg !== 90) {
+    if (g.min !== undefined) extra = parseFloat(g.min) / 60.0;
+    else if (g.frac !== undefined) extra = parseFloat("0" + g.frac);
+  }
+  return (deg + extra) * sign;
+}
+
+function decimalLongitude(s) {
+  const m = lonRe.exec(s);
+  if (!m) return 0.0;
+  const g = m.groups;
+  const sign = g.hem && (g.hem === "W" || g.hem === "w" || g.hem === "-") ? -1.0 : 1.0;
+  const deg = parseInt(g.deg, 10);
+  let extra = 0.0;
+  if (deg !== 180) {
+    if (g.min !== undefined) extra = parseFloat(g.min) / 60.0;
+    else if (g.frac !== undefined) extra = parseFloat("0" + g.frac);
+  }
+  return (deg + extra) * sign;
+}
+
+function parseTimeSec(s) {
+  const m = timeRe.exec(s);
+  if (!m) return 0;
+  const g = m.groups;
+  if (g.p3 !== undefined) return (parseInt(g.p1, 10) * 60 + parseInt(g.p2, 10)) * 60 + parseInt(g.p3, 10);
+  if (g.p2 !== undefined) return parseInt(g.p1, 10) * 60 + parseInt(g.p2, 10);
+  return parseInt(g.p1, 10);
+}
+
+function formatTime(totalSec) {
+  const neg = totalSec < 0;
+  const absSec = neg ? -totalSec : totalSec;
+  const sec = absSec % 60;
+  const totalMin = Math.floor(absSec / 60);
+  const hrs = Math.floor(totalMin / 60);
+  const mins = totalMin % 60;
+  const prefix = neg ? "-" : "";
+  const hPart = hrs > 0 ? `${hrs}:` : "";
+  const mPad = hrs > 0 && mins < 10 ? "0" : "";
+  const sPad = sec < 10 ? "0" : "";
+  return `${prefix}${hPart}${mPad}${mins}:${sPad}${sec}`;
+}
+
+function distanceTo(a, b) {
+  const dLat = toRadians(b.lat - a.lat);
+  const dLon = toRadians(b.lon - a.lon);
+  const sLat = Math.sin(dLat / 2.0);
+  const sLon = Math.sin(dLon / 2.0);
+  const h = sLat * sLat + Math.cos(toRadians(a.lat)) * Math.cos(toRadians(b.lat)) * sLon * sLon;
+  const c = 2.0 * Math.atan2(Math.sqrt(h), Math.sqrt(1.0 - h));
+  return earthRadius * c;
+}
+
+function bearingFrom(dest, origin) {
+  const dLon = toRadians(dest.lon - origin.lon);
+  const destLat = toRadians(dest.lat);
+  const origLat = toRadians(origin.lat);
+  const y = Math.sin(dLon) * Math.cos(destLat);
+  const x = Math.cos(origLat) * Math.sin(destLat) - Math.sin(origLat) * Math.cos(destLat) * Math.cos(dLon);
+  return fmod360(toDegrees(Math.atan2(y, x)) + 720.0);
+}
+
+function locationFrom(origin, bearing, dist) {
+  const brgRad = toRadians(bearing);
+  const origLat = toRadians(origin.lat);
+  const angDist = dist / earthRadius;
+  const latRad = Math.asin(Math.sin(origLat) * Math.cos(angDist) + Math.cos(origLat) * Math.sin(angDist) * Math.cos(brgRad));
+  const lonRad =
+    toRadians(origin.lon) +
+    Math.atan2(Math.sin(brgRad) * Math.sin(angDist) * Math.cos(origLat), Math.cos(angDist) - Math.sin(origLat) * Math.sin(latRad));
+  return { lat: toDegrees(latRad), lon: toDegrees(lonRad) };
+}
+
+const engineFuel = (eng) => (eng === 0 ? 2.0 : eng === 1 ? 8.0 : eng === 2 ? 27.0 : eng === 3 ? 22.0 : eng === 4 ? 15.0 : 11.0);
+const engineTas = (eng) => (eng === 0 ? 0 : eng === 1 ? 0 : eng === 2 ? 105 : eng === 3 ? 125 : eng === 4 ? 142 : 95);
+const setsLocFromPrev = (kind) => kind === 3 || kind === 4 || kind === 6 || kind === 7;
+
+function makeLeg(kind, fix, loc, engine) {
+  return {
+    kind, fix, location: loc, originalLocation: null,
+    course: 0, distance: 0.0, trueAirspeed: 0, windDir: 0, windSpeed: 0,
+    heading: 0, estGS: 0.0, startFlightTiming: kind === 5, stopFlightTiming: kind === 2,
+    engine, fuelFlow: 0.0, distanceRemaining: 0.0, ete: null, estTimeRemaining: 0,
+    estFuel: 0.0, altitude: 0, climbTime: 0, extraTurns: 0, takeoffBearing: 0, takeoffDist: 0.0,
+  };
+}
+
+function legFixName(leg) {
+  if (leg.kind === 0) return leg.fix;
+  if (leg.kind === 1) return `${leg.fix}|Start`;
+  if (leg.kind === 2) return `${leg.fix}|Timing`;
+  if (leg.kind === 3) return `Taxi|${formatTime(leg.ete || 0)}`;
+  if (leg.kind === 4) return `Runup|${formatTime(leg.ete || 0)}`;
+  if (leg.kind === 5) {
+    let s = "Takeoff";
+    if ((leg.ete !== null ? leg.ete : 120) !== 120) s += "|" + formatTime(leg.ete);
+    if (leg.takeoffDist > 0.0) s += "|" + leg.takeoffBearing + "@" + leg.takeoffDist.toFixed(1);
+    return s;
+  }
+  if (leg.kind === 6) return `Climb|${leg.altitude}|${formatTime(leg.ete || 0)}`;
+  if (leg.kind === 7) return `Pattern|${formatTime(leg.ete || 0)}`;
+  if (leg.kind === 8) return leg.extraTurns > 0 ? `Left|+${leg.extraTurns}` : "Left";
+  return leg.extraTurns > 0 ? `Right|+${leg.extraTurns}` : "Right";
+}
+
+function updateDistAndBearing(leg, otherLoc) {
+  leg.distance = distanceTo(leg.location, otherLoc);
+  leg.course = Math.round(bearingFrom(leg.location, otherLoc));
+  if (leg.ete === null && leg.estGS !== 0.0) {
+    leg.ete = Math.round((leg.distance * 3600.0) / leg.estGS);
+  }
+  if (leg.ete !== null && leg.ete !== 0) {
+    leg.estFuel = leg.fuelFlow * (leg.ete / 3600.0);
+  }
+}
+
+function updateForWind(leg) {
+  if (!leg.windSpeed || !leg.trueAirspeed) {
+    leg.heading = leg.course;
+    leg.estGS = leg.trueAirspeed;
+    return;
+  }
+  const wRad = toRadians(leg.windDir);
+  const cRad = toRadians(leg.course);
+  const swc = (leg.windSpeed / leg.trueAirspeed) * Math.sin(wRad - cRad);
+  if (Math.abs(swc) > 1.0) return;
+  let h = cRad + Math.asin(swc);
+  if (h < 0.0) h += twoPi;
+  if (h > twoPi) h -= twoPi;
+  const gs = leg.trueAirspeed * Math.sqrt(1.0 - swc * swc) - leg.windSpeed * Math.cos(wRad - cRad);
+  if (gs < 0.0) return;
+  leg.estGS = gs;
+  leg.heading = Math.round(toDegrees(h));
+}
+
+const faaWaypointsSrc =
+  "09CL,39.1120635556,-121.055188583;0CN1,37.4521777778,-120.764758333" +
+  ";28CA,36.9624472222,-120.630182778;2CL9,38.3343572222,-121.30356;5CL3,37.667985,-121.198549722" +
+  ";67CA,37.0727225,-120.378233333;77NV,39.8466666667,-119.686666667;9CL0,37.4707683333,-120.844093889" +
+  ";ABI,32.4813280556,-99.8634580556;ACUFF,32.1815055556,-96.6108416667" +
+  ";ALBAS,33.5996333333,-118.077822222;ALDER,46.8215611111,-122.414219444" +
+  ";ALFOR,44.3082583333,-123.151994444;ALTAM,37.8121722222,-121.747094444" +
+  ";ANEEL,32.3935916667,-102.846036111;AVE,35.6469755556,-119.978605556" +
+  ";AWALI,37.6286944444,-120.552711111;BALBO,33.6004583333,-117.838791667" +
+  ";BAYTS,42.0776388889,-123.109255556;BDDRO,29.9521472222,-94.5635361111" +
+  ";BEIRA,40.5107055556,-122.407566667;BEREN,37.0498055556,-119.977475;BLUBL,30.3045611111,-96.303025" +
+  ";BROKN,42.7604083333,-122.964802778;BTG,45.7478111111,-122.591536667" +
+  ";C83,37.8284444444,-121.625833333;CA67,37.5479872222,-121.204936944;CADES,32.1939833333,-98.662125" +
+  ";CANBY,45.3105694444,-122.764891667;CAPTI,32.2764833333,-95.6583833333" +
+  ";CAPTO,38.6722083333,-121.624319444;CARIF,33.0385972222,-117.332705556" +
+  ";CASHS,47.4059166667,-120.458413889;CASRA,36.5988555556,-121.538191667" +
+  ";CASTA,34.5327972222,-118.726591667;CATHY,31.6698944444,-81.1714666667" +
+  ";CCR,38.0449205556,-122.045208333;CELTC,32.1692055556,-97.4065888889" +
+  ";CHARL,47.4723944444,-114.122905556;CHATY,34.2424138889,-118.583375" +
+  ";CIDUG,47.0078027778,-122.382730556;CITIE,36.4306472222,-120.562858333" +
+  ";CL01,36.8999483333,-120.6676825;CL84,37.38827,-120.927427222;COBOK,29.8084805556,-81.1126972222" +
+  ";COKES,29.5549305556,-81.1126972222;COSBI,29.9549694444,-94.9284805556" +
+  ";COUGA,46.0920083333,-122.677386111;COUTH,30.2995305556,-96.225475;CQY,32.1857222222,-96.2181027778" +
+  ";CROIT,38.0562222222,-122.194375;CUNUR,47.4087305556,-120.578663889" +
+  ";CURTI,43.6916611111,-123.140141667;CZQ,36.8843222222,-119.815145278;DANAH,33.4810055556,-117.698375" +
+  ";DEANO,34.3166638889,-119.41645;DELNO,35.7160472222,-119.214091667" +
+  ";DOBYS,40.9718083333,-115.874488889;EAT,47.3996925,-120.2108275;EBTUW,37.3231305556,-120.247552778" +
+  ";ECA,37.833605,-121.171376944;EDOBE,47.4666666667,-114.933863889;EHF,35.4845547222,-119.097293611" +
+  ";EMADE,44.9264138889,-122.914847222;EPAFY,47.5413222222,-117.870455556" +
+  ";EPH,47.3779188889,-119.424003889;EUG,44.1209008333,-123.222829167" +
+  ";EXERT,33.8777611111,-118.846091667;EYPOF,38.8676888889,-121.686791667;FALSE,29.95125,-94.4672527778" +
+  ";FERMY,33.7334138889,-118.219411111;FITGA,47.4135833333,-120.799402778" +
+  ";FJS,41.4496691667,-122.8064475;FLECK,32.3810388889,-99.5293083333" +
+  ";FOLDS,40.7379333333,-122.502969444;FRAME,36.6129833333,-119.673758333" +
+  ";GECKE,32.4784361111,-102.992222222;GEENI,32.2054777778,-98.9530694444" +
+  ";GEG,47.5649458333,-117.626885833;GILRO,37.0462833333,-121.568544444" +
+  ";GMN,34.8040286111,-118.861360278;GNNET,45.1043722222,-122.845625;GONGS,39.7433944444,-122.050369444" +
+  ";GRIDD,39.3274138889,-121.835416667;GRIME,39.0137027778,-121.733836111;GTF,47.44998,-111.412164722" +
+  ";HAGRO,36.5296027778,-121.469091667;HANIM,47.4703527778,-114.516275;HENCE,36.924625,-121.430377778" +
+  ";HERMO,33.8589861111,-118.352905556;HILIE,47.5181472222,-116.689702778" +
+  ";HIPRR,47.5261611111,-116.839761111;HOB,32.6382375,-103.269298889;HONEZ,37.7884638889,-120.713519444" +
+  ";HOOKK,30.36,-97.2030222222;HOTAR,30.6398111111,-81.1126972222;HURSI,33.1704388889,-117.388116667" +
+  ";IAH,29.9569172222,-95.3457191667;ILEXY,30.3527777778,-97.0792944444;JAYJO,30.33715,-96.8150138889" +
+  ";JEN,32.1595888889,-97.8776805556;JETSO,29.9089222222,-81.1126944444" +
+  ";JINGO,39.6501861111,-122.001947222;JOPDO,32.8631527778,-117.259211111;KBFI,47.53,-122.301972222" +
+  ";KBFL,35.4338611111,-119.057666667;KBPT,29.9508333333,-94.0206944444" +
+  ";KDAB,29.1799166667,-81.0580555556;KEDC,30.3974931389,-97.5663935;KELER,31.9187222222,-81.1858722222" +
+  ";KELPS,33.3242,-117.515052778;KENV,40.7187222222,-114.028666667;KGGG,32.3840144444,-94.7114866667" +
+  ";KGTF,47.4823581389,-111.370230361;KHHR,33.9228397222,-118.335187222" +
+  ";KHWD,37.6589285278,-122.121737167;KIKII,35.4444416667,-120.45695;KLSN,37.0638888889,-120.869861111" +
+  ";KMYF,32.8157222222,-117.139583333;KOLER,42.7680444444,-123.293925" +
+  ";KRAUZ,33.5470583333,-117.775980556;KRBG,43.2393361667,-123.355849139;KRNT,47.4931388889,-122.21575" +
+  ";KROW,33.3015555556,-104.530555556;KSAV,32.1275833333,-81.2021388889" +
+  ";KSCK,37.8941666667,-121.238305556;KSEA,47.4498888889,-122.311777778" +
+  ";KSJC,37.3629923889,-121.928620778;KSPZ,39.4030555556,-119.251194444" +
+  ";KSTS,38.5096944444,-122.812888889;KTCY,37.6888959167,-121.441575028" +
+  ";KWLW,39.5157558889,-122.217275444;LAPOW,37.1978527778,-120.123472222" +
+  ";LATON,36.3762805556,-119.551316667;LAX,33.9331486111,-118.432011389" +
+  ";LEANN,41.9484305556,-122.857594444;LICKE,37.1599111111,-121.698158333" +
+  ";LIN,38.0745805556,-121.003858056;LIPWO,42.2302361111,-122.886822222" +
+  ";LUCAB,36.0168527778,-120.962452778;MAGOT,44.673625,-123.012494444;MALAY,46.422775,-122.760913889" +
+  ";MCKEN,46.8676944444,-122.562616667;MERLI,42.4790777778,-123.253719444" +
+  ";MERMA,33.8958083333,-118.712358333;MIDDS,33.6742388889,-117.925777778" +
+  ";MINOE,33.5042694444,-117.97725;MLP,47.4569030556,-115.646045;MOD,37.6273747222,-120.9578675" +
+  ";MOURN,42.9916472222,-123.007841667;NEBBY,37.5538305556,-120.477630556" +
+  ";NORMY,47.4295527778,-121.721225;NV30,39.9665816667,-117.827625;O02,39.8185277778,-120.352805556" +
+  ";O27,37.7563333333,-120.800194444;OAKEY,38.0566194444,-121.671830556" +
+  ";OCN,33.2406338889,-117.417720833;OED,42.4795741667,-122.912933611" +
+  ";OKARE,45.9133722222,-122.564638889;ONALS,46.63585,-122.664247222;OSWEG,45.4225277778,-122.720738889" +
+  ";OTTIF,32.3461305556,-95.2178944444;OWOSE,47.4370194444,-118.886019444" +
+  ";OXVEV,36.9761388889,-119.905091667;OZALI,47.3934055556,-119.963127778" +
+  ";PACIF,33.2858861111,-117.748033333;PANOS,36.6898472222,-121.199086111" +
+  ";PAPLE,42.3171305556,-123.226333333;PATYY,37.4915555556,-121.049980556" +
+  ";PDX,45.5936955556,-122.606270556;PIXEY,36.0934916667,-119.406394444" +
+  ";PIZON,32.1686972222,-102.461063889;PONDD,35.8238861111,-119.268347222" +
+  ";POPPR,33.8426583333,-118.288305556;POZOE,35.1618055556,-120.247625;PRB,35.6724627778,-120.6271075" +
+  ";PXN,36.7154586111,-120.778683611;RANCK,36.5916388889,-121.102880556" +
+  ";RAWER,45.2356444444,-122.794316667;RBG,43.1824216667,-123.352237778" +
+  ";RBL,40.0989097222,-122.236350278;RDD,40.5045625,-122.291701389;REDIN,32.9510722222,-117.399736111" +
+  ";ROARK,45.9119722222,-122.632347222;ROM,36.1403780556,-120.664918611" +
+  ";ROPES,47.5414083333,-117.136005556;RZS,34.5095336111,-119.770991667" +
+  ";SAC,38.4437452778,-121.551649444;SADDE,34.0389944444,-118.764633333" +
+  ";SAGIN,43.8567611111,-123.171794444;SARDO,36.0872583333,-120.793194444" +
+  ";SEA,47.4353733333,-122.309616389;SGD,38.1793597222,-122.373151389;SHATA,40.65335,-122.467369444" +
+  ";SHEDD,44.4758,-123.088225;SHIMY,47.4620333333,-112.120091667;SHINA,29.9496055556,-94.310075" +
+  ";SICUM,32.1704194444,-98.11295;SJC,37.3747113889,-121.944666944;SLI,33.7833011111,-118.054758333" +
+  ";SNOWE,32.2535277778,-95.8015055556;SNS,36.6638363889,-121.603184722" +
+  ";STARY,31.2013055556,-81.1445777778;SUBER,30.4568027778,-81.1126277778" +
+  ";SUNOL,37.6055305556,-121.810280556;SWANI,32.2209944444,-96.0025833333" +
+  ";TAFTO,35.1575638889,-119.325361111;TALEM,42.1471388889,-122.878194444" +
+  ";TALUM,39.4135972222,-121.879672222;TAYTO,40.6074444444,-122.448091667;TNV,30.2885263889,-96.05824" +
+  ";TOUTL,46.0233361111,-122.546705556;TRIOS,29.9530944444,-94.6782583333" +
+  ";TURLO,37.4297388889,-120.353752778;TURNO,44.8474333333,-122.951022222" +
+  ";TWINE,34.3096944444,-118.616477778;ULENY,36.86165,-121.368163889;UYOKA,37.227125,-120.152458333" +
+  ";UZEHE,42.727375,-122.958677778;VISTO,38.1940833333,-121.629316667" +
+  ";VPDUB,37.7010388889,-121.922733333;VTU,34.1150591667,-119.049491667;WIGGL,36.4214,-121.36145" +
+  ";WILMA,33.7711583333,-118.259488889;WINIM,47.4109555556,-120.676763889" +
+  ";WIPES,47.4129305556,-119.108172222;WRAPS,37.8579444444,-120.783744444" +
+  ";WYNNR,35.1177083333,-120.215108333;YUBBA,39.1238277778,-121.769380556" +
+  ";ZIQOR,34.4638138889,-119.686647222;ZOSKU,32.186525,-98.4821472222" +
+  ";ZUNAS,41.8594916667,-122.848436111;ZUSDA,32.5160916667,-103.057333333";
+
+const faaAirwaysSrc =
+  "V107:LAX,STABO,SMO,BAYST,SADDE,GUYBE,GINNA,FIM,PIRUE,REYES,DERBB,AVE,CITIE,PXN,CATHE,VINCO,MABRY,MISON,IMPLY,DECOT,OAK,COMMO,MICRA,PYE,BOARS" +
+  ";V113:MQO,JEDGI,PRB,ROM,PXN,PATYY,MOD,LIN,KATSO,SPOOK,RICHY,HUYJO,FMG,NICER,ROBUD,GOWZE,SDO,REO,RENOL,BOI,PLUTO,LKT,FANID,JUNKA,SLIPP,CPN,EVVER,HUDVU,LOCIS,UGACE,HLN,HONVI,ANNEM,LINGE,AXABE,LWT" +
+  ";V120:SEA,TAGOR,NORMY,FITGA,WINIM,CUNUR,CASHS,EAT,OZALI,EPH,WIPES,OWOSE,EPAFY,GEG,EPENE,JURSY,KARPS,MLP,EDOBE,HANIM,CHARL,SHIMY,GTF,JAYKE,YOGOS,ZEKEL,UFXIT,LWT,CIWXU,ESTRO,MLS,DIXLE,DPR,TUZCO,NENOE,PIR,ELREE,KAATS,MHE,YUGUL,FRYRE,FSD,BILOO,HAYNS,GRUVE,ONTIJ,BANCO,HAYOR,JUGTO,MCW,AREDA,SEATS,ALO" +
+  ";V137:NOVOS,IPL,BRAWL,ZUNGU,HENOM,TRM,PSP,WHETO,MORON,ARRAN,HITOP,HESPE,PURPS,PMD,MOLTT,VICKY,JEFFY,GMN,TAFTO,AVE,NEFDE,OKEEF,ROM,ZURET,CANRI,SNS" +
+  ";V16:LAX,DODGR,LAHAB,PRADO,WISUP,PDZ,EDITS,SETER,BANDS,GARNE,PSP,CONES,BLH,JAROZ,SODSE,VICKO,BXK,ALLIS,PERKY,AVONA,PXR,TUKEE,SACAT,IFNUR,JIPON,RIYCO,GICGE,TOTEC,PICLI,PIMMA,TUS,SSO,ANIMA,DARCE,CUS,HANCH,ELP,GIFEN,RIOWE,SFL,DILLI,CAVRN,FEVOM,INK,JUGUD,GOMIT,PIZON,MERGE,TARZN,BGS,WEEPE,LORAN,TREAT,MERKE,ABI,ROGEE,CIYAL,GACEB,SHAKY,HIBIS,UKW,ZUMKI,BYP,OKUCI,MONTE,RAKOC,PRX,LENYI,GIGVE,TXK,KECEC,HOSES,SPARO,BUNNS,HUTOR,IYUNE,PBF,BUCAY,KIYEL,UJM,JEPOB,WSTON,YUGPU,HLI,JKS,POLAN,LEARY,SYI,KEYSE,FOSUL,WAKEE,MCMIN,LAUNS,HCH,BUCKY,SWASO,VXV,PENCE,WHINS,OTWAY,TAKEN,HMV,DAMAS,STOVE,SPEEL,MAXME,PSK,BUFIY,ROA,GOOZE,HEMEV,OTINE,LYH,LOSEC,CONCO,VOUCH,SHEPS,CRUMB,FAK,RIC,SVILL,TAPPA,DUPEY,COLIN,PXT,GOFER,CHURK,GARED,CHOPS,ORETE,HEDGE,RIDGY,CANNY,ENO,BRIEF,VCN,LEBVE,CYN,WHITE,DIXIE,MOVFA,JFK,KEEPM,TRANZ,JAFFY,CCC,KEYED,VIKKY,CREAM,FLIBB,YODER,KURTY,SALEM,ORW,JEWIT,FOSTY,HEFTY,WOONS,MILIS,BOS" +
+  ";V2:SEA,VAMPS,BANDR,BEEZR,ELN,BOVYA,DOFDO,EDSEW,UDECU,PLUSS,MWH,BATUM,SUBDY,ZOOMR,YICUB,GANGS,GEG,ROPES,HIPRR,HILIE,MLP,LIBRE,ALTON,MSO,SPUNK,BAMBE,PIXXI,RICHD,HLN,CUSRI,SWEDD,CONNS,NUKUW,LVM,SUBKY,REEPO,COLUS,NARUW,BIL,KOXMY,NIBBE,CONUK,ASHLI,MLS,KIXCO,UMWEL,QATSA,RUNYO,DIK,POCIG,SOXOW,ULLIN,SAILM,HIPNU,BIS,ZOLUN,STIEL,TAPNN,JMS,HUHJO,CHAFE,HONET,FAR,WIRDE,PANIC,TILER,AXN,OBARE,OKOMY,TLBAT,SODIE,GEP,ZASKY,KANAC,PRESS,MANIE,TROLL,PEGGS,ODI,WEBYE,HIRUM,LNR,OGUYU,NEGUS,IMMES,MSN,DREAR,WAITS,BAE,IRITE,CARNA,PROOT,SUDDS,LYSTR,MINNY,MKG,WALKS,SARAN,LAN,BAMBY,SVM,DELOW,SPICA,WOLIS,DUSUT,YQO,JARVS,MOAWK,MYPAL,WELLA,VICCU,SUSKE,HIDUB,BUF,CLUNG,MONCK,ROC,LORTH,MAGEN,KONDO,WIFFY,SYR,FAYET,STODA,VASTS,UCA,NORSE,MARIA,ALB,WARUV,GRAVE,GRISY,WARIC,HURLY,GDM" +
+  ";V222:ELP,GIFEN,RIOWE,SFL,HOBAN,FST,OZMOS,KEMPL,JCT,ARPER,STV,GOBBY,BETTI,MARCS,CRAYS,IDU,SEALY,IAH,COSBI,TRIOS,BDDRO,FALSE,SHINA,BPT,WASPY,LCH,HATHA,MAXON,BOZAN,MOGAN,WRACK,LESTE,NEMRY,MCB,CETDA,WOBAK,LBY,LIGIC,PICAN,YARBO,MVC,PICKS,JEFER,ALOON,MGM,PETOC,MARST,KENTT,YARBE,TIMMY,LGC,HONIE,TIROE,LOGEN,WOMAC,MACEY,CORCE,ODF,CALOK,SUNET,FREEZ,SUG,GENOD,SWENK,VAESE,BZM,RIVYR,BURCH,FREON,HENBY,PIGGS,AYARA,LYH" +
+  ";V23:MZB,CARIF,HURSI,OCN,KELPS,DANAH,KRAUZ,BALBO,MIDDS,SLI,POPPR,HERMO,LAX,CHATY,TWINE,CASTA,GMN,GRAPE,LAMPE,EHF,DELNO,PONDD,PIXEY,LATON,FRAME,CZQ,OXVEV,BEREN,LAPOW,UYOKA,EBTUW,TURLO,NEBBY,AWALI,HONEZ,WRAPS,LIN,GALTS,SAC,CAPTO,EYPOF,GRIME,YUBBA,GRIDD,TALUM,JINGO,GONGS,RBL,BEIRA,TAYTO,SHATA,FOLDS,FJS,ZUNAS,LEANN,TALEM,LIPWO,OED,UZEHE,BROKN,MOURN,CURTI,SAGIN,EUG,ALFOR,SHEDD,MAGOT,TURNO,EMADE,GNNET,RAWER,CANBY,OSWEG,BTG,ROARK,COUGA,MALAY,ONALS,MCKEN,SEA,PAE,AMEKE,IWANY,BEZOV,EGRET,ACORD,HUH,YVR" +
+  ";V25:MZB,REDIN,PACIF,MINOE,ALBAS,FERMY,WILMA,HERMO,LAX,MERMA,EXERT,VTU,DEANO,ZIQOR,RZS,WYNNR,POZOE,KIKII,PRB,LUCAB,WIGGL,HAGRO,CASRA,SNS,MOVER,SANTY,SAPID,OSI,SFO,SUTRO,GOBBS,STINS,PYE,FREES,GETER,LAPED,GRENY,RBL,HOMAN,ITMOR,GARSA,KAGYE,MUREX,LMT,SPRAG,FESOD,OCTAD,DSD,HERBS,YONKU,CUPRI,GASHE,KUKTE,JIREN,LTJ,YABLU,GUBSE,MUDLE,YKM,CIDOG,ELN,AYISO,BEEHI,EAT" +
+  ";V299:LAX,SADDE,VTU,ACRAT,FIM,ZUWNI,WOTOK,GMN" +
+  ";V306:JCT,CORVY,FLIES,AMUSE,CWK,HOOKK,ILEXY,JAYJO,BLUBL,COUTH,TNV,GOMER,ZMSKL,CLEEP,DAS,KIELL,SILBE,KUUPR,OFERS,STRUT,LCH" +
+  ";V334:SJC,SUNOL,ALTAM,OAKEY,VISTO,SAC" +
+  ";V437:DHP,PIONN,BRIKL,ENVER,HEDLY,PHK,MODOE,SMERE,TPSTR,MLB,AWINY,OVIDO,KIZER,OMN,COKES,COBOK,JETSO,SUBER,HOTAR,STARY,CATHY,KELER,SAV,YUHVY,NOMAS,TERLY,BAGGY,JACKE,CULAP,CHS,GINNE,HERMN,MUGSE,WESEL,FILLI,NUTAL,FLO" +
+  ";V485:VTU,HENER,OHIGH,FLW,REDDE,ROM,RANCK,PANOS,ULENY,HENCE,GILRO,LICKE,SJC" +
+  ";V495:XX,HUH,APDON,TECUV,BUICK,YYJ,IDNEY,CONDI,DISCO,CDGPN,ORCUS,JIGEB,WATTR,JAWBN,DIGGN,LOFAL,SEA,CIDUG,ALDER,TOUTL,OKARE,BTG,ENDZZ,UBG,BREAF,ADLOW,CVO,HORTE,NOTTI,VAUGN,RBG,KOLER,MERLI,PAPLE,BAYTS,FJS" +
+  ";V574:CWK,MOUZE,TNV,IAH,REHAB,INNIS,DAETN,DAYBO,DAS,BPT,WASPY,LCH" +
+  ";V62:GUP,HERET,CROIN,CABZO,PEDRA,ZIASE,HEGMI,SAF,ECISA,RENCO,TAFOY,ACH,FLUTY,SELPE,TXO,SPADE,LBB,HYDRO,WABVI,ROTAN,ABI,FLECK,GEENI,CADES,ZOSKU,SICUM,JEN" +
+  ";V68:MTJ,DEYUC,ETL,HAVWU,DVC,YURVE,CEZ,PLATA,RSK,OTINS,HUXZI,PEDRA,ABQ,BEANN,CABUS,WARRE,CNX,REYOK,HONDS,JOGPO,CME,WOKUM,HAGER,WEDUT,KUCEY,YOYUR,HOB,ZUSDA,GECKE,ANEEL,PIZON,MAF,MIPEE,JOKES,DEWEY,STEEP,TANKR,SJT,EDWAR,JCT,CSI,BENEY,MEDIN,REUBE,SAT,CRISS,TROOP,BRAUN,MARCS,CRAYS,IDU,SEALY,DREWZ,HUB" +
+  ";V94:BLH,JAROZ,SODSE,VICKO,SADLL,GBN,POTER,TFD,TOTEC,CROME,ITEMM,DEPHE,SSO,KUNRE,FAAST,DMN,AXARY,SEMRE,ZAXOX,CRATT,COSES,MOLLY,WIKKR,WATEX,EWM,SFL,DILLI,CAVRN,FEVOM,INK,YOGSU,MAF,BYPAS,TAYOL,HYMAN,SHEPP,TQA,MEDLY,SITNA,GEENI,CADES,ZOSKU,SICUM,JEN,CELTC,ACUFF,CQY,SWANI,SNOWE,CAPTI,OTTIF,GODHO,GGG,TUYPO,GIDER,BEKEN,LUCEN,EMG,JENNA,WETER,YAKUC,MLU,GALIO,HEGOG,AVONS,GLH,BARGE,DEYEV,AKAYI,CRINK,ZETUR,VOSFY,HLI,JKS,VALER,ROGOE,TEACH,SPARE,OSAYI,BWG";
+
+const faaWps = new Map();
+for (const rec of faaWaypointsSrc.split(";")) {
+  const [name, lat, lon] = rec.split(",");
+  faaWps.set(name, { name, lat: parseFloat(lat), lon: parseFloat(lon) });
+}
+const airways = new Map();
+for (const rec of faaAirwaysSrc.split(";")) {
+  const [id, fixes] = rec.split(":");
+  airways.set(id, fixes.split(","));
+}
+
+const userWpSpecs = [
+  ["Oilcamp", "36.68471", "-120.50277"], ["I5.Westshields", "36.77774", "-120.72426"],
+  ["I5.165", "36.93022", "-120.84068"], ["I5.VOLTA", "37.01419", "-120.92878"],
+  ["PT.ALPHA", "37.05665", "-120.96990"], ["Jellysferry", "N40 19.037", "W122 11.359"],
+  ["Howie", "N40 21.893", "W122 13.042"], ["Hale", "N39 33.621", "W119 14.438"],
+  ["Winnie", "N40 50.499", "W114 12.595"], ["WindRiver", "N42 43.733", "W108 38.800"],
+  ["Buff", "N43 59.455", "W103 16.171"], ["Omega", "N44 53.388", "W95 38.935"],
+  ["Paul", "N43 22.027", "W89 37.111"], ["MicrowaveSt", "N40 24.89", "W117 12.37"],
+  ["RanchTower", "N41 6.16", "W115 5.43"], ["FremontIsland", "N41 10.49", "W112 20.64"],
+  ["Tremonton", "N41 42.86", "W112 11.05"], ["Farson", "N42 6.40", "W109 26.95"],
+  ["Midwest", "N43 24.49", "W109 16.68"], ["Bill", "N43 13.96", "W105 15.60"],
+  ["MMNHS", "N43 52.67", "W101 57.65"], ["Towers", "N43 34.25", "W92 25.64"],
+  ["IsletonBridge", "N38 10.32", "W121 35.62"], ["Mystery15", "N38 46.22", "W122 34.25"],
+  ["Paskenta", "N39 53.13", "W122 32.36"], ["Bonanza", "N42 12.15", "W121 24.53"],
+  ["Silverlake", "N43 07.41", "W121 03.74"], ["Millican", "N43 52.75", "W120 55.13"],
+  ["Goering", "N44 05.751", "W120 56.834"], ["Constantia2", "N39 56.068", "W120 0.831"],
+  ["Hallelujah2", "N39 46.509", "W120 2.336"], ["Thunderhill", "N39 32.36", "W122 19.83"],
+  ["CascadeHighway", "N40 46.63", "W122 19.12"], ["Eagleville", "N41 18.73", "W120 3.00"],
+  ["DuckLakePass", "N41 3.00", "W120 3.00"],
+];
+
+function setupUserWaypoints() {
+  const m = new Map();
+  for (const [name, lat, lon] of userWpSpecs) {
+    m.set(name.toUpperCase(), { name, lat: decimalLatitude(lat), lon: decimalLongitude(lon) });
+  }
+  return m;
+}
+
+const planSpecs = [
+  { name: "Rally Practice 1", route: "C83|Start Taxi|6:00 Runup|0:30 Taxi|1:00 Takeoff Climb|5500|5:00 CA67 0CN1 28CA 126kts I5.165 PT.ALPHA|Timing KLSN Pattern|0:45 Taxi|2:00", expectedRoute: "C83|Start Taxi|6:00 Runup|0:30 Taxi|1:00 Takeoff Climb|5500|5:00 CA67 0CN1 28CA 126kts I5.165 PT.ALPHA|Timing KLSN Pattern|0:45 Taxi|2:00", expectedTotal: "52:05", expectedGate: "44:35" },
+  { name: "Rally Practice 2", route: "C83|Start Taxi|6:00 Runup|0:30 Taxi|1:00 Takeoff Climb|5500|5:00 ECA 343@4 5CL3 67CA 314@12 126kts I5.165 126kts PT.ALPHA|Timing  126kts KLSN Pattern|0:45 Taxi|2:00", expectedRoute: "C83|Start Taxi|6:00 Runup|0:30 Taxi|1:00 Takeoff Climb|5500|5:00 ECA 343@4 5CL3 67CA 314@12 126kts I5.165 126kts PT.ALPHA|Timing 126kts KLSN Pattern|0:45 Taxi|2:00", expectedTotal: "1:03:44", expectedGate: "56:14" },
+  { name: "Rally Practice 3", route: "KTCY|Start Taxi|6:00 Runup|0:30 Taxi|1:00 Takeoff Climb|3500|5:00 O27 67CA OILCAMP I5.WESTSHIELDS I5.165 I5.VOLTA PT.ALPHA|Timing KLSN Pattern|0:45 Taxi|2:00", expectedRoute: "KTCY|Start Taxi|6:00 Runup|0:30 Taxi|1:00 Takeoff Climb|3500|5:00 O27 67CA Oilcamp I5.Westshields I5.165 I5.VOLTA PT.ALPHA|Timing KLSN Pattern|0:45 Taxi|2:00", expectedTotal: "1:06:20", expectedGate: "58:50" },
+  { name: "Rally Practice 4", route: "C83|Start Taxi|6:00 Runup|0:30 Taxi|1:00 Takeoff Climb|5500|5:00 62@3 9CL0 342@9 CL84 28CA 315@10 126kts I5.165 126kts PT.ALPHA|Timing  126kts KLSN Pattern|0:45 Taxi|2:00", expectedRoute: "C83|Start Taxi|6:00 Runup|0:30 Taxi|1:00 Takeoff Climb|5500|5:00 62@3 9CL0 342@9 CL84 28CA 315@10 126kts I5.165 126kts PT.ALPHA|Timing 126kts KLSN Pattern|0:45 Taxi|2:00", expectedTotal: "54:32", expectedGate: "47:02" },
+  { name: "Rally Practice 5", route: "C83|Start Taxi|6:00 Runup|0:30 Taxi|1:00 Takeoff Climb|5500|7:00 O27 9CL0 CL01 I5.165 PT.ALPHA KLSN Pattern|0:45 Taxi|2:00", expectedRoute: "C83|Start Taxi|6:00 Runup|0:30 Taxi|1:00 Takeoff Climb|5500|7:00 O27 9CL0 CL01 I5.165 PT.ALPHA KLSN Pattern|0:45 Taxi|2:00", expectedTotal: "1:01:43", expectedGate: "54:13" },
+  { name: "2014 HWD Rally Leg 1", route: "KHWD|Start Taxi|6:00 Runup|0:30 Taxi|1:00 Takeoff Climb|5500|4:35 VPDUB Climb|8500|6:25 2CL9 Left|+1 09CL Left|+1 O02 Left|+1 77NV Left 126kts HALE|Timing KSPZ Pattern|0:45 Taxi|2:00", expectedRoute: "KHWD|Start Taxi|6:00 Runup|0:30 Taxi|1:00 Takeoff Climb|5500|4:35 VPDUB Climb|8500|6:25 2CL9 Left|+1 09CL Left|+1 O02 Left|+1 77NV Left 126kts HALE|Timing KSPZ Pattern|0:45 Taxi|2:00", expectedTotal: "1:52:28", expectedGate: "1:44:58" },
+  { name: "2014 HWD Rally Leg 2", route: "KSPZ|Start Taxi|4:00 Runup|0:30 Taxi|1:00 Takeoff Climb|7500|9:00 NV30 Left MicrowaveSt Left DOBYS Left RanchTower Left 126kts Winnie|Timing KENV Pattern|0:45 Taxi|2:00", expectedRoute: "KSPZ|Start Taxi|4:00 Runup|0:30 Taxi|1:00 Takeoff Climb|7500|9:00 NV30 Left MicrowaveSt Left DOBYS Left RanchTower Left 126kts WINNIE|Timing KENV Pattern|0:45 Taxi|2:00", expectedTotal: "2:03:43", expectedGate: "1:58:13" },
+  { name: "San Jose to San Diego", route: "KSJC LICKE SNS V25 REDIN KMYF", expectedRoute: "KSJC LICKE SNS CASRA HAGRO WIGGL LUCAB PRB KIKII POZOE WYNNR RZS ZIQOR DEANO VTU EXERT MERMA LAX HERMO WILMA FERMY ALBAS MINOE PACIF REDIN KMYF", expectedTotal: "2:40:16", expectedGate: "" },
+  { name: "San Diego to San Jose", route: "KMYF JOPDO CARIF V23 LAX V299 VTU V25 PRB SARDO RANCK V485 LICKE KSJC", expectedRoute: "KMYF JOPDO CARIF HURSI OCN KELPS DANAH KRAUZ BALBO MIDDS SLI POPPR HERMO LAX SADDE VTU DEANO ZIQOR RZS WYNNR POZOE KIKII PRB SARDO RANCK PANOS ULENY HENCE GILRO LICKE KSJC", expectedTotal: "2:38:48", expectedGate: "" },
+  { name: "San Jose to Renton", route: "KSJC SUNOL RBL V23 SEA KRNT", expectedRoute: "KSJC SUNOL RBL BEIRA TAYTO SHATA FOLDS FJS ZUNAS LEANN TALEM LIPWO OED UZEHE BROKN MOURN CURTI SAGIN EUG ALFOR SHEDD MAGOT TURNO EMADE GNNET RAWER CANBY OSWEG BTG ROARK COUGA MALAY ONALS MCKEN SEA KRNT", expectedTotal: "4:23:52", expectedGate: "" },
+  { name: "Renton to Willows", route: "KRNT SEA V495 BTG V23 RBL KWLW", expectedRoute: "KRNT SEA CIDUG ALDER TOUTL OKARE BTG OSWEG CANBY RAWER GNNET EMADE TURNO MAGOT SHEDD ALFOR EUG SAGIN CURTI MOURN BROKN UZEHE OED LIPWO TALEM LEANN ZUNAS FJS FOLDS SHATA TAYTO BEIRA RBL KWLW", expectedTotal: "3:27:06", expectedGate: "" },
+  { name: "SJC to SEA #1", route: "ksjc sunol 135kts 300@12 rdd 0kts pdx ksea", expectedRoute: "KSJC SUNOL 300@12 135kts RDD PDX KSEA", expectedTotal: "4:33:24", expectedGate: "" },
+  { name: "SJC to SEA #2", route: "KSJC SJC V334 SAC V23 BTG V495 SEA KSEA", expectedRoute: "KSJC SJC SUNOL ALTAM OAKEY VISTO SAC CAPTO EYPOF GRIME YUBBA GRIDD TALUM JINGO GONGS RBL BEIRA TAYTO SHATA FOLDS FJS ZUNAS LEANN TALEM LIPWO OED UZEHE BROKN MOURN CURTI SAGIN EUG ALFOR SHEDD MAGOT TURNO EMADE GNNET RAWER CANBY OSWEG BTG OKARE TOUTL ALDER CIDUG SEA KSEA", expectedTotal: "4:23:27", expectedGate: "" },
+  { name: "Roseburg to San Jose", route: "KRBG RBG KOLER V495 FJS V23 RBL SUNOL KSJC", expectedRoute: "KRBG RBG KOLER MERLI PAPLE BAYTS FJS FOLDS SHATA TAYTO BEIRA RBL SUNOL KSJC", expectedTotal: "2:33:19", expectedGate: "" },
+  { name: "Stockton to Hawthorne 1", route: "KSCK MOD V113 PXN V107 AVE V137 GMN V23 LAX KHHR", expectedRoute: "KSCK MOD PATYY PXN CITIE AVE TAFTO GMN CASTA TWINE CHATY LAX KHHR", expectedTotal: "2:02:15", expectedGate: "" },
+  { name: "Stockton to Hawthorne 2", route: "ksck patyy v113 rom v485  exert v25 lax khhr", expectedRoute: "KSCK PATYY ROM EXERT LAX KHHR", expectedTotal: "2:05:38", expectedGate: "" },
+  { name: "Austin Exec to Beaumont 1", route: "KEDC HOOKK V306 TNV V574 IAH V222 SHINA KBPT", expectedRoute: "KEDC HOOKK ILEXY JAYJO BLUBL COUTH TNV IAH COSBI TRIOS BDDRO FALSE SHINA KBPT", expectedTotal: "1:20:01", expectedGate: "" },
+  { name: "Savannah to Daytona Beach", route: "KSAV KELER V437 COKES KDAB", expectedRoute: "KSAV KELER CATHY STARY HOTAR SUBER JETSO COBOK COKES KDAB", expectedTotal: "1:14:55", expectedGate: "" },
+  { name: "Roswell, NM to Longview, TX", route: "KROW Climb|9500|6:00 070@14 HOB V68 PIZON 050@16 V16 ABI V62 JEN V94 OTTIF KGGG", expectedRoute: "KROW Climb|9500|6:00 70@14 HOB ZUSDA GECKE ANEEL PIZON 50@16 ABI FLECK GEENI CADES ZOSKU SICUM JEN CELTC ACUFF CQY SWANI SNOWE CAPTI OTTIF KGGG", expectedTotal: "3:58:24", expectedGate: "" },
+  { name: "Bakersfield to Santa Rosa 7", route: "KBFL EHF V23 LIN CCR CROIT SGD KSTS", expectedRoute: "KBFL EHF DELNO PONDD PIXEY LATON FRAME CZQ OXVEV BEREN LAPOW UYOKA EBTUW TURLO NEBBY AWALI HONEZ WRAPS LIN CCR CROIT SGD KSTS", expectedTotal: "1:59:11", expectedGate: "" },
+  { name: "Great Falls to Boeing King Field 1", route: "KGTF GTF V120 MLP V2 GEG V120 NORMY KBFI", expectedRoute: "KGTF GTF SHIMY CHARL HANIM EDOBE MLP HILIE HIPRR ROPES GEG EPAFY OWOSE WIPES EPH OZALI EAT CASHS CUNUR WINIM FITGA NORMY KBFI", expectedTotal: "3:08:44", expectedGate: "" },
+];
+
+function executePlan(userWps, spec) {
+  const legs = [];
+  let defaultWindDir = 0, defaultWindSpeed = 0, tasOverride = 0;
+  let startLoc = null;
+
+  function appendLeg(leg) {
+    if (setsLocFromPrev(leg.kind) && legs.length > 0) leg.location = legs[legs.length - 1].location;
+    if (tasOverride !== 0) {
+      leg.trueAirspeed = tasOverride;
+      tasOverride = 0;
+    }
+    if (defaultWindSpeed !== 0) {
+      leg.windDir = defaultWindDir;
+      leg.windSpeed = defaultWindSpeed;
+    }
+    if (leg.kind === 1) startLoc = leg.location;
+    legs.push(leg);
+  }
+
+  function resolveToken(tok) {
+    let m;
+    if ((m = windModRe.exec(tok))) {
+      defaultWindDir = parseInt(m.groups.dir, 10) % 360;
+      defaultWindSpeed = parseInt(m.groups.spd, 10);
+      return;
+    }
+    if ((m = tasModRe.exec(tok))) {
+      tasOverride = parseInt(m.groups.tas, 10);
+      return;
+    }
+    if ((m = taxiRe.exec(tok))) {
+      const l = makeLeg(3, "", { lat: -1, lon: -1 }, 0);
+      l.ete = parseTimeSec(m.groups.t || "5:00");
+      appendLeg(l);
+      return;
+    }
+    if ((m = runupRe.exec(tok))) {
+      const l = makeLeg(4, "", { lat: -1, lon: -1 }, 1);
+      l.ete = parseTimeSec(m.groups.t || "30");
+      appendLeg(l);
+      return;
+    }
+    if ((m = takeoffRe.exec(tok))) {
+      if (!startLoc) return;
+      const brg = m.groups.brg ? parseInt(m.groups.brg, 10) % 360 : 0;
+      const dist = m.groups.dist ? parseFloat(m.groups.dist) : 0.0;
+      const loc = dist > 0.0 ? locationFrom(startLoc, brg, dist) : startLoc;
+      const l = makeLeg(5, "", loc, 2);
+      l.ete = parseTimeSec(m.groups.t || "2:00");
+      l.takeoffBearing = brg;
+      l.takeoffDist = dist;
+      appendLeg(l);
+      return;
+    }
+    if ((m = climbRe.exec(tok))) {
+      const alt = parseInt(m.groups.alt, 10);
+      const sec = parseTimeSec(m.groups.t);
+      const l = makeLeg(6, `${alt}"`, { lat: 0, lon: 0 }, 3);
+      l.altitude = alt;
+      l.climbTime = sec;
+      l.ete = sec;
+      appendLeg(l);
+      return;
+    }
+    if ((m = patternRe.exec(tok))) {
+      const l = makeLeg(7, "", { lat: 0, lon: 0 }, 5);
+      l.ete = parseTimeSec(m.groups.t);
+      appendLeg(l);
+      return;
+    }
+    if ((m = turnRe.exec(tok))) {
+      const l = makeLeg(m.groups.dir === "RIGHT" ? 9 : 8, "", { lat: -1, lon: -1 }, 4);
+      l.extraTurns = m.groups.extra ? parseInt(m.groups.extra, 10) : 0;
+      appendLeg(l);
+      return;
+    }
+    if ((m = rallyWithFixRe.exec(tok))) {
+      const wp = userWps.get(m.groups.fix) || faaWps.get(m.groups.fix);
+      if (!wp) return;
+      const loc = { lat: wp.lat, lon: wp.lon };
+      appendLeg(makeLeg(m.groups.kind === "START" ? 1 : 2, m.groups.fix, loc, m.groups.kind === "START" ? 0 : 4));
+      return;
+    }
+    const wp = userWps.get(tok) || faaWps.get(tok);
+    if (wp) appendLeg(makeLeg(0, wp.name, { lat: wp.lat, lon: wp.lon }, 4));
+  }
+
+  const toks = spec.route.split(" ").filter((t) => t.length > 0);
+  let prior = "";
+  for (let i = 0; i < toks.length; i++) {
+    const cur = toks[i].toUpperCase();
+    const aw = i + 1 < toks.length ? airways.get(cur) : undefined;
+    if (aw) {
+      const entryIdx = aw.indexOf(prior);
+      const exitIdx = aw.indexOf(toks[i + 1]);
+      if (entryIdx >= 0 && exitIdx >= 0 && entryIdx !== exitIdx) {
+        const stride = entryIdx <= exitIdx ? 1 : -1;
+        for (let idx = entryIdx + stride; idx !== exitIdx; idx += stride) {
+          resolveToken(aw[idx]);
+        }
+      }
+    } else {
+      resolveToken(cur);
+    }
+    prior = cur;
+  }
+
+  let haveStart = false, haveStop = false;
+  for (const l of legs) {
+    if (!l.trueAirspeed) l.trueAirspeed = engineTas(l.engine);
+    l.fuelFlow = engineFuel(l.engine);
+    updateForWind(l);
+    if (l.startFlightTiming) haveStart = true;
+    if (l.stopFlightTiming) haveStop = true;
+  }
+  if (!haveStart && legs.length > 0) legs[0].startFlightTiming = true;
+  if (!haveStop && legs.length > 0) legs[legs.length - 1].stopFlightTiming = true;
+
+  for (let i = 0; i < legs.length; i++) {
+    const cur = legs[i];
+    const havePrev = i > 0;
+    const prev = havePrev ? legs[i - 1] : cur;
+    if (!havePrev && cur.ete === null) cur.ete = 0;
+    if (cur.kind === 6 && havePrev) {
+      cur.location = prev.location;
+    } else {
+      updateDistAndBearing(cur, prev.location);
+      updateForWind(cur);
+      if (havePrev && prev.kind === 6) {
+        const climbDist = prev.estGS * (prev.climbTime / 3600.0);
+        if (climbDist < cur.distance) {
+          const climbStart = prev.location;
+          const climbEnd = locationFrom(climbStart, cur.course, climbDist);
+          prev.location = climbEnd;
+          updateDistAndBearing(prev, climbStart);
+          cur.ete = null;
+          updateDistAndBearing(cur, climbEnd);
+        }
+      } else if (havePrev && (cur.kind === 8 || cur.kind === 9) && i + 1 < legs.length) {
+        const next = legs[i + 1];
+        const isLeft = cur.kind === 8;
+        const stdRadius = cur.trueAirspeed / 30.0 / twoPi;
+        const offInBrg = (360 + prev.course + (isLeft ? -90 : 90) + 360) % 360;
+        if (!prev.originalLocation) prev.originalLocation = prev.location;
+        const prevOrig = prev.originalLocation;
+        const inboundLoc = locationFrom(prevOrig, offInBrg, stdRadius);
+        const brgToNext = Math.round(bearingFrom(next.location, prevOrig));
+        const offOutBrg = (brgToNext + (isLeft ? 90 : -90) + 360) % 360;
+        const outboundLoc = locationFrom(prevOrig, offOutBrg, stdRadius);
+        const turnAngle = ((isLeft ? 360 + brgToNext - prev.course : 360 + prev.course - brgToNext) + 360) % 360;
+        const turnSec = Math.round((turnAngle + 360 * cur.extraTurns) / 3.0);
+        const turnHours = turnSec / 3600.0;
+        cur.ete = turnSec;
+        cur.estFuel = cur.fuelFlow * turnHours;
+        cur.location = outboundLoc;
+        cur.distance = cur.trueAirspeed * turnHours;
+        prev.location = inboundLoc;
+        if (i >= 2) {
+          prev.ete = null;
+          updateDistAndBearing(prev, legs[i - 2].location);
+        }
+      }
+    }
+  }
+
+  for (let i = legs.length - 1; i >= 0; i--) {
+    const cur = legs[i];
+    const nextDist = i + 1 < legs.length ? legs[i + 1].distanceRemaining : 0.0;
+    const nextTime = i + 1 < legs.length ? legs[i + 1].estTimeRemaining : 0;
+    if (cur.stopFlightTiming || nextTime !== 0) {
+      cur.distanceRemaining = nextDist + cur.distance;
+      cur.estTimeRemaining = nextTime + (cur.ete || 0);
+    } else {
+      cur.estTimeRemaining = 0;
+    }
+  }
+
+  let resolved = "";
+  let lastWindDir = 0, lastWindSpd = 0;
+  for (let i = 0; i < legs.length; i++) {
+    const l = legs[i];
+    if (i > 0) resolved += " ";
+    if (l.windDir !== lastWindDir || l.windSpeed !== lastWindSpd) {
+      resolved += (l.windSpeed === 0 ? "" : `${l.windDir === 0 ? "360" : l.windDir}@${l.windSpeed}`) + " ";
+      lastWindDir = l.windDir;
+      lastWindSpd = l.windSpeed;
+    }
+    if (l.trueAirspeed !== engineTas(l.engine)) resolved += `${l.trueAirspeed}kts `;
+    resolved += legFixName(l);
+  }
+
+  const totalSec = legs.length > 0 ? legs[0].estTimeRemaining : 0;
+  let gateSec = 0;
+  for (const l of legs) if (l.startFlightTiming) gateSec = l.estTimeRemaining;
+  const totalDist = legs.length > 0 ? legs[0].distanceRemaining : 0.0;
+  const routeOk = resolved === spec.expectedRoute;
+  const totalOk = formatTime(totalSec) === spec.expectedTotal;
+  const gateOk = spec.expectedGate === "" || formatTime(gateSec) === spec.expectedGate;
+  return { legs: legs.length, totalSec, gateSec, totalDist, passed: routeOk && totalOk && gateOk ? 1 : 0 };
+}
+
+let passed = 0, totalLegs = 0, totalSec = 0, totalDist = 0.0;
+for (let iter = 0; iter < 90; iter++) {
+  const userWps = setupUserWaypoints();
+  for (let i = 0; i < planSpecs.length; i++) {
+    const out = executePlan(userWps, planSpecs[i]);
+    passed += out.passed;
+    totalLegs += out.legs;
+    totalSec += out.totalSec;
+    totalDist += out.totalDist;
+  }
+}
+console.log(`${passed} ${totalLegs} ${totalSec} ${totalDist.toFixed(2)}`);

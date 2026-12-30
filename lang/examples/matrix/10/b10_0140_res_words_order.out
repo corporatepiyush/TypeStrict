@@ -1,0 +1,12 @@
+[ok("mm"), ok("zz"), ok("mm")]
+[ok("mm"), ok("mm"), ok("mm"), ok("zz")]
+[ok("mm"), ok("mm"), ok("mm"), ok("zz")]
+[ok("mm"), ok("zz")]
+[ok("mm"), ok("zz")]
+ok("zz")
+ok("mm")
+[ok("mm"), ok("zz")]
+2
+less
+true
+ok("zz")

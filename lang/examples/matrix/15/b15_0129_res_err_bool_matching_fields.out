@@ -1,0 +1,20 @@
+[ok(err(false)), ok(err(true)), err("q\"uote")]
+[ok(err(false)), ok(err(true)), err("q\"uote")]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: ok(err(false)) }
+false
+["right", "left"]
+ok(err(false))
+ok(err(true))
+err("q\"uote")
+ok(err(false))
+{ v: ok(err(false)), w: [ok(err(true))], t: [err("q\"uote"), 1], in_: { q: ok(err(false)) } }
+{ v: err("q\"uote"), w: [ok(err(true))], t: [err("q\"uote"), 1], in_: { q: ok(err(false)) } }
+{ v: ok(err(false)), w: [ok(err(true)), ok(err(true))], t: [err("q\"uote"), 1], in_: { q: ok(err(false)) } }
+{ v: ok(err(false)), w: [ok(err(true))], t: [ok(err(true)), 1], in_: { q: ok(err(false)) } }
+{ v: ok(err(false)), w: [ok(err(true))], t: [err("q\"uote"), 1], in_: { q: err("q\"uote") } }
+{ v: ok(err(true)), w: [ok(err(true))], t: [err("q\"uote"), 1], in_: { q: ok(err(false)) } }
+ok(err(false))
+err("q\"uote")
+true
+false

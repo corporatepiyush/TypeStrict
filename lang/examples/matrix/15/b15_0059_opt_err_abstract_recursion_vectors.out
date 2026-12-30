@@ -1,0 +1,15 @@
+[some(err("9")), some(ok(8)), some(err("9"))]
+[some(err("9")), some(err("9")), some(err("9"))]
+20000
+some(err("9"))
+some(ok(8))
+2000
+[some(ok(8)), some(err("9")), some(ok(8))]
+[some(err("9")), some(err("9"))]
+[some(err("9")), some(ok(8)), some(err("9"))]
+[[some(err("9"))], [some(ok(8))], [some(err("9"))]]
+[some(err("9")), some(ok(8)), some(err("9"))]
+some(ok(8))
+some(some(err("9")))
+none
+[some(err("9")), some(ok(8)), some(err("9"))]

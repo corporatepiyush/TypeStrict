@@ -1,0 +1,24 @@
+const keep = (v: Result<boolean, string>): Result<boolean, string> => v;
+const failing = (v: Result<boolean, string>): IO<Int, Result<boolean, string>, never> => fail(v);
+const giving = (v: Result<boolean, string>): IO<Result<boolean, string>, Int, never> => pure(v);
+const all = Do(function* () {
+  const a = keep(ok<boolean, string>(true));
+  const b = keep(err<string, boolean>("B"));
+  const c = keep(ok<boolean, string>(true));
+  const i1 = yield* pure<Result<boolean, string>>(a).map((v) => list<Result<boolean, string>>(v, b)).andThen((l) => pure(l.reverse()));
+  const i2 = yield* failing(b).attempt();
+  const i3 = yield* failing(c).map((n) => show(n)).recover((e) => pure(show(e)));
+  const i4 = yield* failing(a).mapError((e) => list<Result<boolean, string>>(e, e)).attempt();
+  const i5 = yield* giving(b).attempt();
+  const i6 = yield* failing(a).recover((e) => failing(e)).recover((e) => giving(e).map((_) => 5).recover((n) => pure(n)));
+  const i7 = yield* Do(function* () { const u = yield* giving(a); const w = yield* failing(u); return w; }).attempt();
+  yield* print(show(list<Result<boolean, string>>(a, b, c)));
+  yield* print(show(i1));
+  yield* print(show(i2));
+  yield* print(i3);
+  yield* print(show(i4));
+  yield* print(show(i5));
+  yield* print(i6);
+  return yield* print(show(i7));
+});
+export const main: Main = all;

@@ -1,0 +1,8 @@
+some({ t: "" })
+some({ t: "" })
+some({ t: "c" })
+some({ t: "c" })
+none
+some({ t: "" })
+some({ t: "c" })
+some({ t: "c" })

@@ -1,0 +1,9 @@
+[{ v: 1, kids: [] }, { v: 8, kids: [{ v: 0, kids: [] }] }, { v: 1, kids: [] }]
+{1: { v: 8, kids: [{ v: 0, kids: [] }] }, 2: { v: 1, kids: [] }, 3: { v: 1, kids: [] }}
+some({ v: 1, kids: [] })
+none
+{1: { v: 8, kids: [{ v: 0, kids: [] }] }, 3: { v: 1, kids: [] }}
+some({ v: 1, kids: [] })
+[some({ v: 8, kids: [{ v: 0, kids: [] }] }), some({ v: 1, kids: [] }), some({ v: 1, kids: [] })]
+[{ v: 8, kids: [{ v: 0, kids: [] }] }, { v: 1, kids: [] }, { v: 1, kids: [] }]
+true

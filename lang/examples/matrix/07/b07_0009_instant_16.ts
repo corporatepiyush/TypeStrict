@@ -1,0 +1,21 @@
+import { instantAt, zoneNamed, utc } from "std/time";
+export const main: Main = Do(function* () {
+const t = instantAt(1000);
+const zone = zoneNamed("Europe/London").orElse(utc);
+const d = t.at(zone);
+  yield* print(t.iso());
+  yield* print(t.epochMillis());
+  yield* print(d.iso());
+  yield* print(d.year());
+  yield* print(d.month());
+  yield* print(d.day());
+  yield* print(d.hour());
+  yield* print(d.minute());
+  yield* print(d.second());
+  yield* print(d.weekday());
+  yield* print(d.clock());
+  yield* print(d.offsetMinutes());
+  yield* print(d.date().iso());
+  yield* print(d.instant().equals(t));
+  return yield* print(zone.name());
+});

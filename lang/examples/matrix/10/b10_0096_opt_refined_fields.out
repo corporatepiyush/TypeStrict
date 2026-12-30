@@ -1,0 +1,11 @@
+[some(-2), some(-2), none]
+{ v: some(-2), w: [some(-2)], t: [none, 1], in_: { q: some(-2) } }
+{ v: none, w: [some(-2)], t: [none, 1], in_: { q: some(-2) } }
+{ v: some(-2), w: [some(-2), some(-2)], t: [none, 1], in_: { q: some(-2) } }
+{ v: some(-2), w: [some(-2)], t: [some(-2), 1], in_: { q: some(-2) } }
+{ v: some(-2), w: [some(-2)], t: [none, 1], in_: { q: none } }
+{ v: some(-2), w: [some(-2)], t: [none, 1], in_: { q: some(-2) } }
+some(-2)
+none
+true
+true

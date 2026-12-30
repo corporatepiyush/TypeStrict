@@ -1,0 +1,16 @@
+[{ tag: "num", n: 3 }, { tag: "str", s: "B" }, { tag: "str", s: "10" }]
+ok([{ tag: "num", n: 3 }, { tag: "str", s: "B" }])
+err({ tag: "str", s: "10" })
+some([{ tag: "str", s: "10" }, { tag: "num", n: 3 }])
+none
+ok([{ tag: "num", n: 3 }, { tag: "str", s: "B" }])
+err("e1")
+[{ tag: "num", n: 3 }, { tag: "str", s: "10" }]
+ok({ p: { tag: "num", n: 3 }, q: { tag: "str", s: "B" } })
+err(["bad", "worse"])
+err([{ tag: "str", s: "B" }, { tag: "str", s: "10" }])
+ok(1)
+err([{ tag: "num", n: 3 }])
+[{ tag: "num", n: 3 }, { tag: "num", n: 3 }]
+{ tag: "str", s: "B" }
+some({ tag: "str", s: "10" })

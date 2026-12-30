@@ -1,0 +1,28 @@
+type IntOrText = Int | string;
+const keep = (v: Result<IntOrText, string>): Result<IntOrText, string> => v;
+const all = Do(function* () {
+  const a = keep(ok<IntOrText, string>(-1));
+  const b = keep(ok<IntOrText, string>("é😀"));
+  const c = keep(ok<IntOrText, string>(-1));
+  const q1 = Do(function* () { const x = yield* ok<Result<IntOrText, string>, string>(a); const y = yield* ok<Result<IntOrText, string>, string>(b); return list<Result<IntOrText, string>>(x, y); });
+  const q2 = Do(function* () { const x = yield* ok<Int, Result<IntOrText, string>>(1); const y = yield* err<Result<IntOrText, string>, Int>(c); return x + y; });
+  const q3 = Do(function* () { const x = yield* some<Result<IntOrText, string>>(a); const y = yield* some<Result<IntOrText, string>>(c); return list<Result<IntOrText, string>>(y, x); });
+  const q4 = Do(function* () { const x = yield* some<Result<IntOrText, string>>(a); const y = yield* none<Result<IntOrText, string>>(); return list<Result<IntOrText, string>>(y, x); });
+  yield* print(show(list<Result<IntOrText, string>>(a, b, c)));
+  yield* print(show(q1));
+  yield* print(show(q2));
+  yield* print(show(q3));
+  yield* print(show(q4));
+  yield* print(show(collect(list(ok<Result<IntOrText, string>, string>(a), ok<Result<IntOrText, string>, string>(b)))));
+  yield* print(show(collect(list(ok<Result<IntOrText, string>, string>(a), err<string, Result<IntOrText, string>>("e1"), err<string, Result<IntOrText, string>>("e2")))));
+  yield* print(show(somes(list(some<Result<IntOrText, string>>(a), none<Result<IntOrText, string>>(), some<Result<IntOrText, string>>(c)))));
+  yield* print(show(validate({ p: ok<Result<IntOrText, string>, string>(a), q: ok<Result<IntOrText, string>, string>(b) })));
+  yield* print(show(validate({ p: ok<Result<IntOrText, string>, string>(a), q: err<string, Result<IntOrText, string>>("bad"), r: err<string, Int>("worse") })));
+  yield* print(show(validate({ p: err<Result<IntOrText, string>, Int>(b), q: err<Result<IntOrText, string>, Int>(c) })));
+  yield* print(show(ok<Result<IntOrText, string>, string>(a).map((v) => list<Result<IntOrText, string>>(v)).andThen((l) => ok<Int, string>(l.len()))));
+  yield* print(show(err<Result<IntOrText, string>, Int>(a).mapError((e) => list<Result<IntOrText, string>>(e))));
+  yield* print(show(some<Result<IntOrText, string>>(a).map((v) => list<Result<IntOrText, string>>(v, v)).orElse(list<Result<IntOrText, string>>())));
+  yield* print(show(none<Result<IntOrText, string>>().orElse(b)));
+  return yield* print(show(some<Result<IntOrText, string>>(c).andThen((v) => some<Result<IntOrText, string>>(v))));
+});
+export const main: Main = all;

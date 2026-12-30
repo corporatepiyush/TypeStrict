@@ -1,0 +1,5 @@
+[{ tag: "str", s: "new\nline" }, { tag: "str", s: "q\"uote" }, { tag: "str", s: "10" }]
+{ tag: "str", s: "new\nline" }
+[{ tag: "str", s: "new\nline" }, { tag: "str", s: "q\"uote" }, { tag: "str", s: "10" }]
+some({ tag: "str", s: "new\nline" })
+{ one: { tag: "str", s: "q\"uote" } }

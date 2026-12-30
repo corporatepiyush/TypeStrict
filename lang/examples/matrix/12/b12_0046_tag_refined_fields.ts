@@ -1,0 +1,24 @@
+const held_ = <T>(x: T): T => x;
+type TgRefined = { tag: "full"; v: Refined<Int, "Even"> } | { tag: "empty" };
+type Hold = { v: TgRefined; w: List<TgRefined>; t: [TgRefined, Int]; in_: { q: TgRefined } };
+const even = newtype<Int, "Even">("Even", (n) => n % 2 === 0);
+const mkEven = (n: Int): Refined<Int, "Even"> => match(even.parse(n), { some: (s) => s.value, none: () => mkEven(n + 1) });
+const keep = (v: TgRefined): TgRefined => v;
+const all = Do(function* () {
+  const a = keep({ tag: "full", v: mkEven(8) });
+  const b = keep({ tag: "full", v: mkEven(8) });
+  const c = keep({ tag: "full", v: mkEven(-8) });
+  const hold: Hold = { v: a, w: list<TgRefined>(b), t: [c, 1], in_: { q: a } };
+  yield* print(show(list<TgRefined>(a, b, c)));
+  yield* print(show(hold));
+  yield* print(show(field(hold, (h) => h.v).set(c)));
+  yield* print(show(field(hold, (h) => h.w).update((l) => l.concat(l))));
+  yield* print(show(field(hold, (h) => h.t[0]).set(b)));
+  yield* print(show(field(hold, (h) => h.in_.q).update((_) => keep(c))));
+  yield* print(show({ ...hold, v: b }));
+  yield* print(show(hold.in_.q));
+  yield* print(show(hold.t[0]));
+  yield* print(hold === held_({ ...hold, v: a }));
+  return yield* print(hold === held_({ ...hold, v: b }));
+});
+export const main: Main = all;

@@ -1,0 +1,9 @@
+ok({ f0: "é😀", f1: { tag: "sq", side: 0 }, f2: false, f3: [["a"]] })
+ok({ f0: "é😀", f1: { tag: "sq", side: 0 }, f2: false, f3: [["a"]] })
+{"f0":"é😀","f1":{"side":0,"tag":"sq"},"f2":false,"f3":[["a"]]}
+err({ tag: "syntax" })
+err({ tag: "wrongType", field: "" })
+err({ tag: "syntax" })
+err({ tag: "missing", field: "f1" })
+err({ tag: "unexpected", field: "zz" })
+err({ tag: "wrongType", field: "f1" })

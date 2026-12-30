@@ -1,0 +1,6 @@
+-4
+-(4)
+{ tag: "neg", e: { tag: "lit", n: 4 } }
+-4
+true
+{ tag: "neg", e: { tag: "lit", n: 4 } }

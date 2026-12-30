@@ -1,0 +1,8 @@
+[{ n: -2, s: "back\\slash" }, { n: -2, s: "new\nline" }, { n: 2, s: "q\"uote" }]
+[{ n: -2, s: "back\\slash" }, { n: -2, s: "new\nline" }, { n: 2, s: "q\"uote" }]
+[[{ n: -2, s: "back\\slash" }], [{ n: -2, s: "new\nline" }], [{ n: 2, s: "q\"uote" }]]
+[{ n: -2, s: "back\\slash" }, { n: -2, s: "new\nline" }, { n: 2, s: "q\"uote" }]
+{ n: -2, s: "new\nline" }
+some({ n: 2, s: "q\"uote" })
+none
+[{ n: -2, s: "back\\slash" }, { n: -2, s: "new\nline" }, { n: 2, s: "q\"uote" }]

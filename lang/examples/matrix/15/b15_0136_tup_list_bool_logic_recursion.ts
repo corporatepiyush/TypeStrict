@@ -1,0 +1,23 @@
+import { allOf, anyOf, fresh, known, same, solve } from "std/logic";
+const keep = (v: [List<boolean>, Int]): [List<boolean>, Int] => v;
+const sc = schema<[List<boolean>, Int]>();
+const rep = (n: Int, x: [List<boolean>, Int], acc: List<[List<boolean>, Int]>): List<[List<boolean>, Int]> => n === 0 ? acc : rep(n - 1, x, acc.append(x));
+const last_ = (l: List<[List<boolean>, Int]>, d: [List<boolean>, Int]): [List<boolean>, Int] => match(view(l), { nil: () => d, cons: (c) => last_(c.tail, c.head) });
+const all = Do(function* () {
+  const a = keep([list<boolean>(false, false), 1]);
+  const b = keep([list<boolean>(true, false, false), 2]);
+  const c = keep([list<boolean>(), 1]);
+  yield* print(show(list<[List<boolean>, Int]>(a, b, c)));
+  yield* print(show(solve(sc, 3, 100, (q) => same(q, known(sc, a)))));
+  yield* print(show(solve(sc, 3, 100, (q) => anyOf(same(q, known(sc, a)), same(q, known(sc, b))))));
+  yield* print(show(solve(sc, 3, 100, (q) => allOf(same(q, known(sc, a)), same(q, known(sc, c))))));
+  yield* print(show(solve(sc, 3, 100, (q) => fresh<[List<boolean>, Int]>((m) => allOf(same(m, known(sc, b)), same(q, m))))));
+  yield* print(show(rep(3, a, list<[List<boolean>, Int]>())));
+  yield* print(rep(20000, b, list<[List<boolean>, Int]>()).len());
+  yield* print(show(last_(list<[List<boolean>, Int]>(a, b, c), a)));
+  yield* print(show(last_(list<[List<boolean>, Int]>(), b)));
+  yield* print(show(rep(2000, c, list<[List<boolean>, Int]>()).filter((v) => v === c).len()));
+  yield* print(show(generate(3, (i) => i === 1 ? keep(a) : keep(b))));
+  return yield* print(show(filled(2, c)));
+});
+export const main: Main = all;

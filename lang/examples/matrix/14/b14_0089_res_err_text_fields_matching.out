@@ -1,0 +1,20 @@
+[err("bee"), ok(err("")), ok(err(""))]
+{ v: err("bee"), w: [ok(err(""))], t: [ok(err("")), 1], in_: { q: err("bee") } }
+{ v: ok(err("")), w: [ok(err(""))], t: [ok(err("")), 1], in_: { q: err("bee") } }
+{ v: err("bee"), w: [ok(err("")), ok(err(""))], t: [ok(err("")), 1], in_: { q: err("bee") } }
+{ v: err("bee"), w: [ok(err(""))], t: [ok(err("")), 1], in_: { q: err("bee") } }
+{ v: err("bee"), w: [ok(err(""))], t: [ok(err("")), 1], in_: { q: ok(err("")) } }
+{ v: ok(err("")), w: [ok(err(""))], t: [ok(err("")), 1], in_: { q: err("bee") } }
+err("bee")
+ok(err(""))
+true
+false
+[err("bee"), ok(err("")), ok(err(""))]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: err("bee") }
+false
+["right", "left"]
+err("bee")
+ok(err(""))
+ok(err(""))
+err("bee")

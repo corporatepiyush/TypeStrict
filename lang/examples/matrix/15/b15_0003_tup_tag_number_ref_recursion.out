@@ -1,0 +1,13 @@
+[[{ tag: "full", v: 1e+21 }, 1], [{ tag: "full", v: 0 }, 1], [{ tag: "empty" }, 3]]
+[{ tag: "full", v: 1e+21 }, 1]
+[{ tag: "full", v: 0 }, 1]
+[{ tag: "empty" }, 3]
+[[{ tag: "empty" }, 3], [{ tag: "full", v: 1e+21 }, 1]]
+some([{ tag: "full", v: 1e+21 }, 1])
+[[{ tag: "full", v: 1e+21 }, 1], [{ tag: "full", v: 1e+21 }, 1], [{ tag: "full", v: 1e+21 }, 1]]
+20000
+[{ tag: "empty" }, 3]
+[{ tag: "full", v: 0 }, 1]
+2000
+[[{ tag: "full", v: 0 }, 1], [{ tag: "full", v: 1e+21 }, 1], [{ tag: "full", v: 0 }, 1]]
+[[{ tag: "empty" }, 3], [{ tag: "empty" }, 3]]

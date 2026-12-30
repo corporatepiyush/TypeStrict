@@ -1,0 +1,5 @@
+[ok(0), err({ v: 2, kids: [{ v: 7, kids: [{ v: 2, kids: [] }, { v: 2, kids: [] }] }] }), err({ v: 0, kids: [] })]
+ok(0)
+[ok(0), err({ v: 2, kids: [{ v: 7, kids: [{ v: 2, kids: [] }, { v: 2, kids: [] }] }] }), err({ v: 0, kids: [] })]
+some(ok(0))
+{ one: err({ v: 2, kids: [{ v: 7, kids: [{ v: 2, kids: [] }, { v: 2, kids: [] }] }] }) }

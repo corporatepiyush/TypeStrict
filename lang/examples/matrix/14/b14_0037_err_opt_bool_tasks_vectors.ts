@@ -1,0 +1,28 @@
+const keep = (v: Result<Int, Option<boolean>>): Result<Int, Option<boolean>> => v;
+const all = Do(function* () {
+  const a = keep(ok<Int, Option<boolean>>(2));
+  const b = keep(ok<Int, Option<boolean>>(8));
+  const c = keep(err<Option<boolean>, Int>(none<boolean>()));
+  const p1 = yield* parallel(list<Result<Int, Option<boolean>>>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<Result<Int, Option<boolean>>>(c, b), (v) => pure(list<Result<Int, Option<boolean>>>(v)));
+  const p3 = yield* both(pure<Result<Int, Option<boolean>>>(a), pure<Result<Int, Option<boolean>>>(b));
+  const p4 = yield* together({ u: pure<Result<Int, Option<boolean>>>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<Result<Int, Option<boolean>>>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<Result<Int, Option<boolean>>>(x, y); }));
+  const p6 = yield* timeout(5000, pure<Result<Int, Option<boolean>>>(c));
+  const vv = vec(a, b, c);
+  yield* print(show(list<Result<Int, Option<boolean>>>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  yield* print(show(p6));
+  yield* print(show(vv.toList()));
+  yield* print(show(vv.map((v) => list<Result<Int, Option<boolean>>>(v)).toList()));
+  yield* print(show(vv.zip(vv).map((z) => z.second).toList()));
+  yield* print(show(vv.nth<1>(1)));
+  yield* print(show(vv.check(2).map((i) => vv.get(i))));
+  yield* print(show(vv.check(3)));
+  return yield* print(show(vv));
+});
+export const main: Main = all;

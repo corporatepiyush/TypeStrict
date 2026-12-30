@@ -1,0 +1,17 @@
+[some(err(9)), none, none]
+[some(err(9)), none, none]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: some(err(9)) }
+false
+["right", "left"]
+some(err(9))
+none
+none
+some(err(9))
+[some(err(9)), some(err(9)), some(err(9))]
+20000
+none
+none
+2000
+[none, some(err(9)), none]
+[none, none]

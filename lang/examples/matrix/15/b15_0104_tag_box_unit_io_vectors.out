@@ -1,0 +1,15 @@
+[{ tag: "empty" }, { tag: "full", v: { v: unit, n: 1 } }, { tag: "empty" }]
+[{ tag: "full", v: { v: unit, n: 1 } }, { tag: "empty" }]
+err({ tag: "full", v: { v: unit, n: 1 } })
+{ tag: "empty" }
+err([{ tag: "empty" }, { tag: "empty" }])
+ok({ tag: "full", v: { v: unit, n: 1 } })
+5
+err({ tag: "empty" })
+[{ tag: "empty" }, { tag: "full", v: { v: unit, n: 1 } }, { tag: "empty" }]
+[[{ tag: "empty" }], [{ tag: "full", v: { v: unit, n: 1 } }], [{ tag: "empty" }]]
+[{ tag: "empty" }, { tag: "full", v: { v: unit, n: 1 } }, { tag: "empty" }]
+{ tag: "full", v: { v: unit, n: 1 } }
+some({ tag: "empty" })
+none
+[{ tag: "empty" }, { tag: "full", v: { v: unit, n: 1 } }, { tag: "empty" }]

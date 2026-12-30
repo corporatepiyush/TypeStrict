@@ -1,0 +1,15 @@
+[[{ tag: "full", v: "B" }, 0], [{ tag: "empty" }, 2], [{ tag: "empty" }, 2]]
+[[{ tag: "full", v: "B" }, 0], [{ tag: "empty" }, 2], [{ tag: "empty" }, 2]]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: [{ tag: "full", v: "B" }, 0] }
+false
+["right", "left"]
+[{ tag: "full", v: "B" }, 0]
+[{ tag: "empty" }, 2]
+[{ tag: "empty" }, 2]
+[{ tag: "full", v: "B" }, 0]
+[{ tag: "full", v: "B" }, 0]
+[{ tag: "empty" }, 2]
+[{ tag: "empty" }, 2]
+[[{ tag: "empty" }, 2], [{ tag: "full", v: "B" }, 0]]
+some([{ tag: "full", v: "B" }, 0])

@@ -1,0 +1,22 @@
+type Box<T> = { v: T; n: Int };
+const keep = (v: Box<Integer<"u64">>): Box<Integer<"u64">> => v;
+const all = Do(function* () {
+  const a = keep({ v: 1, n: 0 });
+  const b = keep({ v: 13, n: 2 });
+  const c = keep({ v: 18446744073709551615, n: 3 });
+  const cell = yield* atomically(ref<Box<Integer<"u64">>>(a));
+  const r1 = yield* atomically(cell.read());
+  yield* atomically(cell.write(b));
+  const r2 = yield* atomically(cell.read());
+  yield* atomically(cell.update((_) => keep(c)));
+  const r3 = yield* atomically(cell.read());
+  const r4 = yield* atomically(Do(function* () { const old = yield* cell.read(); yield* cell.write(a); const now_ = yield* cell.read(); return list<Box<Integer<"u64">>>(old, now_); }));
+  const r5 = yield* atomically(cell.read().map((v) => some<Box<Integer<"u64">>>(v)));
+  yield* print(show(list<Box<Integer<"u64">>>(a, b, c)));
+  yield* print(show(r1));
+  yield* print(show(r2));
+  yield* print(show(r3));
+  yield* print(show(r4));
+  return yield* print(show(r5));
+});
+export const main: Main = all;

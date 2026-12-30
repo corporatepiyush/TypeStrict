@@ -1,0 +1,9 @@
+{ tag: "empty", id: 65 }
+{ tag: "badQty", id: 14, sku: "b" }
+{"id":8,"lines":[{"qty":4,"sku":"b"},{"qty":3,"sku":"b"}]}
+{ tag: "empty", id: 81 }
+{ tag: "read", why: "wrongType id" }
+{ tag: "read", why: "missing lines" }
+{ tag: "read", why: "syntax" }
+{ tag: "read", why: "unexpected x" }
+{ tag: "empty", id: 65 }

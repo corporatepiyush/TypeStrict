@@ -1,0 +1,25 @@
+{some(0): 0}
+1
+[some(0)]
+some(some(0))
+some(some(0))
+none
+none
+some(some(0))
+{some(0): 0}
+{none: -1, some(0): 0}
+none
+some(some(0))
+none
+{some(0): 0}
+{some(0): 0, some(2): -1}
+none
+some(some(0))
+none
+{some(0): 0}
+{some(0): 0, some(1): -1}
+[]
+7
+"some(0):0;"
+true
+{some(0): 0}

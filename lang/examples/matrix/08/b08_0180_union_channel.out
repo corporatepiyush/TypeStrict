@@ -1,0 +1,6 @@
+[{ tag: "str", s: "{}" }, { tag: "nil" }, { tag: "num", n: 1 }]
+some({ tag: "str", s: "{}" })
+some({ tag: "nil" })
+some({ tag: "num", n: 1 })
+none
+some({ tag: "nil" })

@@ -1,0 +1,27 @@
+6
+612c622c2c63
+YSxiLCxj
+bytes(612c622c2c63)
+some("a,b,,c")
+some(97)
+none
+none
+some(99)
+bytes(2c62)
+bytes(612c)
+bytes()
+bytes(622c2c63)
+bytes(612c622c2c63612c622c2c63)
+some(1)
+some(0)
+true
+true
+true
+true
+false
+some(true)
+bytes(11fa270fc075dcc5dfda7121ed65bb665670468286b1f2cfe260df31d878ff21)
+e25525e3d41f57be29ab0ecf3365ba14
+7c8606d4e12076e8ac79cbadba2ddd77f879824d18688e50d2d5db2237438005
+aef4e66d01de7fc562ddcbbbc773ea25aedafdfa00f031806e0a835f534189a8
+["61", "62", "", "63"]

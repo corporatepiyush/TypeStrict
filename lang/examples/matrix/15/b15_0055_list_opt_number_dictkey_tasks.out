@@ -1,0 +1,19 @@
+[[none], [none], [some(1234567.5)]]
+{[none]: 2, [some(1234567.5)]: 3}
+2
+some(2)
+[[none], [some(1234567.5)]]
+[[some(1234567.5)]]
+some([none])
+some([some(1234567.5)])
+some([none])
+some([some(1234567.5)])
+[[none]]
+[[none], [some(1234567.5)]]
+23
+[[none], [none], [some(1234567.5)]]
+[[[some(1234567.5)]], [[none]]]
+{ first: [none], second: [none] }
+{ u: [some(1234567.5)], w: 1 }
+[[none], [none]]
+some([some(1234567.5)])

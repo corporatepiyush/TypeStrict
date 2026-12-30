@@ -1,0 +1,27 @@
+import { allOf, anyOf, fresh, known, same, solve } from "std/logic";
+const keep = (v: List<List<number>>): List<List<number>> => v;
+const sc = schema<List<List<number>>>();
+const all = Do(function* () {
+  const a = keep(list<List<number>>(list<number>(1234567.5), list<number>()));
+  const b = keep(list<List<number>>(list<number>(), list<number>(0.0), list<number>(-7.25, 0.125, -1.75)));
+  const c = keep(list<List<number>>());
+  const cell = yield* atomically(ref<List<List<number>>>(a));
+  const r1 = yield* atomically(cell.read());
+  yield* atomically(cell.write(b));
+  const r2 = yield* atomically(cell.read());
+  yield* atomically(cell.update((_) => keep(c)));
+  const r3 = yield* atomically(cell.read());
+  const r4 = yield* atomically(Do(function* () { const old = yield* cell.read(); yield* cell.write(a); const now_ = yield* cell.read(); return list<List<List<number>>>(old, now_); }));
+  const r5 = yield* atomically(cell.read().map((v) => some<List<List<number>>>(v)));
+  yield* print(show(list<List<List<number>>>(a, b, c)));
+  yield* print(show(solve(sc, 3, 100, (q) => same(q, known(sc, a)))));
+  yield* print(show(solve(sc, 3, 100, (q) => anyOf(same(q, known(sc, a)), same(q, known(sc, b))))));
+  yield* print(show(solve(sc, 3, 100, (q) => allOf(same(q, known(sc, a)), same(q, known(sc, c))))));
+  yield* print(show(solve(sc, 3, 100, (q) => fresh<List<List<number>>>((m) => allOf(same(m, known(sc, b)), same(q, m))))));
+  yield* print(show(r1));
+  yield* print(show(r2));
+  yield* print(show(r3));
+  yield* print(show(r4));
+  return yield* print(show(r5));
+});
+export const main: Main = all;

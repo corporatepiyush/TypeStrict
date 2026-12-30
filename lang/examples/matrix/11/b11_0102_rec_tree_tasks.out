@@ -1,0 +1,7 @@
+[{ x: { v: 7, kids: [{ v: 7, kids: [{ v: 1, kids: [] }, { v: 2, kids: [] }] }, { v: 8, kids: [{ v: 7, kids: [] }, { v: 1, kids: [] }] }] }, k: 3 }, { x: { v: 3, kids: [] }, k: 0 }, { x: { v: 8, kids: [{ v: 9, kids: [{ v: 3, kids: [] }] }, { v: 0, kids: [] }] }, k: 2 }]
+[{ x: { v: 7, kids: [{ v: 7, kids: [{ v: 1, kids: [] }, { v: 2, kids: [] }] }, { v: 8, kids: [{ v: 7, kids: [] }, { v: 1, kids: [] }] }] }, k: 3 }, { x: { v: 3, kids: [] }, k: 0 }, { x: { v: 8, kids: [{ v: 9, kids: [{ v: 3, kids: [] }] }, { v: 0, kids: [] }] }, k: 2 }]
+[[{ x: { v: 8, kids: [{ v: 9, kids: [{ v: 3, kids: [] }] }, { v: 0, kids: [] }] }, k: 2 }], [{ x: { v: 3, kids: [] }, k: 0 }]]
+{ first: { x: { v: 7, kids: [{ v: 7, kids: [{ v: 1, kids: [] }, { v: 2, kids: [] }] }, { v: 8, kids: [{ v: 7, kids: [] }, { v: 1, kids: [] }] }] }, k: 3 }, second: { x: { v: 3, kids: [] }, k: 0 } }
+{ u: { x: { v: 8, kids: [{ v: 9, kids: [{ v: 3, kids: [] }] }, { v: 0, kids: [] }] }, k: 2 }, w: 1 }
+[{ x: { v: 7, kids: [{ v: 7, kids: [{ v: 1, kids: [] }, { v: 2, kids: [] }] }, { v: 8, kids: [{ v: 7, kids: [] }, { v: 1, kids: [] }] }] }, k: 3 }, { x: { v: 3, kids: [] }, k: 0 }]
+some({ x: { v: 8, kids: [{ v: 9, kids: [{ v: 3, kids: [] }] }, { v: 0, kids: [] }] }, k: 2 })

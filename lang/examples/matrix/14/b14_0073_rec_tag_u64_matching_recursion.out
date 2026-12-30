@@ -1,0 +1,17 @@
+[{ x: { tag: "empty" }, k: 2 }, { x: { tag: "full", v: 60 }, k: 1 }, { x: { tag: "full", v: 0 }, k: 3 }]
+[{ x: { tag: "empty" }, k: 2 }, { x: { tag: "full", v: 60 }, k: 1 }, { x: { tag: "full", v: 0 }, k: 3 }]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: { x: { tag: "empty" }, k: 2 } }
+false
+["right", "left"]
+{ x: { tag: "empty" }, k: 2 }
+{ x: { tag: "full", v: 60 }, k: 1 }
+{ x: { tag: "full", v: 0 }, k: 3 }
+{ x: { tag: "empty" }, k: 2 }
+[{ x: { tag: "empty" }, k: 2 }, { x: { tag: "empty" }, k: 2 }, { x: { tag: "empty" }, k: 2 }]
+20000
+{ x: { tag: "full", v: 0 }, k: 3 }
+{ x: { tag: "full", v: 60 }, k: 1 }
+2000
+[{ x: { tag: "full", v: 60 }, k: 1 }, { x: { tag: "empty" }, k: 2 }, { x: { tag: "full", v: 60 }, k: 1 }]
+[{ x: { tag: "full", v: 0 }, k: 3 }, { x: { tag: "full", v: 0 }, k: 3 }]

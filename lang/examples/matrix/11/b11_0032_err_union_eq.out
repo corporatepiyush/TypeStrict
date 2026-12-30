@@ -1,0 +1,9 @@
+[err({ tag: "nil" }), ok(2), err({ tag: "str", s: "tab\t!" })]
+false
+true
+true
+true
+false
+false
+false
+false

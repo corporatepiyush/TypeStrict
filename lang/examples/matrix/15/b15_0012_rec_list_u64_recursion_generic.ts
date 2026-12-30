@@ -1,0 +1,28 @@
+type RcListU64 = { x: List<Integer<"u64">>; k: Int };
+const keep = (v: RcListU64): RcListU64 => v;
+const rep = (n: Int, x: RcListU64, acc: List<RcListU64>): List<RcListU64> => n === 0 ? acc : rep(n - 1, x, acc.append(x));
+const last_ = (l: List<RcListU64>, d: RcListU64): RcListU64 => match(view(l), { nil: () => d, cons: (c) => last_(c.tail, c.head) });
+const pick = <A>(first: boolean, x: A, y: A): A => first ? x : y;
+const pair = <A>(x: A, y: A): List<A> => list(x, y);
+const apply = <A, B>(f: (x: A) => B, x: A): B => f(x);
+const twice = <A>(f: (x: A) => A, x: A): A => f(f(x));
+const all = Do(function* () {
+  const a = keep({ x: list<Integer<"u64">>(1), k: 0 });
+  const b = keep({ x: list<Integer<"u64">>(9223372036854775808, 0), k: 1 });
+  const c = keep({ x: list<Integer<"u64">>(1), k: 0 });
+  yield* print(show(list<RcListU64>(a, b, c)));
+  yield* print(show(rep(3, a, list<RcListU64>())));
+  yield* print(rep(20000, b, list<RcListU64>()).len());
+  yield* print(show(last_(list<RcListU64>(a, b, c), a)));
+  yield* print(show(last_(list<RcListU64>(), b)));
+  yield* print(show(rep(2000, c, list<RcListU64>()).filter((v) => v === c).len()));
+  yield* print(show(generate(3, (i) => i === 1 ? keep(a) : keep(b))));
+  yield* print(show(filled(2, c)));
+  yield* print(show(pick<RcListU64>(true, a, b)));
+  yield* print(show(pick<RcListU64>(false, a, b)));
+  yield* print(show(pair<RcListU64>(b, c)));
+  yield* print(show(apply<RcListU64, List<RcListU64>>((x) => list<RcListU64>(x, x), a)));
+  yield* print(show(twice<RcListU64>((x) => x, c)));
+  return yield* print(show(pair<RcListU64>(a, b).map((x) => pick<RcListU64>(true, x, c))));
+});
+export const main: Main = all;

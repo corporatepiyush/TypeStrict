@@ -1,0 +1,11 @@
+[[{ tag: "nil" }, { tag: "num", n: -1 }], [{ tag: "str", s: "{}" }, { tag: "nil" }], [{ tag: "nil" }, { tag: "num", n: -1 }]]
+{ v: [{ tag: "nil" }, { tag: "num", n: -1 }], w: [[{ tag: "str", s: "{}" }, { tag: "nil" }]], t: [[{ tag: "nil" }, { tag: "num", n: -1 }], 1], in_: { q: [{ tag: "nil" }, { tag: "num", n: -1 }] } }
+{ v: [{ tag: "nil" }, { tag: "num", n: -1 }], w: [[{ tag: "str", s: "{}" }, { tag: "nil" }]], t: [[{ tag: "nil" }, { tag: "num", n: -1 }], 1], in_: { q: [{ tag: "nil" }, { tag: "num", n: -1 }] } }
+{ v: [{ tag: "nil" }, { tag: "num", n: -1 }], w: [[{ tag: "str", s: "{}" }, { tag: "nil" }], [{ tag: "str", s: "{}" }, { tag: "nil" }]], t: [[{ tag: "nil" }, { tag: "num", n: -1 }], 1], in_: { q: [{ tag: "nil" }, { tag: "num", n: -1 }] } }
+{ v: [{ tag: "nil" }, { tag: "num", n: -1 }], w: [[{ tag: "str", s: "{}" }, { tag: "nil" }]], t: [[{ tag: "str", s: "{}" }, { tag: "nil" }], 1], in_: { q: [{ tag: "nil" }, { tag: "num", n: -1 }] } }
+{ v: [{ tag: "nil" }, { tag: "num", n: -1 }], w: [[{ tag: "str", s: "{}" }, { tag: "nil" }]], t: [[{ tag: "nil" }, { tag: "num", n: -1 }], 1], in_: { q: [{ tag: "nil" }, { tag: "num", n: -1 }] } }
+{ v: [{ tag: "str", s: "{}" }, { tag: "nil" }], w: [[{ tag: "str", s: "{}" }, { tag: "nil" }]], t: [[{ tag: "nil" }, { tag: "num", n: -1 }], 1], in_: { q: [{ tag: "nil" }, { tag: "num", n: -1 }] } }
+[{ tag: "nil" }, { tag: "num", n: -1 }]
+[{ tag: "nil" }, { tag: "num", n: -1 }]
+true
+false

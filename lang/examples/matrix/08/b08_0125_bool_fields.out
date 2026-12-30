@@ -1,0 +1,11 @@
+[true, false, true]
+{ v: true, w: [false], t: [true, 1], in_: { q: true } }
+{ v: true, w: [false], t: [true, 1], in_: { q: true } }
+{ v: true, w: [false, false], t: [true, 1], in_: { q: true } }
+{ v: true, w: [false], t: [false, 1], in_: { q: true } }
+{ v: true, w: [false], t: [true, 1], in_: { q: true } }
+{ v: false, w: [false], t: [true, 1], in_: { q: true } }
+true
+true
+true
+false

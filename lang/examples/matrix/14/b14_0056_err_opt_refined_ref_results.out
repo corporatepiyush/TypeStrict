@@ -1,0 +1,21 @@
+[err(none), err(none), err(some(-6))]
+err(none)
+err(none)
+err(some(-6))
+[err(some(-6)), err(none)]
+some(err(none))
+ok([err(none), err(none)])
+err(err(some(-6)))
+some([err(some(-6)), err(none)])
+none
+ok([err(none), err(none)])
+err("e1")
+[err(none), err(some(-6))]
+ok({ p: err(none), q: err(none) })
+err(["bad", "worse"])
+err([err(none), err(some(-6))])
+ok(1)
+err([err(none)])
+[err(none), err(none)]
+err(none)
+some(err(some(-6)))

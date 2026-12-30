@@ -1,0 +1,12 @@
+[{ tag: "full", v: ok([-2, "bee"]) }, { tag: "full", v: err("") }, { tag: "full", v: ok([3, "x y"]) }]
+{ tag: "full", v: ok([-2, "bee"]) }
+[{ tag: "full", v: ok([-2, "bee"]) }, { tag: "full", v: err("") }, { tag: "full", v: ok([3, "x y"]) }]
+some({ tag: "full", v: ok([-2, "bee"]) })
+{ one: { tag: "full", v: err("") } }
+[{ tag: "full", v: err("") }, { tag: "full", v: ok([-2, "bee"]) }]
+err({ tag: "full", v: err("") })
+{ tag: "full", v: ok([3, "x y"]) }
+err([{ tag: "full", v: ok([-2, "bee"]) }, { tag: "full", v: ok([-2, "bee"]) }])
+ok({ tag: "full", v: err("") })
+5
+err({ tag: "full", v: ok([-2, "bee"]) })

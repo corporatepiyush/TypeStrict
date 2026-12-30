@@ -1,0 +1,1 @@
+orig=81920 comp=25095 ratio=30.63% rle=440 lz=3126 lit=1607 verified=18/18 crc32=2352172736 errs=badMagic,truncated,badToken,badDistance,badCrc

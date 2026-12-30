@@ -1,0 +1,8 @@
+[{ tag: "str", s: "q\"uote" }, { tag: "nil" }, { tag: "str", s: "<a&b>" }]
+[{ tag: "str", s: "q\"uote" }, { tag: "nil" }, { tag: "str", s: "<a&b>" }]
+[[{ tag: "str", s: "q\"uote" }], [{ tag: "nil" }], [{ tag: "str", s: "<a&b>" }]]
+[{ tag: "str", s: "q\"uote" }, { tag: "nil" }, { tag: "str", s: "<a&b>" }]
+{ tag: "nil" }
+some({ tag: "str", s: "<a&b>" })
+none
+[{ tag: "str", s: "q\"uote" }, { tag: "nil" }, { tag: "str", s: "<a&b>" }]

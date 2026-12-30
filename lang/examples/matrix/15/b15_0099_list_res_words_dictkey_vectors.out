@@ -1,0 +1,20 @@
+[[], [err("é😀"), ok("zz"), ok("aa")], []]
+{[]: 3, [err("é😀"), ok("zz"), ok("aa")]: 2}
+2
+some(3)
+[[], [err("é😀"), ok("zz"), ok("aa")]]
+[[err("é😀"), ok("zz"), ok("aa")]]
+some([])
+some([err("é😀"), ok("zz"), ok("aa")])
+some([err("é😀"), ok("zz"), ok("aa")])
+some([])
+[[]]
+[[], [err("é😀"), ok("zz"), ok("aa")]]
+32
+[[], [err("é😀"), ok("zz"), ok("aa")], []]
+[[[]], [[err("é😀"), ok("zz"), ok("aa")]], [[]]]
+[[], [err("é😀"), ok("zz"), ok("aa")], []]
+[err("é😀"), ok("zz"), ok("aa")]
+some([])
+none
+[[], [err("é😀"), ok("zz"), ok("aa")], []]

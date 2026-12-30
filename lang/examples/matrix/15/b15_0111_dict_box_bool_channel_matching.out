@@ -1,0 +1,15 @@
+[{}, {14: { v: false, n: 0 }}, {19: { v: false, n: 0 }}]
+some({})
+some({14: { v: false, n: 0 }})
+some({19: { v: false, n: 0 }})
+none
+some({14: { v: false, n: 0 }})
+[{}, {14: { v: false, n: 0 }}, {19: { v: false, n: 0 }}]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: {} }
+false
+["right", "left"]
+{}
+{14: { v: false, n: 0 }}
+{19: { v: false, n: 0 }}
+{}

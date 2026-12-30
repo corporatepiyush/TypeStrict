@@ -1,0 +1,2 @@
+none
+err({ tag: "bad", n: -1 })

@@ -1,0 +1,17 @@
+[[some({ n: 3, s: "9" })], [some({ n: 0, s: "tab\t!" })], []]
+[[some({ n: 0, s: "tab\t!" })], [some({ n: 3, s: "9" })]]
+err([some({ n: 0, s: "tab\t!" })])
+[]
+err([[some({ n: 3, s: "9" })], [some({ n: 3, s: "9" })]])
+ok([some({ n: 0, s: "tab\t!" })])
+5
+err([some({ n: 3, s: "9" })])
+[[some({ n: 3, s: "9" })], [some({ n: 0, s: "tab\t!" })], []]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: [some({ n: 3, s: "9" })] }
+false
+["right", "left"]
+[some({ n: 3, s: "9" })]
+[some({ n: 0, s: "tab\t!" })]
+[]
+[some({ n: 3, s: "9" })]

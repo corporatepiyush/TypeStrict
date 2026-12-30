@@ -1,0 +1,28 @@
+type RcTuple = { x: [Int, string]; k: Int };
+const keep = (v: Option<RcTuple>): Option<RcTuple> => v;
+const pick = <A>(first: boolean, x: A, y: A): A => first ? x : y;
+const pair = <A>(x: A, y: A): List<A> => list(x, y);
+const apply = <A, B>(f: (x: A) => B, x: A): B => f(x);
+const twice = <A>(f: (x: A) => A, x: A): A => f(f(x));
+const all = Do(function* () {
+  const a = keep(some<RcTuple>({ x: [3, "日本"], k: 1 }));
+  const b = keep(some<RcTuple>({ x: [3, ""], k: 1 }));
+  const c = keep(some<RcTuple>({ x: [-2, "{}"], k: 0 }));
+  const dv = dict<Int, Option<RcTuple>>().set(2, a).set(1, b).set(3, c);
+  yield* print(show(list<Option<RcTuple>>(a, b, c)));
+  yield* print(show(pick<Option<RcTuple>>(true, a, b)));
+  yield* print(show(pick<Option<RcTuple>>(false, a, b)));
+  yield* print(show(pair<Option<RcTuple>>(b, c)));
+  yield* print(show(apply<Option<RcTuple>, List<Option<RcTuple>>>((x) => list<Option<RcTuple>>(x, x), a)));
+  yield* print(show(twice<Option<RcTuple>>((x) => x, c)));
+  yield* print(show(pair<Option<RcTuple>>(a, b).map((x) => pick<Option<RcTuple>>(true, x, c))));
+  yield* print(show(dv));
+  yield* print(show(dv.get(2)));
+  yield* print(show(dv.get(9)));
+  yield* print(show(dv.remove(2)));
+  yield* print(show(dv.set(2, c).get(2)));
+  yield* print(show(dv.keys().map((n) => dv.get(n))));
+  yield* print(show(dv.fold(list<Option<RcTuple>>(), (acc, _n, v) => acc.concat(list<Option<RcTuple>>(v)))));
+  return yield* print(dv === dict<Int, Option<RcTuple>>().set(1, b).set(2, a).set(3, c));
+});
+export const main: Main = all;

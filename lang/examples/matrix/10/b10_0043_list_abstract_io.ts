@@ -1,0 +1,26 @@
+type Tag = Abstract<string, "Tag">;
+const tags = newtype<string, "Tag">("Tag");
+const keep = (v: List<Tag>): List<Tag> => v;
+const failing = (v: List<Tag>): IO<Int, List<Tag>, never> => fail(v);
+const giving = (v: List<Tag>): IO<List<Tag>, Int, never> => pure(v);
+const all = Do(function* () {
+  const a = keep(list<Tag>(tags.wrap("<a&b>"), tags.wrap("B"), tags.wrap("new\nline")));
+  const b = keep(list<Tag>());
+  const c = keep(list<Tag>(tags.wrap("日本"), tags.wrap("new\nline")));
+  const i1 = yield* pure<List<Tag>>(a).map((v) => list<List<Tag>>(v, b)).andThen((l) => pure(l.reverse()));
+  const i2 = yield* failing(b).attempt();
+  const i3 = yield* failing(c).map((n) => show(n)).recover((e) => pure(show(e)));
+  const i4 = yield* failing(a).mapError((e) => list<List<Tag>>(e, e)).attempt();
+  const i5 = yield* giving(b).attempt();
+  const i6 = yield* failing(a).recover((e) => failing(e)).recover((e) => giving(e).map((_) => 5).recover((n) => pure(n)));
+  const i7 = yield* Do(function* () { const u = yield* giving(a); const w = yield* failing(u); return w; }).attempt();
+  yield* print(show(list<List<Tag>>(a, b, c)));
+  yield* print(show(i1));
+  yield* print(show(i2));
+  yield* print(i3);
+  yield* print(show(i4));
+  yield* print(show(i5));
+  yield* print(i6);
+  return yield* print(show(i7));
+});
+export const main: Main = all;

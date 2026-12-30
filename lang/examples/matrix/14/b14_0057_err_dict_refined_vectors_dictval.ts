@@ -1,0 +1,27 @@
+const even = newtype<Int, "Even">("Even", (n) => n % 2 === 0);
+const mkEven = (n: Int): Refined<Int, "Even"> => match(even.parse(n), { some: (s) => s.value, none: () => mkEven(n + 1) });
+const keep = (v: Result<Int, Dict<Int, Refined<Int, "Even">>>): Result<Int, Dict<Int, Refined<Int, "Even">>> => v;
+const all = Do(function* () {
+  const a = keep(ok<Int, Dict<Int, Refined<Int, "Even">>>(2));
+  const b = keep(err<Dict<Int, Refined<Int, "Even">>, Int>(dict<Int, Refined<Int, "Even">>().set(3, mkEven(6)).set(0, mkEven(0))));
+  const c = keep(ok<Int, Dict<Int, Refined<Int, "Even">>>(2));
+  const vv = vec(a, b, c);
+  const dv = dict<Int, Result<Int, Dict<Int, Refined<Int, "Even">>>>().set(2, a).set(1, b).set(3, c);
+  yield* print(show(list<Result<Int, Dict<Int, Refined<Int, "Even">>>>(a, b, c)));
+  yield* print(show(vv.toList()));
+  yield* print(show(vv.map((v) => list<Result<Int, Dict<Int, Refined<Int, "Even">>>>(v)).toList()));
+  yield* print(show(vv.zip(vv).map((z) => z.second).toList()));
+  yield* print(show(vv.nth<1>(1)));
+  yield* print(show(vv.check(2).map((i) => vv.get(i))));
+  yield* print(show(vv.check(3)));
+  yield* print(show(vv));
+  yield* print(show(dv));
+  yield* print(show(dv.get(2)));
+  yield* print(show(dv.get(9)));
+  yield* print(show(dv.remove(2)));
+  yield* print(show(dv.set(2, c).get(2)));
+  yield* print(show(dv.keys().map((n) => dv.get(n))));
+  yield* print(show(dv.fold(list<Result<Int, Dict<Int, Refined<Int, "Even">>>>(), (acc, _n, v) => acc.concat(list<Result<Int, Dict<Int, Refined<Int, "Even">>>>(v)))));
+  return yield* print(dv === dict<Int, Result<Int, Dict<Int, Refined<Int, "Even">>>>().set(1, b).set(2, a).set(3, c));
+});
+export const main: Main = all;

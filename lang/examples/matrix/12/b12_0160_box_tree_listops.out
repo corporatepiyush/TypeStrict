@@ -1,0 +1,22 @@
+[{ v: { v: 0, kids: [] }, n: 2 }, { v: { v: 0, kids: [{ v: 7, kids: [{ v: 0, kids: [] }, { v: 4, kids: [] }] }, { v: 0, kids: [{ v: 9, kids: [] }] }] }, n: 0 }, { v: { v: 3, kids: [{ v: 7, kids: [{ v: 2, kids: [] }, { v: 4, kids: [] }] }] }, n: 3 }]
+[{ v: { v: 3, kids: [{ v: 7, kids: [{ v: 2, kids: [] }, { v: 4, kids: [] }] }] }, n: 3 }, { v: { v: 0, kids: [{ v: 7, kids: [{ v: 0, kids: [] }, { v: 4, kids: [] }] }, { v: 0, kids: [{ v: 9, kids: [] }] }] }, n: 0 }, { v: { v: 0, kids: [] }, n: 2 }]
+some({ v: { v: 0, kids: [{ v: 7, kids: [{ v: 0, kids: [] }, { v: 4, kids: [] }] }, { v: 0, kids: [{ v: 9, kids: [] }] }] }, n: 0 })
+none
+[{ v: { v: 3, kids: [{ v: 7, kids: [{ v: 2, kids: [] }, { v: 4, kids: [] }] }] }, n: 3 }, { v: { v: 0, kids: [{ v: 7, kids: [{ v: 0, kids: [] }, { v: 4, kids: [] }] }, { v: 0, kids: [{ v: 9, kids: [] }] }] }, n: 0 }, { v: { v: 3, kids: [{ v: 7, kids: [{ v: 2, kids: [] }, { v: 4, kids: [] }] }] }, n: 3 }]
+[{ v: { v: 0, kids: [] }, n: 2 }, { v: { v: 3, kids: [{ v: 7, kids: [{ v: 2, kids: [] }, { v: 4, kids: [] }] }] }, n: 3 }]
+[{ v: { v: 0, kids: [] }, n: 2 }, { v: { v: 0, kids: [{ v: 7, kids: [{ v: 0, kids: [] }, { v: 4, kids: [] }] }, { v: 0, kids: [{ v: 9, kids: [] }] }] }, n: 0 }, { v: { v: 3, kids: [{ v: 7, kids: [{ v: 2, kids: [] }, { v: 4, kids: [] }] }] }, n: 3 }, { v: { v: 0, kids: [] }, n: 2 }]
+[{ v: { v: 3, kids: [{ v: 7, kids: [{ v: 2, kids: [] }, { v: 4, kids: [] }] }] }, n: 3 }, { v: { v: 0, kids: [{ v: 7, kids: [{ v: 0, kids: [] }, { v: 4, kids: [] }] }, { v: 0, kids: [{ v: 9, kids: [] }] }] }, n: 0 }, { v: { v: 0, kids: [] }, n: 2 }]
+[{ v: { v: 0, kids: [] }, n: 2 }, { v: { v: 0, kids: [] }, n: 2 }, { v: { v: 3, kids: [{ v: 7, kids: [{ v: 2, kids: [] }, { v: 4, kids: [] }] }] }, n: 3 }]
+[[{ v: { v: 0, kids: [] }, n: 2 }, { v: { v: 0, kids: [{ v: 7, kids: [{ v: 0, kids: [] }, { v: 4, kids: [] }] }, { v: 0, kids: [{ v: 9, kids: [] }] }] }, n: 0 }], [{ v: { v: 3, kids: [{ v: 7, kids: [{ v: 2, kids: [] }, { v: 4, kids: [] }] }] }, n: 3 }]]
+[{ first: { v: { v: 0, kids: [] }, n: 2 }, second: 1 }, { first: { v: { v: 0, kids: [{ v: 7, kids: [{ v: 0, kids: [] }, { v: 4, kids: [] }] }, { v: 0, kids: [{ v: 9, kids: [] }] }] }, n: 0 }, second: 2 }]
+[{ v: { v: 0, kids: [] }, n: 2 }, { v: { v: 0, kids: [{ v: 7, kids: [{ v: 0, kids: [] }, { v: 4, kids: [] }] }, { v: 0, kids: [{ v: 9, kids: [] }] }] }, n: 0 }, { v: { v: 3, kids: [{ v: 7, kids: [{ v: 2, kids: [] }, { v: 4, kids: [] }] }] }, n: 3 }]
+6
+[{ v: { v: 3, kids: [{ v: 7, kids: [{ v: 2, kids: [] }, { v: 4, kids: [] }] }] }, n: 3 }, { v: { v: 0, kids: [{ v: 7, kids: [{ v: 0, kids: [] }, { v: 4, kids: [] }] }, { v: 0, kids: [{ v: 9, kids: [] }] }] }, n: 0 }, { v: { v: 0, kids: [] }, n: 2 }]
+some({ v: { v: 0, kids: [] }, n: 2 })
+some({ v: { v: 3, kids: [{ v: 7, kids: [{ v: 2, kids: [] }, { v: 4, kids: [] }] }] }, n: 3 })
+[{ v: { v: 0, kids: [{ v: 7, kids: [{ v: 0, kids: [] }, { v: 4, kids: [] }] }, { v: 0, kids: [{ v: 9, kids: [] }] }] }, n: 0 }]
+[{ v: { v: 0, kids: [] }, n: 2 }, { v: { v: 0, kids: [{ v: 7, kids: [{ v: 0, kids: [] }, { v: 4, kids: [] }] }, { v: 0, kids: [{ v: 9, kids: [] }] }] }, n: 0 }]
+[{ v: { v: 0, kids: [] }, n: 2 }, { v: { v: 0, kids: [{ v: 7, kids: [{ v: 0, kids: [] }, { v: 4, kids: [] }] }, { v: 0, kids: [{ v: 9, kids: [] }] }] }, n: 0 }, { v: { v: 3, kids: [{ v: 7, kids: [{ v: 2, kids: [] }, { v: 4, kids: [] }] }] }, n: 3 }]
+[{ v: { v: 0, kids: [] }, n: 2 }, { v: { v: 0, kids: [{ v: 7, kids: [{ v: 0, kids: [] }, { v: 4, kids: [] }] }, { v: 0, kids: [{ v: 9, kids: [] }] }] }, n: 0 }, { v: { v: 3, kids: [{ v: 7, kids: [{ v: 2, kids: [] }, { v: 4, kids: [] }] }] }, n: 3 }]
+{ tag: "cons", head: { v: { v: 0, kids: [] }, n: 2 }, tail: [{ v: { v: 0, kids: [{ v: 7, kids: [{ v: 0, kids: [] }, { v: 4, kids: [] }] }, { v: 0, kids: [{ v: 9, kids: [] }] }] }, n: 0 }, { v: { v: 3, kids: [{ v: 7, kids: [{ v: 2, kids: [] }, { v: 4, kids: [] }] }] }, n: 3 }] }
+{ v: { v: 0, kids: [] }, n: 2 }

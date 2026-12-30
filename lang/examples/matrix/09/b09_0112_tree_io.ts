@@ -1,0 +1,25 @@
+type Tree = { v: Int; kids: List<Tree> };
+const keep = (v: Tree): Tree => v;
+const failing = (v: Tree): IO<Int, Tree, never> => fail(v);
+const giving = (v: Tree): IO<Tree, Int, never> => pure(v);
+const all = Do(function* () {
+  const a = keep({ v: 5, kids: list<Tree>({ v: 0, kids: list<Tree>({ v: 2, kids: list<Tree>() }, { v: 6, kids: list<Tree>() }) }, { v: 5, kids: list<Tree>() }) });
+  const b = keep({ v: 6, kids: list<Tree>({ v: 3, kids: list<Tree>({ v: 8, kids: list<Tree>() }) }) });
+  const c = keep({ v: 1, kids: list<Tree>({ v: 8, kids: list<Tree>({ v: 1, kids: list<Tree>() }, { v: 8, kids: list<Tree>() }) }, { v: 5, kids: list<Tree>({ v: 1, kids: list<Tree>() }, { v: 1, kids: list<Tree>() }) }) });
+  const i1 = yield* pure<Tree>(a).map((v) => list<Tree>(v, b)).andThen((l) => pure(l.reverse()));
+  const i2 = yield* failing(b).attempt();
+  const i3 = yield* failing(c).map((n) => show(n)).recover((e) => pure(show(e)));
+  const i4 = yield* failing(a).mapError((e) => list<Tree>(e, e)).attempt();
+  const i5 = yield* giving(b).attempt();
+  const i6 = yield* failing(a).recover((e) => failing(e)).recover((e) => giving(e).map((_) => 5).recover((n) => pure(n)));
+  const i7 = yield* Do(function* () { const u = yield* giving(a); const w = yield* failing(u); return w; }).attempt();
+  yield* print(show(list<Tree>(a, b, c)));
+  yield* print(show(i1));
+  yield* print(show(i2));
+  yield* print(i3);
+  yield* print(show(i4));
+  yield* print(show(i5));
+  yield* print(i6);
+  return yield* print(show(i7));
+});
+export const main: Main = all;

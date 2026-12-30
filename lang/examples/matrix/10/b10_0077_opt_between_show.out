@@ -1,0 +1,5 @@
+[some(2), some(7), some(2)]
+some(2)
+[some(2), some(7), some(2)]
+some(some(2))
+{ one: some(7) }

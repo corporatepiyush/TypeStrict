@@ -1,0 +1,22 @@
+type Tree = { v: Int; kids: List<Tree> };
+const keep = (v: Tree): Tree => v;
+const all = Do(function* () {
+  const a = keep({ v: 7, kids: list<Tree>() });
+  const b = keep({ v: 9, kids: list<Tree>({ v: 4, kids: list<Tree>({ v: 7, kids: list<Tree>() }) }) });
+  const c = keep({ v: 5, kids: list<Tree>() });
+  const oxs = list<Tree>(a, b, c, a);
+  const ord = derive<Tree>();
+  yield* print(show(list<Tree>(a, b, c)));
+  yield* print(show(oxs.sortBy(ord)));
+  yield* print(show(oxs.sorted()));
+  yield* print(show(oxs.unique()));
+  yield* print(show(oxs.unique(ord)));
+  yield* print(show(nonEmpty<Tree>(a, b, c).max(ord)));
+  yield* print(show(nonEmpty<Tree>(a, b, c).min(ord)));
+  yield* print(show(oxs.groupBy((v) => v).keys()));
+  yield* print(oxs.groupBy((v) => v).size());
+  yield* print(ord.compare(a, b).tag);
+  yield* print(ord.equals(a, c));
+  return yield* print(ord.show(b));
+});
+export const main: Main = all;

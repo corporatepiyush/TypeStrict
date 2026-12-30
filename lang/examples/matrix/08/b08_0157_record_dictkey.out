@@ -1,0 +1,13 @@
+[{ n: -1, s: "B" }, { n: 2, s: "back\\slash" }, { n: -1, s: "B" }]
+{{ n: -1, s: "B" }: 3, { n: 2, s: "back\\slash" }: 2}
+2
+some(3)
+[{ n: -1, s: "B" }, { n: 2, s: "back\\slash" }]
+[{ n: 2, s: "back\\slash" }]
+some({ n: -1, s: "B" })
+some({ n: 2, s: "back\\slash" })
+some({ n: 2, s: "back\\slash" })
+some({ n: -1, s: "B" })
+[{ n: -1, s: "B" }]
+[{ n: -1, s: "B" }, { n: 2, s: "back\\slash" }]
+32

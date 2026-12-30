@@ -1,0 +1,23 @@
+type TgTagBool = { tag: "full"; v: TgBool } | { tag: "empty" };
+type TgBool = { tag: "full"; v: boolean } | { tag: "empty" };
+const keep = (v: TgTagBool): TgTagBool => v;
+const all = Do(function* () {
+  const a = keep({ tag: "full", v: { tag: "full", v: false } });
+  const b = keep({ tag: "full", v: { tag: "full", v: true } });
+  const c = keep({ tag: "full", v: { tag: "full", v: false } });
+  const dv = dict<Int, TgTagBool>().set(2, a).set(1, b).set(3, c);
+  yield* print(show(list<TgTagBool>(a, b, c)));
+  yield* print(show(a));
+  yield* print(show(list<TgTagBool>(a, b, c)));
+  yield* print(show(some<TgTagBool>(a)));
+  yield* print(show({ one: b }));
+  yield* print(show(dv));
+  yield* print(show(dv.get(2)));
+  yield* print(show(dv.get(9)));
+  yield* print(show(dv.remove(2)));
+  yield* print(show(dv.set(2, c).get(2)));
+  yield* print(show(dv.keys().map((n) => dv.get(n))));
+  yield* print(show(dv.fold(list<TgTagBool>(), (acc, _n, v) => acc.concat(list<TgTagBool>(v)))));
+  return yield* print(dv === dict<Int, TgTagBool>().set(1, b).set(2, a).set(3, c));
+});
+export const main: Main = all;

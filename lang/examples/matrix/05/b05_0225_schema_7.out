@@ -1,0 +1,11 @@
+ok({ f0: 4 })
+ok({ f0: 4 })
+{"f0":4}
+err({ tag: "syntax" })
+err({ tag: "wrongType", field: "" })
+err({ tag: "syntax" })
+err({ tag: "missing", field: "f0" })
+err({ tag: "unexpected", field: "zz" })
+err({ tag: "wrongType", field: "f0" })
+err({ tag: "invalid", field: "f0" })
+err({ tag: "invalid", field: "f0" })

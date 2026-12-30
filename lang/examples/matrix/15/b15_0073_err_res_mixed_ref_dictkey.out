@@ -1,0 +1,18 @@
+[ok(3), ok(9), err(ok("B"))]
+ok(3)
+ok(9)
+err(ok("B"))
+[err(ok("B")), ok(3)]
+some(ok(3))
+{err(ok("B")): 3, ok(3): 1, ok(9): 2}
+3
+some(1)
+[err(ok("B")), ok(3), ok(9)]
+[err(ok("B")), ok(9)]
+some(err(ok("B")))
+some(ok(9))
+some(ok(9))
+some(err(ok("B")))
+[ok(3)]
+[err(ok("B")), ok(3), ok(9)]
+312

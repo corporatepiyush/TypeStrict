@@ -1,0 +1,9 @@
+[none, some(9), some(2)]
+{1: some(9), 2: none, 3: some(2)}
+some(none)
+none
+{1: some(9), 3: some(2)}
+some(some(2))
+[some(some(9)), some(none), some(some(2))]
+[some(9), none, some(2)]
+true

@@ -1,0 +1,24 @@
+[err([{ tag: "nil" }, 1]), err([{ tag: "num", n: 0 }, 2]), err([{ tag: "str", s: "10" }, 1])]
+ok([err([{ tag: "nil" }, 1]), err([{ tag: "num", n: 0 }, 2])])
+err(err([{ tag: "str", s: "10" }, 1]))
+some([err([{ tag: "str", s: "10" }, 1]), err([{ tag: "nil" }, 1])])
+none
+ok([err([{ tag: "nil" }, 1]), err([{ tag: "num", n: 0 }, 2])])
+err("e1")
+[err([{ tag: "nil" }, 1]), err([{ tag: "str", s: "10" }, 1])]
+ok({ p: err([{ tag: "nil" }, 1]), q: err([{ tag: "num", n: 0 }, 2]) })
+err(["bad", "worse"])
+err([err([{ tag: "num", n: 0 }, 2]), err([{ tag: "str", s: "10" }, 1])])
+ok(1)
+err([err([{ tag: "nil" }, 1])])
+[err([{ tag: "nil" }, 1]), err([{ tag: "nil" }, 1])]
+err([{ tag: "num", n: 0 }, 2])
+some(err([{ tag: "str", s: "10" }, 1]))
+false
+true
+true
+true
+false
+false
+false
+false

@@ -1,0 +1,9 @@
+[{ tag: "full", v: "tab\t!" }, { tag: "empty" }, { tag: "empty" }]
+{1: { tag: "empty" }, 2: { tag: "full", v: "tab\t!" }, 3: { tag: "empty" }}
+some({ tag: "full", v: "tab\t!" })
+none
+{1: { tag: "empty" }, 3: { tag: "empty" }}
+some({ tag: "empty" })
+[some({ tag: "empty" }), some({ tag: "full", v: "tab\t!" }), some({ tag: "empty" })]
+[{ tag: "empty" }, { tag: "full", v: "tab\t!" }, { tag: "empty" }]
+true

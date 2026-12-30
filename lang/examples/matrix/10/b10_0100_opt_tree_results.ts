@@ -1,0 +1,28 @@
+type Tree = { v: Int; kids: List<Tree> };
+const keep = (v: Option<Tree>): Option<Tree> => v;
+const all = Do(function* () {
+  const a = keep(some<Tree>({ v: 8, kids: list<Tree>() }));
+  const b = keep(some<Tree>({ v: 3, kids: list<Tree>({ v: 4, kids: list<Tree>() }, { v: 5, kids: list<Tree>() }) }));
+  const c = keep(some<Tree>({ v: 8, kids: list<Tree>() }));
+  const q1 = Do(function* () { const x = yield* ok<Option<Tree>, string>(a); const y = yield* ok<Option<Tree>, string>(b); return list<Option<Tree>>(x, y); });
+  const q2 = Do(function* () { const x = yield* ok<Int, Option<Tree>>(1); const y = yield* err<Option<Tree>, Int>(c); return x + y; });
+  const q3 = Do(function* () { const x = yield* some<Option<Tree>>(a); const y = yield* some<Option<Tree>>(c); return list<Option<Tree>>(y, x); });
+  const q4 = Do(function* () { const x = yield* some<Option<Tree>>(a); const y = yield* none<Option<Tree>>(); return list<Option<Tree>>(y, x); });
+  yield* print(show(list<Option<Tree>>(a, b, c)));
+  yield* print(show(q1));
+  yield* print(show(q2));
+  yield* print(show(q3));
+  yield* print(show(q4));
+  yield* print(show(collect(list(ok<Option<Tree>, string>(a), ok<Option<Tree>, string>(b)))));
+  yield* print(show(collect(list(ok<Option<Tree>, string>(a), err<string, Option<Tree>>("e1"), err<string, Option<Tree>>("e2")))));
+  yield* print(show(somes(list(some<Option<Tree>>(a), none<Option<Tree>>(), some<Option<Tree>>(c)))));
+  yield* print(show(validate({ p: ok<Option<Tree>, string>(a), q: ok<Option<Tree>, string>(b) })));
+  yield* print(show(validate({ p: ok<Option<Tree>, string>(a), q: err<string, Option<Tree>>("bad"), r: err<string, Int>("worse") })));
+  yield* print(show(validate({ p: err<Option<Tree>, Int>(b), q: err<Option<Tree>, Int>(c) })));
+  yield* print(show(ok<Option<Tree>, string>(a).map((v) => list<Option<Tree>>(v)).andThen((l) => ok<Int, string>(l.len()))));
+  yield* print(show(err<Option<Tree>, Int>(a).mapError((e) => list<Option<Tree>>(e))));
+  yield* print(show(some<Option<Tree>>(a).map((v) => list<Option<Tree>>(v, v)).orElse(list<Option<Tree>>())));
+  yield* print(show(none<Option<Tree>>().orElse(b)));
+  return yield* print(show(some<Option<Tree>>(c).andThen((v) => some<Option<Tree>>(v))));
+});
+export const main: Main = all;

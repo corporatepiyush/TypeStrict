@@ -1,0 +1,12 @@
+["tab\t!", "é😀", "back\\slash"]
+["tab\t!", "é😀", "back\\slash"]
+[["tab\t!"], ["é😀"], ["back\\slash"]]
+["é😀"]
+[["tab\t!"], ["tab\t!", "é😀"], ["tab\t!", "é😀", "back\\slash"]]
+["tab\t!", "é😀", "back\\slash"]
+["tab\t!", "tab\t!"]
+["tab\t!", "é😀", "back\\slash", "tab\t!"]
+some("tab\t!")
+["back\\slash", "é😀", "tab\t!"]
+[]
+["é😀", "é😀"]

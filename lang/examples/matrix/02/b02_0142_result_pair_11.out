@@ -1,0 +1,7 @@
+err({ tag: "big" })
+ok("v50")
+ok(50)
+err({ tag: "big" })
+err([{ tag: "big" }])
+err({ tag: "big" })
+false

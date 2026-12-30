@@ -1,0 +1,18 @@
+# build output and downloaded packages
+.build/
+node_modules/
+/lang/main
+__pycache__/
+*.prof
+*.log
+.DS_Store
+# reports of one machine on one day, made by `dev profile` and `dev endtoend`
+lang/bench/profiles/
+lang/bench/endtoend.md
+*.pgo
+# downloaded upstream JetStream 3.0 repository
+benchmarks/jetstream3-raw/
+# what an example writes when run by hand
+lang/*.json
+!lang/package.json
+lang/examples/**/*.json

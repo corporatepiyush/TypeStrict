@@ -1,0 +1,6 @@
+some({ a: 1, b: 2 })
+some({ a: 1, b: 2 })
+none
+none
+[{ a: 1, b: 2 }]
+true

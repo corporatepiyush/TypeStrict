@@ -1,0 +1,27 @@
+type Un = { tag: "num"; n: Int } | { tag: "str"; s: string } | { tag: "nil" };
+type Box<T> = { v: T; n: Int };
+const keep = (v: Box<Box<Un>>): Box<Box<Un>> => v;
+const all = Do(function* () {
+  const a = keep({ v: { v: { tag: "nil" }, n: 3 }, n: 0 });
+  const b = keep({ v: { v: { tag: "nil" }, n: 3 }, n: 2 });
+  const c = keep({ v: { v: { tag: "nil" }, n: 3 }, n: 0 });
+  const oxs = list<Box<Box<Un>>>(a, b, c, a);
+  const ord = derive<Box<Box<Un>>>();
+  yield* print(show(list<Box<Box<Un>>>(a, b, c)));
+  yield* print(show(counterexample((v: Box<Box<Un>>) => v === v)));
+  yield* print(show(counterexample((v: Box<Box<Un>>) => list<Box<Box<Un>>>(v).len() === 1)));
+  yield* print(counterexample((v: Box<Box<Un>>) => show(v) === show(v)) === none());
+  yield* print(show(a));
+  yield* print(show(oxs.sortBy(ord)));
+  yield* print(show(oxs.sorted()));
+  yield* print(show(oxs.unique()));
+  yield* print(show(oxs.unique(ord)));
+  yield* print(show(nonEmpty<Box<Box<Un>>>(a, b, c).max(ord)));
+  yield* print(show(nonEmpty<Box<Box<Un>>>(a, b, c).min(ord)));
+  yield* print(show(oxs.groupBy((v) => v).keys()));
+  yield* print(oxs.groupBy((v) => v).size());
+  yield* print(ord.compare(a, b).tag);
+  yield* print(ord.equals(a, c));
+  return yield* print(ord.show(b));
+});
+export const main: Main = all;

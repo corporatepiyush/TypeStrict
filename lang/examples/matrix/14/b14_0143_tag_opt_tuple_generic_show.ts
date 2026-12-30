@@ -1,0 +1,23 @@
+type TgOptTuple = { tag: "full"; v: Option<[Int, string]> } | { tag: "empty" };
+const keep = (v: TgOptTuple): TgOptTuple => v;
+const pick = <A>(first: boolean, x: A, y: A): A => first ? x : y;
+const pair = <A>(x: A, y: A): List<A> => list(x, y);
+const apply = <A, B>(f: (x: A) => B, x: A): B => f(x);
+const twice = <A>(f: (x: A) => A, x: A): A => f(f(x));
+const all = Do(function* () {
+  const a = keep({ tag: "empty" });
+  const b = keep({ tag: "empty" });
+  const c = keep({ tag: "full", v: some<[Int, string]>([2, "日本"]) });
+  yield* print(show(list<TgOptTuple>(a, b, c)));
+  yield* print(show(pick<TgOptTuple>(true, a, b)));
+  yield* print(show(pick<TgOptTuple>(false, a, b)));
+  yield* print(show(pair<TgOptTuple>(b, c)));
+  yield* print(show(apply<TgOptTuple, List<TgOptTuple>>((x) => list<TgOptTuple>(x, x), a)));
+  yield* print(show(twice<TgOptTuple>((x) => x, c)));
+  yield* print(show(pair<TgOptTuple>(a, b).map((x) => pick<TgOptTuple>(true, x, c))));
+  yield* print(show(a));
+  yield* print(show(list<TgOptTuple>(a, b, c)));
+  yield* print(show(some<TgOptTuple>(a)));
+  return yield* print(show({ one: b }));
+});
+export const main: Main = all;

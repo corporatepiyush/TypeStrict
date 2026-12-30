@@ -1,0 +1,2 @@
+err([{ tag: "empty" }, "negative"])
+2 errors

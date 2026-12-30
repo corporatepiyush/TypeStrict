@@ -1,0 +1,20 @@
+const keep = (v: List<Between<0, 9>>): List<Between<0, 9>> => v;
+const all = Do(function* () {
+  const a = keep(list<Between<0, 9>>(9, 1));
+  const b = keep(list<Between<0, 9>>(8, 4, 9));
+  const c = keep(list<Between<0, 9>>(4, 3, 0));
+  const st = stream(list<List<Between<0, 9>>>(a, b, c));
+  yield* print(show(list<List<Between<0, 9>>>(a, b, c)));
+  yield* print(show(st.toList()));
+  yield* print(show(st.map((v) => list<List<Between<0, 9>>>(v)).toList()));
+  yield* print(show(st.drop(1).take(1).toList()));
+  yield* print(show(st.scan(list<List<Between<0, 9>>>(), (acc, v) => acc.concat(list<List<Between<0, 9>>>(v))).toList()));
+  yield* print(show(st.zip(countFrom(0)).map((z) => z.first).toList()));
+  yield* print(show(iterate(a, (v) => v).take(2).toList()));
+  yield* print(show(st.append(st.take(1)).toList()));
+  yield* print(show(st.find((_) => true)));
+  yield* print(show(st.fold(list<List<Between<0, 9>>>(), (acc, v) => list<List<Between<0, 9>>>(v).concat(acc))));
+  yield* print(show(st.filter((_) => true).takeWhile((_) => false).toList()));
+  return yield* print(show(unfold(0, (n) => n < 2 ? some({ item: keep(b), next: n + 1 }) : none()).take(5).toList()));
+});
+export const main: Main = all;

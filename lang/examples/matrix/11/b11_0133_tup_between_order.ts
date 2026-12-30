@@ -1,0 +1,21 @@
+const keep = (v: [Between<0, 9>, Int]): [Between<0, 9>, Int] => v;
+const all = Do(function* () {
+  const a = keep([7, 0]);
+  const b = keep([8, 2]);
+  const c = keep([0, 2]);
+  const oxs = list<[Between<0, 9>, Int]>(a, b, c, a);
+  const ord = derive<[Between<0, 9>, Int]>();
+  yield* print(show(list<[Between<0, 9>, Int]>(a, b, c)));
+  yield* print(show(oxs.sortBy(ord)));
+  yield* print(show(oxs.sorted()));
+  yield* print(show(oxs.unique()));
+  yield* print(show(oxs.unique(ord)));
+  yield* print(show(nonEmpty<[Between<0, 9>, Int]>(a, b, c).max(ord)));
+  yield* print(show(nonEmpty<[Between<0, 9>, Int]>(a, b, c).min(ord)));
+  yield* print(show(oxs.groupBy((v) => v).keys()));
+  yield* print(oxs.groupBy((v) => v).size());
+  yield* print(ord.compare(a, b).tag);
+  yield* print(ord.equals(a, c));
+  return yield* print(ord.show(b));
+});
+export const main: Main = all;

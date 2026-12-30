@@ -1,0 +1,13 @@
+[{5: [unit, 2], 12: [unit, 3]}, {2: [unit, 2], 3: [unit, 2]}, {-5: [unit, 3], 0: [unit, 1], 6: [unit, 2]}]
+[{5: [unit, 2], 12: [unit, 3]}, {2: [unit, 2], 3: [unit, 2]}, {-5: [unit, 3], 0: [unit, 1], 6: [unit, 2]}]
+[[{5: [unit, 2], 12: [unit, 3]}], [{2: [unit, 2], 3: [unit, 2]}], [{-5: [unit, 3], 0: [unit, 1], 6: [unit, 2]}]]
+[{5: [unit, 2], 12: [unit, 3]}, {2: [unit, 2], 3: [unit, 2]}, {-5: [unit, 3], 0: [unit, 1], 6: [unit, 2]}]
+{2: [unit, 2], 3: [unit, 2]}
+some({-5: [unit, 3], 0: [unit, 1], 6: [unit, 2]})
+none
+[{5: [unit, 2], 12: [unit, 3]}, {2: [unit, 2], 3: [unit, 2]}, {-5: [unit, 3], 0: [unit, 1], 6: [unit, 2]}]
+some({5: [unit, 2], 12: [unit, 3]})
+some({2: [unit, 2], 3: [unit, 2]})
+some({-5: [unit, 3], 0: [unit, 1], 6: [unit, 2]})
+none
+some({2: [unit, 2], 3: [unit, 2]})

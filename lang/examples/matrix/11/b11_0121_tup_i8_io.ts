@@ -1,0 +1,24 @@
+const keep = (v: [Integer<"i8">, Int]): [Integer<"i8">, Int] => v;
+const failing = (v: [Integer<"i8">, Int]): IO<Int, [Integer<"i8">, Int], never> => fail(v);
+const giving = (v: [Integer<"i8">, Int]): IO<[Integer<"i8">, Int], Int, never> => pure(v);
+const all = Do(function* () {
+  const a = keep([-128, 3]);
+  const b = keep([0, 2]);
+  const c = keep([0, 0]);
+  const i1 = yield* pure<[Integer<"i8">, Int]>(a).map((v) => list<[Integer<"i8">, Int]>(v, b)).andThen((l) => pure(l.reverse()));
+  const i2 = yield* failing(b).attempt();
+  const i3 = yield* failing(c).map((n) => show(n)).recover((e) => pure(show(e)));
+  const i4 = yield* failing(a).mapError((e) => list<[Integer<"i8">, Int]>(e, e)).attempt();
+  const i5 = yield* giving(b).attempt();
+  const i6 = yield* failing(a).recover((e) => failing(e)).recover((e) => giving(e).map((_) => 5).recover((n) => pure(n)));
+  const i7 = yield* Do(function* () { const u = yield* giving(a); const w = yield* failing(u); return w; }).attempt();
+  yield* print(show(list<[Integer<"i8">, Int]>(a, b, c)));
+  yield* print(show(i1));
+  yield* print(show(i2));
+  yield* print(i3);
+  yield* print(show(i4));
+  yield* print(show(i5));
+  yield* print(i6);
+  return yield* print(show(i7));
+});
+export const main: Main = all;

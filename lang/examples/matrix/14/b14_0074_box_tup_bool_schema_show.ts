@@ -1,0 +1,23 @@
+type Box<T> = { v: T; n: Int };
+const keep = (v: Box<[boolean, Int]>): Box<[boolean, Int]> => v;
+const sc = schema<Box<[boolean, Int]>>();
+const scl = schema<List<Box<[boolean, Int]>>>();
+const back = (s: string): Result<Box<[boolean, Int]>, DecodeError> => sc.decode(untrustedOf(utf8(s)));
+const backl = (s: string): Result<List<Box<[boolean, Int]>>, DecodeError> => scl.decode(untrustedOf(utf8(s)));
+const all = Do(function* () {
+  const a = keep({ v: [true, 1], n: 0 });
+  const b = keep({ v: [false, 2], n: 2 });
+  const c = keep({ v: [true, 3], n: 0 });
+  yield* print(show(list<Box<[boolean, Int]>>(a, b, c)));
+  yield* print(sc.encode(a));
+  yield* print(scl.encode(list<Box<[boolean, Int]>>(a, b, c)));
+  yield* print(show(back(sc.encode(a))));
+  yield* print(show(backl(scl.encode(list<Box<[boolean, Int]>>(a, b, c)))));
+  yield* print(match(back(sc.encode(b)), { ok: (r) => r.value === b, err: (_) => false }));
+  yield* print(match(back("{"), { ok: (_) => "ok", err: (e) => e.error.tag }));
+  yield* print(show(a));
+  yield* print(show(list<Box<[boolean, Int]>>(a, b, c)));
+  yield* print(show(some<Box<[boolean, Int]>>(a)));
+  return yield* print(show({ one: b }));
+});
+export const main: Main = all;

@@ -1,0 +1,6 @@
+[{ tag: "full", v: -2 }, { tag: "full", v: -4 }, { tag: "full", v: 8 }]
+some({ tag: "full", v: -2 })
+some({ tag: "full", v: -4 })
+some({ tag: "full", v: 8 })
+none
+some({ tag: "full", v: -4 })

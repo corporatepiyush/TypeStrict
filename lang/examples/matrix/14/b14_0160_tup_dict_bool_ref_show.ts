@@ -1,0 +1,25 @@
+const keep = (v: [Dict<Int, boolean>, Int]): [Dict<Int, boolean>, Int] => v;
+const all = Do(function* () {
+  const a = keep([dict<Int, boolean>().set(8, false).set(6, false), 3]);
+  const b = keep([dict<Int, boolean>().set(-1, false), 3]);
+  const c = keep([dict<Int, boolean>().set(18, true).set(17, false).set(2, false), 0]);
+  const cell = yield* atomically(ref<[Dict<Int, boolean>, Int]>(a));
+  const r1 = yield* atomically(cell.read());
+  yield* atomically(cell.write(b));
+  const r2 = yield* atomically(cell.read());
+  yield* atomically(cell.update((_) => keep(c)));
+  const r3 = yield* atomically(cell.read());
+  const r4 = yield* atomically(Do(function* () { const old = yield* cell.read(); yield* cell.write(a); const now_ = yield* cell.read(); return list<[Dict<Int, boolean>, Int]>(old, now_); }));
+  const r5 = yield* atomically(cell.read().map((v) => some<[Dict<Int, boolean>, Int]>(v)));
+  yield* print(show(list<[Dict<Int, boolean>, Int]>(a, b, c)));
+  yield* print(show(r1));
+  yield* print(show(r2));
+  yield* print(show(r3));
+  yield* print(show(r4));
+  yield* print(show(r5));
+  yield* print(show(a));
+  yield* print(show(list<[Dict<Int, boolean>, Int]>(a, b, c)));
+  yield* print(show(some<[Dict<Int, boolean>, Int]>(a)));
+  return yield* print(show({ one: b }));
+});
+export const main: Main = all;

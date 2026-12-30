@@ -1,0 +1,6 @@
+[ok(6), err(0), err(7)]
+ok(6)
+err(0)
+err(7)
+[err(7), ok(6)]
+some(ok(6))

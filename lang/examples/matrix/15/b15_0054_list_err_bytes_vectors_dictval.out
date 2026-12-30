@@ -1,0 +1,15 @@
+[[ok(3)], [err(bytes(3130))], []]
+[[ok(3)], [err(bytes(3130))], []]
+[[[ok(3)]], [[err(bytes(3130))]], [[]]]
+[[ok(3)], [err(bytes(3130))], []]
+[err(bytes(3130))]
+some([])
+none
+[[ok(3)], [err(bytes(3130))], []]
+{1: [err(bytes(3130))], 2: [ok(3)], 3: []}
+some([ok(3)])
+none
+{1: [err(bytes(3130))], 3: []}
+some([])
+[some([err(bytes(3130))]), some([ok(3)]), some([])]
+[[err(bytes(3130))], [ok(3)], []]

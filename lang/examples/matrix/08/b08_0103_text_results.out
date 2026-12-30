@@ -1,0 +1,16 @@
+["", "9", "tab\t!"]
+ok(["", "9"])
+err("tab\t!")
+some(["tab\t!", ""])
+none
+ok(["", "9"])
+err("e1")
+["", "tab\t!"]
+ok({ p: "", q: "9" })
+err(["bad", "worse"])
+err(["9", "tab\t!"])
+ok(1)
+err([""])
+["", ""]
+"9"
+some("tab\t!")

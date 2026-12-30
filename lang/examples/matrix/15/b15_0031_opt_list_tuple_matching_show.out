@@ -1,0 +1,14 @@
+[some([[2, "tab\t!"], [1, "x y"]]), some([[-3, "q\"uote"]]), none]
+[some([[2, "tab\t!"], [1, "x y"]]), some([[-3, "q\"uote"]]), none]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: some([[2, "tab\t!"], [1, "x y"]]) }
+false
+["right", "left"]
+some([[2, "tab\t!"], [1, "x y"]])
+some([[-3, "q\"uote"]])
+none
+some([[2, "tab\t!"], [1, "x y"]])
+some([[2, "tab\t!"], [1, "x y"]])
+[some([[2, "tab\t!"], [1, "x y"]]), some([[-3, "q\"uote"]]), none]
+some(some([[2, "tab\t!"], [1, "x y"]]))
+{ one: some([[-3, "q\"uote"]]) }

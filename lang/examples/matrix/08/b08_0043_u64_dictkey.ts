@@ -1,0 +1,21 @@
+const keep = (v: Integer<"u64">): Integer<"u64"> => v;
+const all = Do(function* () {
+  const a = keep(9223372036854775808);
+  const b = keep(9223372036854775808);
+  const c = keep(1);
+  const dk = dict<Integer<"u64">, Int>(derive<Integer<"u64">>()).set(a, 1).set(b, 2).set(c, 3);
+  yield* print(show(list<Integer<"u64">>(a, b, c)));
+  yield* print(show(dk));
+  yield* print(dk.size());
+  yield* print(show(dk.get(a)));
+  yield* print(show(dk.keys()));
+  yield* print(show(dk.remove(a).keys()));
+  yield* print(show(dk.firstKey()));
+  yield* print(show(dk.lastKey()));
+  yield* print(show(dk.floorKey(b)));
+  yield* print(show(dk.ceilingKey(c)));
+  yield* print(show(dk.keysBetween(a, a)));
+  yield* print(show(dk.fold(list<Integer<"u64">>(), (acc, key, _v) => acc.concat(list<Integer<"u64">>(key)))));
+  return yield* print(dk.fold(0, (t, _k, v) => t * 10 + v));
+});
+export const main: Main = all;

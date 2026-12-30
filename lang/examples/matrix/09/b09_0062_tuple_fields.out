@@ -1,0 +1,11 @@
+[[-3, "new\nline"], [2, "<a&b>"], [2, "q\"uote"]]
+{ v: [-3, "new\nline"], w: [[2, "<a&b>"]], t: [[2, "q\"uote"], 1], in_: { q: [-3, "new\nline"] } }
+{ v: [2, "q\"uote"], w: [[2, "<a&b>"]], t: [[2, "q\"uote"], 1], in_: { q: [-3, "new\nline"] } }
+{ v: [-3, "new\nline"], w: [[2, "<a&b>"], [2, "<a&b>"]], t: [[2, "q\"uote"], 1], in_: { q: [-3, "new\nline"] } }
+{ v: [-3, "new\nline"], w: [[2, "<a&b>"]], t: [[2, "<a&b>"], 1], in_: { q: [-3, "new\nline"] } }
+{ v: [-3, "new\nline"], w: [[2, "<a&b>"]], t: [[2, "q\"uote"], 1], in_: { q: [2, "q\"uote"] } }
+{ v: [2, "<a&b>"], w: [[2, "<a&b>"]], t: [[2, "q\"uote"], 1], in_: { q: [-3, "new\nline"] } }
+[-3, "new\nline"]
+[2, "q\"uote"]
+true
+false

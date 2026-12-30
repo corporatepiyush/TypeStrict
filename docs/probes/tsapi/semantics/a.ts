@@ -1,0 +1,10 @@
+console.log("7/2              ", 7 / 2);
+console.log("2**53 + 1        ", 2 ** 53 + 1);
+console.log("max int32 + 1    ", 2147483647 + 1);
+console.log("length of emoji  ", "😀".length);
+console.log("sort [10,9,1]    ", JSON.stringify([10, 9, 1].sort()));
+console.log("key order        ", Object.keys({ b: 1, a: 2, 2: 3, 1: 4 }).join(","));
+const x = { n: 1 }; const y = x; y.n = 2;
+console.log("object assigned  ", x.n);
+Promise.resolve().then(() => console.log("async            ", "second"));
+console.log("async            ", "first");

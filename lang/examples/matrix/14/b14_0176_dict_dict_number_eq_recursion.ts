@@ -1,0 +1,26 @@
+const held_ = <T>(x: T): T => x;
+const keep = (v: Dict<Int, Dict<Int, number>>): Dict<Int, Dict<Int, number>> => v;
+const rep = (n: Int, x: Dict<Int, Dict<Int, number>>, acc: List<Dict<Int, Dict<Int, number>>>): List<Dict<Int, Dict<Int, number>>> => n === 0 ? acc : rep(n - 1, x, acc.append(x));
+const last_ = (l: List<Dict<Int, Dict<Int, number>>>, d: Dict<Int, Dict<Int, number>>): Dict<Int, Dict<Int, number>> => match(view(l), { nil: () => d, cons: (c) => last_(c.tail, c.head) });
+const all = Do(function* () {
+  const a = keep(dict<Int, Dict<Int, number>>().set(7, dict<Int, number>().set(11, 0.125)).set(1, dict<Int, number>().set(13, 2.25).set(-4, 0.0)));
+  const b = keep(dict<Int, Dict<Int, number>>().set(6, dict<Int, number>().set(16, 7.25)).set(3, dict<Int, number>().set(11, 1234567.5).set(7, 0.5)).set(0, dict<Int, number>().set(6, 1000000000000000000000.000000)));
+  const c = keep(dict<Int, Dict<Int, number>>().set(12, dict<Int, number>().set(4, 0.125).set(-1, 6.0)).set(1, dict<Int, number>()));
+  yield* print(show(list<Dict<Int, Dict<Int, number>>>(a, b, c)));
+  yield* print(a === b);
+  yield* print(a !== b);
+  yield* print(a === a);
+  yield* print(a === keep(dict<Int, Dict<Int, number>>().set(7, dict<Int, number>().set(11, 0.125)).set(1, dict<Int, number>().set(13, 2.25).set(-4, 0.0))));
+  yield* print(list<Dict<Int, Dict<Int, number>>>(a, b) === list<Dict<Int, Dict<Int, number>>>(a, c));
+  yield* print(some<Dict<Int, Dict<Int, number>>>(a) === some<Dict<Int, Dict<Int, number>>>(b));
+  yield* print(some<Dict<Int, Dict<Int, number>>>(c) === none<Dict<Int, Dict<Int, number>>>());
+  yield* print(held_({ p: a, q: b }) === held_({ p: a, q: c }));
+  yield* print(show(rep(3, a, list<Dict<Int, Dict<Int, number>>>())));
+  yield* print(rep(20000, b, list<Dict<Int, Dict<Int, number>>>()).len());
+  yield* print(show(last_(list<Dict<Int, Dict<Int, number>>>(a, b, c), a)));
+  yield* print(show(last_(list<Dict<Int, Dict<Int, number>>>(), b)));
+  yield* print(show(rep(2000, c, list<Dict<Int, Dict<Int, number>>>()).filter((v) => v === c).len()));
+  yield* print(show(generate(3, (i) => i === 1 ? keep(a) : keep(b))));
+  return yield* print(show(filled(2, c)));
+});
+export const main: Main = all;

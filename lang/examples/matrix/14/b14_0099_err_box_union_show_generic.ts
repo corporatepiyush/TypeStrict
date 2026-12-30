@@ -1,0 +1,24 @@
+type Un = { tag: "num"; n: Int } | { tag: "str"; s: string } | { tag: "nil" };
+type Box<T> = { v: T; n: Int };
+const keep = (v: Result<Int, Box<Un>>): Result<Int, Box<Un>> => v;
+const pick = <A>(first: boolean, x: A, y: A): A => first ? x : y;
+const pair = <A>(x: A, y: A): List<A> => list(x, y);
+const apply = <A, B>(f: (x: A) => B, x: A): B => f(x);
+const twice = <A>(f: (x: A) => A, x: A): A => f(f(x));
+const all = Do(function* () {
+  const a = keep(ok<Int, Box<Un>>(4));
+  const b = keep(err<Box<Un>, Int>({ v: { tag: "str", s: "back\\slash" }, n: 1 }));
+  const c = keep(err<Box<Un>, Int>({ v: { tag: "num", n: 2 }, n: 2 }));
+  yield* print(show(list<Result<Int, Box<Un>>>(a, b, c)));
+  yield* print(show(a));
+  yield* print(show(list<Result<Int, Box<Un>>>(a, b, c)));
+  yield* print(show(some<Result<Int, Box<Un>>>(a)));
+  yield* print(show({ one: b }));
+  yield* print(show(pick<Result<Int, Box<Un>>>(true, a, b)));
+  yield* print(show(pick<Result<Int, Box<Un>>>(false, a, b)));
+  yield* print(show(pair<Result<Int, Box<Un>>>(b, c)));
+  yield* print(show(apply<Result<Int, Box<Un>>, List<Result<Int, Box<Un>>>>((x) => list<Result<Int, Box<Un>>>(x, x), a)));
+  yield* print(show(twice<Result<Int, Box<Un>>>((x) => x, c)));
+  return yield* print(show(pair<Result<Int, Box<Un>>>(a, b).map((x) => pick<Result<Int, Box<Un>>>(true, x, c))));
+});
+export const main: Main = all;

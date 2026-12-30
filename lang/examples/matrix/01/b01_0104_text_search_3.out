@@ -1,0 +1,38 @@
+true
+false
+false
+5
+["Hello", " World"]
+"Hello_ World"
+true
+true
+false
+false
+6
+["Hello,", "World"]
+"Hello,_World"
+true
+true
+true
+true
+0
+["H", "e", "l", "l", "o", ",", " ", "W", "o", "r", "l", "d"]
+false
+false
+false
+-1
+["Hello, World"]
+"Hello, World"
+true
+true
+false
+false
+2
+["He", "", "o, Wor", "d"]
+"He__o, Wor_d"
+true
+true
+true
+true
+0
+["H", "e", "l", "l", "o", ",", " ", "W", "o", "r", "l", "d"]

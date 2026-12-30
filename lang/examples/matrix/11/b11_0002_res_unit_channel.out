@@ -1,0 +1,6 @@
+[ok(unit), ok(unit), ok(unit)]
+some(ok(unit))
+some(ok(unit))
+some(ok(unit))
+none
+some(ok(unit))

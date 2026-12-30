@@ -1,0 +1,22 @@
+type Box<T> = { v: T; n: Int };
+const keep = (v: Box<Between<0, 9>>): Box<Between<0, 9>> => v;
+const all = Do(function* () {
+  const a = keep({ v: 5, n: 3 });
+  const b = keep({ v: 8, n: 2 });
+  const c = keep({ v: 5, n: 2 });
+  const cell = yield* atomically(ref<Box<Between<0, 9>>>(a));
+  const r1 = yield* atomically(cell.read());
+  yield* atomically(cell.write(b));
+  const r2 = yield* atomically(cell.read());
+  yield* atomically(cell.update((_) => keep(c)));
+  const r3 = yield* atomically(cell.read());
+  const r4 = yield* atomically(Do(function* () { const old = yield* cell.read(); yield* cell.write(a); const now_ = yield* cell.read(); return list<Box<Between<0, 9>>>(old, now_); }));
+  const r5 = yield* atomically(cell.read().map((v) => some<Box<Between<0, 9>>>(v)));
+  yield* print(show(list<Box<Between<0, 9>>>(a, b, c)));
+  yield* print(show(r1));
+  yield* print(show(r2));
+  yield* print(show(r3));
+  yield* print(show(r4));
+  return yield* print(show(r5));
+});
+export const main: Main = all;

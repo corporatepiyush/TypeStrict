@@ -1,0 +1,11 @@
+[{ tag: "empty" }, { tag: "empty" }, { tag: "full", v: some([2, "日本"]) }]
+{ tag: "empty" }
+{ tag: "empty" }
+[{ tag: "empty" }, { tag: "full", v: some([2, "日本"]) }]
+[{ tag: "empty" }, { tag: "empty" }]
+{ tag: "full", v: some([2, "日本"]) }
+[{ tag: "empty" }, { tag: "empty" }]
+{ tag: "empty" }
+[{ tag: "empty" }, { tag: "empty" }, { tag: "full", v: some([2, "日本"]) }]
+some({ tag: "empty" })
+{ one: { tag: "empty" } }

@@ -1,0 +1,16 @@
+[{ tag: "empty" }, { tag: "full", v: ok(1234567.5) }, { tag: "full", v: ok(0.125) }]
+[{ tag: "full", v: ok(1234567.5) }, { tag: "empty" }]
+err({ tag: "full", v: ok(1234567.5) })
+{ tag: "full", v: ok(0.125) }
+err([{ tag: "empty" }, { tag: "empty" }])
+ok({ tag: "full", v: ok(1234567.5) })
+5
+err({ tag: "empty" })
+false
+true
+true
+true
+false
+false
+false
+false

@@ -1,0 +1,27 @@
+const keep = (v: Integer<"u64">): Integer<"u64"> => v;
+const all = Do(function* () {
+  const a = keep(18446744073709551615);
+  const b = keep(18446744073709551615);
+  const c = keep(18446744073709551615);
+  const q1 = Do(function* () { const x = yield* ok<Integer<"u64">, string>(a); const y = yield* ok<Integer<"u64">, string>(b); return list<Integer<"u64">>(x, y); });
+  const q2 = Do(function* () { const x = yield* ok<Int, Integer<"u64">>(1); const y = yield* err<Integer<"u64">, Int>(c); return x + y; });
+  const q3 = Do(function* () { const x = yield* some<Integer<"u64">>(a); const y = yield* some<Integer<"u64">>(c); return list<Integer<"u64">>(y, x); });
+  const q4 = Do(function* () { const x = yield* some<Integer<"u64">>(a); const y = yield* none<Integer<"u64">>(); return list<Integer<"u64">>(y, x); });
+  yield* print(show(list<Integer<"u64">>(a, b, c)));
+  yield* print(show(q1));
+  yield* print(show(q2));
+  yield* print(show(q3));
+  yield* print(show(q4));
+  yield* print(show(collect(list(ok<Integer<"u64">, string>(a), ok<Integer<"u64">, string>(b)))));
+  yield* print(show(collect(list(ok<Integer<"u64">, string>(a), err<string, Integer<"u64">>("e1"), err<string, Integer<"u64">>("e2")))));
+  yield* print(show(somes(list(some<Integer<"u64">>(a), none<Integer<"u64">>(), some<Integer<"u64">>(c)))));
+  yield* print(show(validate({ p: ok<Integer<"u64">, string>(a), q: ok<Integer<"u64">, string>(b) })));
+  yield* print(show(validate({ p: ok<Integer<"u64">, string>(a), q: err<string, Integer<"u64">>("bad"), r: err<string, Int>("worse") })));
+  yield* print(show(validate({ p: err<Integer<"u64">, Int>(b), q: err<Integer<"u64">, Int>(c) })));
+  yield* print(show(ok<Integer<"u64">, string>(a).map((v) => list<Integer<"u64">>(v)).andThen((l) => ok<Int, string>(l.len()))));
+  yield* print(show(err<Integer<"u64">, Int>(a).mapError((e) => list<Integer<"u64">>(e))));
+  yield* print(show(some<Integer<"u64">>(a).map((v) => list<Integer<"u64">>(v, v)).orElse(list<Integer<"u64">>())));
+  yield* print(show(none<Integer<"u64">>().orElse(b)));
+  return yield* print(show(some<Integer<"u64">>(c).andThen((v) => some<Integer<"u64">>(v))));
+});
+export const main: Main = all;

@@ -1,0 +1,10 @@
+some({ x: some("aaa"), y: none })
+some({ x: some("aaa"), y: none })
+some({ x: none, y: some("b") })
+some({ x: none, y: some("b") })
+none
+some({ x: some("a"), y: none })
+none
+none
+none
+some({ x: none, y: some("bb") })

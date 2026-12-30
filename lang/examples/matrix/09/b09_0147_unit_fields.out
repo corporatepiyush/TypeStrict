@@ -1,0 +1,11 @@
+[unit, unit, unit]
+{ v: unit, w: [unit], t: [unit, 1], in_: { q: unit } }
+{ v: unit, w: [unit], t: [unit, 1], in_: { q: unit } }
+{ v: unit, w: [unit, unit], t: [unit, 1], in_: { q: unit } }
+{ v: unit, w: [unit], t: [unit, 1], in_: { q: unit } }
+{ v: unit, w: [unit], t: [unit, 1], in_: { q: unit } }
+{ v: unit, w: [unit], t: [unit, 1], in_: { q: unit } }
+unit
+unit
+true
+true

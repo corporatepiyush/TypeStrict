@@ -1,0 +1,25 @@
+{"a": 0}
+1
+["a"]
+some("a")
+some("a")
+none
+none
+some("a")
+{"a": 0}
+{"9": -1, "a": 0}
+none
+none
+some("a")
+{"a": 0}
+{"10": -1, "a": 0}
+none
+none
+some("a")
+{"a": 0}
+{"B": -1, "a": 0}
+["a"]
+7
+"\"a\":0;"
+true
+{"a": 0}

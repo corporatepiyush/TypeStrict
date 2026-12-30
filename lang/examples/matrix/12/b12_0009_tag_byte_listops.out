@@ -1,0 +1,22 @@
+[{ tag: "full", v: 30 }, { tag: "full", v: 255 }, { tag: "full", v: 30 }]
+[{ tag: "full", v: 30 }, { tag: "full", v: 255 }, { tag: "full", v: 30 }]
+some({ tag: "full", v: 255 })
+none
+[{ tag: "full", v: 30 }, { tag: "full", v: 255 }, { tag: "full", v: 30 }]
+[{ tag: "full", v: 30 }, { tag: "full", v: 30 }]
+[{ tag: "full", v: 30 }, { tag: "full", v: 255 }, { tag: "full", v: 30 }, { tag: "full", v: 30 }]
+[{ tag: "full", v: 30 }, { tag: "full", v: 255 }, { tag: "full", v: 30 }]
+[{ tag: "full", v: 30 }, { tag: "full", v: 30 }, { tag: "full", v: 30 }]
+[[{ tag: "full", v: 30 }, { tag: "full", v: 255 }], [{ tag: "full", v: 30 }]]
+[{ first: { tag: "full", v: 30 }, second: 1 }, { first: { tag: "full", v: 255 }, second: 2 }]
+[{ tag: "full", v: 30 }, { tag: "full", v: 255 }, { tag: "full", v: 30 }]
+6
+[{ tag: "full", v: 30 }, { tag: "full", v: 255 }, { tag: "full", v: 30 }]
+some({ tag: "full", v: 30 })
+some({ tag: "full", v: 30 })
+[{ tag: "full", v: 255 }]
+[{ tag: "full", v: 30 }, { tag: "full", v: 255 }]
+[{ tag: "full", v: 30 }, { tag: "full", v: 255 }, { tag: "full", v: 30 }]
+[{ tag: "full", v: 30 }, { tag: "full", v: 255 }, { tag: "full", v: 30 }]
+{ tag: "cons", head: { tag: "full", v: 30 }, tail: [{ tag: "full", v: 255 }, { tag: "full", v: 30 }] }
+{ tag: "full", v: 30 }

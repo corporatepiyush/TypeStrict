@@ -1,0 +1,14 @@
+[none, none, some(err("bee"))]
+[none, none, some(err("bee"))]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: none }
+false
+["right", "left"]
+none
+none
+some(err("bee"))
+none
+none
+[none, none, some(err("bee"))]
+some(none)
+{ one: none }

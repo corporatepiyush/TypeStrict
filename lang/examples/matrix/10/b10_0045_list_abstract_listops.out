@@ -1,0 +1,22 @@
+[["10"], ["back\\slash", "日本", "back\\slash"], ["<a&b>", "new\nline", "q\"uote"]]
+[["<a&b>", "new\nline", "q\"uote"], ["back\\slash", "日本", "back\\slash"], ["10"]]
+some(["back\\slash", "日本", "back\\slash"])
+none
+[["<a&b>", "new\nline", "q\"uote"], ["back\\slash", "日本", "back\\slash"], ["<a&b>", "new\nline", "q\"uote"]]
+[["10"], ["<a&b>", "new\nline", "q\"uote"]]
+[["10"], ["back\\slash", "日本", "back\\slash"], ["<a&b>", "new\nline", "q\"uote"], ["10"]]
+[["<a&b>", "new\nline", "q\"uote"], ["back\\slash", "日本", "back\\slash"], ["10"]]
+[["10"], ["10"], ["<a&b>", "new\nline", "q\"uote"]]
+[[["10"], ["back\\slash", "日本", "back\\slash"]], [["<a&b>", "new\nline", "q\"uote"]]]
+[{ first: ["10"], second: 1 }, { first: ["back\\slash", "日本", "back\\slash"], second: 2 }]
+[["10"], ["back\\slash", "日本", "back\\slash"], ["<a&b>", "new\nline", "q\"uote"]]
+6
+[["<a&b>", "new\nline", "q\"uote"], ["back\\slash", "日本", "back\\slash"], ["10"]]
+some(["10"])
+some(["<a&b>", "new\nline", "q\"uote"])
+[["back\\slash", "日本", "back\\slash"]]
+[["10"], ["back\\slash", "日本", "back\\slash"]]
+[["10"], ["back\\slash", "日本", "back\\slash"], ["<a&b>", "new\nline", "q\"uote"]]
+[["10"], ["back\\slash", "日本", "back\\slash"], ["<a&b>", "new\nline", "q\"uote"]]
+{ tag: "cons", head: ["10"], tail: [["back\\slash", "日本", "back\\slash"], ["<a&b>", "new\nline", "q\"uote"]] }
+["10"]

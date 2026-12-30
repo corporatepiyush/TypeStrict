@@ -1,0 +1,7 @@
+[{ tag: "full", v: { n: -3, s: "<a&b>" } }, { tag: "empty" }, { tag: "full", v: { n: 3, s: "x y" } }]
+{ tag: "full", v: { n: -3, s: "<a&b>" } }
+{ tag: "empty" }
+[{ tag: "empty" }, { tag: "full", v: { n: 3, s: "x y" } }]
+[{ tag: "full", v: { n: -3, s: "<a&b>" } }, { tag: "full", v: { n: -3, s: "<a&b>" } }]
+{ tag: "full", v: { n: 3, s: "x y" } }
+[{ tag: "full", v: { n: -3, s: "<a&b>" } }, { tag: "empty" }]

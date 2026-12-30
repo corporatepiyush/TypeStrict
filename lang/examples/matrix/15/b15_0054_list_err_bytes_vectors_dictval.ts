@@ -1,0 +1,24 @@
+const keep = (v: List<Result<Int, Bytes>>): List<Result<Int, Bytes>> => v;
+const all = Do(function* () {
+  const a = keep(list<Result<Int, Bytes>>(ok<Int, Bytes>(3)));
+  const b = keep(list<Result<Int, Bytes>>(err<Bytes, Int>(utf8("10"))));
+  const c = keep(list<Result<Int, Bytes>>());
+  const vv = vec(a, b, c);
+  const dv = dict<Int, List<Result<Int, Bytes>>>().set(2, a).set(1, b).set(3, c);
+  yield* print(show(list<List<Result<Int, Bytes>>>(a, b, c)));
+  yield* print(show(vv.toList()));
+  yield* print(show(vv.map((v) => list<List<Result<Int, Bytes>>>(v)).toList()));
+  yield* print(show(vv.zip(vv).map((z) => z.second).toList()));
+  yield* print(show(vv.nth<1>(1)));
+  yield* print(show(vv.check(2).map((i) => vv.get(i))));
+  yield* print(show(vv.check(3)));
+  yield* print(show(vv));
+  yield* print(show(dv));
+  yield* print(show(dv.get(2)));
+  yield* print(show(dv.get(9)));
+  yield* print(show(dv.remove(2)));
+  yield* print(show(dv.set(2, c).get(2)));
+  yield* print(show(dv.keys().map((n) => dv.get(n))));
+  return yield* print(show(dv.fold(list<List<Result<Int, Bytes>>>(), (acc, _n, v) => acc.concat(list<List<Result<Int, Bytes>>>(v)))));
+});
+export const main: Main = all;

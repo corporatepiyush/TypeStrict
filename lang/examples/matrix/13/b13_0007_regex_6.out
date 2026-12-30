@@ -1,0 +1,8 @@
+none
+none
+some({ first: "é", rest: "" })
+some({ first: "é", rest: "" })
+some({ first: "é", rest: "😀日" })
+some({ first: "é", rest: "😀日" })
+none
+some({ first: "l", rest: "ine" })

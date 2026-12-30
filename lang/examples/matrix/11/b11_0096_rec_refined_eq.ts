@@ -1,0 +1,20 @@
+const held_ = <T>(x: T): T => x;
+type RcRefined = { x: Refined<Int, "Even">; k: Int };
+const even = newtype<Int, "Even">("Even", (n) => n % 2 === 0);
+const mkEven = (n: Int): Refined<Int, "Even"> => match(even.parse(n), { some: (s) => s.value, none: () => mkEven(n + 1) });
+const keep = (v: RcRefined): RcRefined => v;
+const all = Do(function* () {
+  const a = keep({ x: mkEven(-2), k: 2 });
+  const b = keep({ x: mkEven(-2), k: 2 });
+  const c = keep({ x: mkEven(0), k: 0 });
+  yield* print(show(list<RcRefined>(a, b, c)));
+  yield* print(a === b);
+  yield* print(a !== b);
+  yield* print(a === a);
+  yield* print(a === keep({ x: mkEven(-2), k: 2 }));
+  yield* print(list<RcRefined>(a, b) === list<RcRefined>(a, c));
+  yield* print(some<RcRefined>(a) === some<RcRefined>(b));
+  yield* print(some<RcRefined>(c) === none<RcRefined>());
+  return yield* print(held_({ p: a, q: b }) === held_({ p: a, q: c }));
+});
+export const main: Main = all;

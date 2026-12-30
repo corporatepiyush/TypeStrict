@@ -1,0 +1,28 @@
+export const main: Main = Do(function* () {
+const d = dict<string, Int>(textOrd).set("9", 0).set("ab", 1).set("10", 2).set("é", 3).set("é", 4).set("é", 5).set("ab", 6).set("", 7);
+  yield* print(show(d));
+  yield* print(d.size());
+  yield* print(show(d.keys()));
+  yield* print(show(d.firstKey()));
+  yield* print(show(d.lastKey()));
+  yield* print(show(d.get("z")));
+  yield* print(show(d.floorKey("z")));
+  yield* print(show(d.ceilingKey("z")));
+  yield* print(show(d.remove("z")));
+  yield* print(show(d.set("z", -1)));
+  yield* print(show(d.get("a")));
+  yield* print(show(d.floorKey("a")));
+  yield* print(show(d.ceilingKey("a")));
+  yield* print(show(d.remove("a")));
+  yield* print(show(d.set("a", -1)));
+  yield* print(show(d.get("9")));
+  yield* print(show(d.floorKey("9")));
+  yield* print(show(d.ceilingKey("9")));
+  yield* print(show(d.remove("9")));
+  yield* print(show(d.set("9", -1)));
+  yield* print(show(d.keysBetween("", "9")));
+  yield* print(d.fold(1, (t, _k, v) => t * 7 + v));
+  yield* print(show(d.fold("", (t, k, v) => `${t}${show(k)}:${v};`)));
+  yield* print(d === dict<string, Int>(textOrd).set("", 7).set("ab", 6).set("é", 5).set("10", 2).set("9", 0));
+  return yield* print(show(d));
+});

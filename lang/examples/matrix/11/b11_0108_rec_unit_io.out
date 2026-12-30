@@ -1,0 +1,8 @@
+[{ x: unit, k: 0 }, { x: unit, k: 3 }, { x: unit, k: 0 }]
+[{ x: unit, k: 3 }, { x: unit, k: 0 }]
+err({ x: unit, k: 3 })
+{ x: unit, k: 0 }
+err([{ x: unit, k: 0 }, { x: unit, k: 0 }])
+ok({ x: unit, k: 3 })
+5
+err({ x: unit, k: 0 })

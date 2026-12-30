@@ -1,0 +1,10 @@
+some({ k: "a", v: "1" })
+some({ k: "a", v: "1" })
+some({ k: "a", v: "" })
+some({ k: "a", v: "" })
+none
+none
+none
+some({ k: "key", v: "value" })
+none
+none

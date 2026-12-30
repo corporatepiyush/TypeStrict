@@ -1,0 +1,12 @@
+[[{-5: { tag: "num", n: 1 }, 7: { tag: "str", s: "9" }, 18: { tag: "num", n: -2 }}, 0], [{}, 2], [{-5: { tag: "num", n: 1 }, 7: { tag: "str", s: "9" }, 18: { tag: "num", n: -2 }}, 0]]
+[{-5: { tag: "num", n: 1 }, 7: { tag: "str", s: "9" }, 18: { tag: "num", n: -2 }}, 0]
+[[{-5: { tag: "num", n: 1 }, 7: { tag: "str", s: "9" }, 18: { tag: "num", n: -2 }}, 0], [{}, 2], [{-5: { tag: "num", n: 1 }, 7: { tag: "str", s: "9" }, 18: { tag: "num", n: -2 }}, 0]]
+some([{-5: { tag: "num", n: 1 }, 7: { tag: "str", s: "9" }, 18: { tag: "num", n: -2 }}, 0])
+{ one: [{}, 2] }
+[[{}, 2], [{-5: { tag: "num", n: 1 }, 7: { tag: "str", s: "9" }, 18: { tag: "num", n: -2 }}, 0]]
+err([{}, 2])
+[{-5: { tag: "num", n: 1 }, 7: { tag: "str", s: "9" }, 18: { tag: "num", n: -2 }}, 0]
+err([[{-5: { tag: "num", n: 1 }, 7: { tag: "str", s: "9" }, 18: { tag: "num", n: -2 }}, 0], [{-5: { tag: "num", n: 1 }, 7: { tag: "str", s: "9" }, 18: { tag: "num", n: -2 }}, 0]])
+ok([{}, 2])
+5
+err([{-5: { tag: "num", n: 1 }, 7: { tag: "str", s: "9" }, 18: { tag: "num", n: -2 }}, 0])

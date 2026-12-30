@@ -1,0 +1,10 @@
+type Color = "red" | "green" | "blue";
+type Table<K extends string> = { readonly [P in K]: Int };
+type Elem<T> = T extends List<infer U> ? U : never;
+type Names<T> = keyof T;
+type Route = `/users/${number}`;
+const totals: Table<Color> = { red: 1, green: 2, blue: 3 };
+const first = (x: Elem<List<Int>>): string => x.show();
+const pick = (k: Names<Table<Color>>): Int => k === "red" ? totals.red : totals.blue;
+const route = (r: Route): string => "at " + r;
+export const main: Main = print(first(9), pick("red").show(), pick("blue").show(), route("/users/7"));

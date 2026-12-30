@@ -1,0 +1,27 @@
+const keep = (v: Between<0, 9>): Between<0, 9> => v;
+const all = Do(function* () {
+  const a = keep(2);
+  const b = keep(2);
+  const c = keep(7);
+  const q1 = Do(function* () { const x = yield* ok<Between<0, 9>, string>(a); const y = yield* ok<Between<0, 9>, string>(b); return list<Between<0, 9>>(x, y); });
+  const q2 = Do(function* () { const x = yield* ok<Int, Between<0, 9>>(1); const y = yield* err<Between<0, 9>, Int>(c); return x + y; });
+  const q3 = Do(function* () { const x = yield* some<Between<0, 9>>(a); const y = yield* some<Between<0, 9>>(c); return list<Between<0, 9>>(y, x); });
+  const q4 = Do(function* () { const x = yield* some<Between<0, 9>>(a); const y = yield* none<Between<0, 9>>(); return list<Between<0, 9>>(y, x); });
+  yield* print(show(list<Between<0, 9>>(a, b, c)));
+  yield* print(show(q1));
+  yield* print(show(q2));
+  yield* print(show(q3));
+  yield* print(show(q4));
+  yield* print(show(collect(list(ok<Between<0, 9>, string>(a), ok<Between<0, 9>, string>(b)))));
+  yield* print(show(collect(list(ok<Between<0, 9>, string>(a), err<string, Between<0, 9>>("e1"), err<string, Between<0, 9>>("e2")))));
+  yield* print(show(somes(list(some<Between<0, 9>>(a), none<Between<0, 9>>(), some<Between<0, 9>>(c)))));
+  yield* print(show(validate({ p: ok<Between<0, 9>, string>(a), q: ok<Between<0, 9>, string>(b) })));
+  yield* print(show(validate({ p: ok<Between<0, 9>, string>(a), q: err<string, Between<0, 9>>("bad"), r: err<string, Int>("worse") })));
+  yield* print(show(validate({ p: err<Between<0, 9>, Int>(b), q: err<Between<0, 9>, Int>(c) })));
+  yield* print(show(ok<Between<0, 9>, string>(a).map((v) => list<Between<0, 9>>(v)).andThen((l) => ok<Int, string>(l.len()))));
+  yield* print(show(err<Between<0, 9>, Int>(a).mapError((e) => list<Between<0, 9>>(e))));
+  yield* print(show(some<Between<0, 9>>(a).map((v) => list<Between<0, 9>>(v, v)).orElse(list<Between<0, 9>>())));
+  yield* print(show(none<Between<0, 9>>().orElse(b)));
+  return yield* print(show(some<Between<0, 9>>(c).andThen((v) => some<Between<0, 9>>(v))));
+});
+export const main: Main = all;

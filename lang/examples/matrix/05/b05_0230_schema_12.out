@@ -1,0 +1,9 @@
+ok({ f0: 0, f1: "two words", f2: false })
+ok({ f0: 0, f1: "two words", f2: false })
+{"f0":0,"f1":"two words","f2":false}
+err({ tag: "syntax" })
+err({ tag: "wrongType", field: "" })
+err({ tag: "syntax" })
+err({ tag: "missing", field: "f1" })
+err({ tag: "unexpected", field: "zz" })
+err({ tag: "wrongType", field: "f1" })

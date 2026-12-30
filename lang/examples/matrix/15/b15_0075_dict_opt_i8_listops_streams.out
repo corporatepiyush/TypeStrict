@@ -1,0 +1,33 @@
+[{6: none}, {0: some(127), 6: some(-128), 7: none}, {}]
+[{}, {0: some(127), 6: some(-128), 7: none}, {6: none}]
+some({0: some(127), 6: some(-128), 7: none})
+none
+[{}, {0: some(127), 6: some(-128), 7: none}, {}]
+[{6: none}, {}]
+[{6: none}, {0: some(127), 6: some(-128), 7: none}, {}, {6: none}]
+[{}, {0: some(127), 6: some(-128), 7: none}, {6: none}]
+[{6: none}, {6: none}, {}]
+[[{6: none}, {0: some(127), 6: some(-128), 7: none}], [{}]]
+[{ first: {6: none}, second: 1 }, { first: {0: some(127), 6: some(-128), 7: none}, second: 2 }]
+[{6: none}, {0: some(127), 6: some(-128), 7: none}, {}]
+6
+[{}, {0: some(127), 6: some(-128), 7: none}, {6: none}]
+some({6: none})
+some({})
+[{0: some(127), 6: some(-128), 7: none}]
+[{6: none}, {0: some(127), 6: some(-128), 7: none}]
+[{6: none}, {0: some(127), 6: some(-128), 7: none}, {}]
+[{6: none}, {0: some(127), 6: some(-128), 7: none}, {}]
+{ tag: "cons", head: {6: none}, tail: [{0: some(127), 6: some(-128), 7: none}, {}] }
+{6: none}
+[{6: none}, {0: some(127), 6: some(-128), 7: none}, {}]
+[[{6: none}], [{0: some(127), 6: some(-128), 7: none}], [{}]]
+[{0: some(127), 6: some(-128), 7: none}]
+[[{6: none}], [{6: none}, {0: some(127), 6: some(-128), 7: none}], [{6: none}, {0: some(127), 6: some(-128), 7: none}, {}]]
+[{6: none}, {0: some(127), 6: some(-128), 7: none}, {}]
+[{6: none}, {6: none}]
+[{6: none}, {0: some(127), 6: some(-128), 7: none}, {}, {6: none}]
+some({6: none})
+[{}, {0: some(127), 6: some(-128), 7: none}, {6: none}]
+[]
+[{0: some(127), 6: some(-128), 7: none}, {0: some(127), 6: some(-128), 7: none}]

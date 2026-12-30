@@ -1,0 +1,16 @@
+[some(["zz", 3]), none, none]
+some(["zz", 3])
+[some(["zz", 3]), none, none]
+some(some(["zz", 3]))
+{ one: none }
+[some(["zz", 3]), none, none]
+[[some(["zz", 3])], [none], [none]]
+[none]
+[[some(["zz", 3])], [some(["zz", 3]), none], [some(["zz", 3]), none, none]]
+[some(["zz", 3]), none, none]
+[some(["zz", 3]), some(["zz", 3])]
+[some(["zz", 3]), none, none, some(["zz", 3])]
+some(some(["zz", 3]))
+[none, none, some(["zz", 3])]
+[]
+[none, none]

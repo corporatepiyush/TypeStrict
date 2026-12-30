@@ -1,0 +1,7 @@
+[ok(3), err(unit), ok(3)]
+[ok(3), err(unit), ok(3)]
+[[ok(3)], [err(unit)]]
+{ first: ok(3), second: err(unit) }
+{ u: ok(3), w: 1 }
+[ok(3), err(unit)]
+some(ok(3))

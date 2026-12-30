@@ -1,0 +1,25 @@
+{none: 5, some(-3): 3, some(1): 6, some(3): 7}
+4
+[none, some(-3), some(1), some(3)]
+some(none)
+some(some(3))
+some(3)
+some(some(-3))
+some(some(-3))
+{none: 5, some(1): 6, some(3): 7}
+{none: 5, some(-3): -1, some(1): 6, some(3): 7}
+some(7)
+some(some(3))
+some(some(3))
+{none: 5, some(-3): 3, some(1): 6}
+{none: 5, some(-3): 3, some(1): 6, some(3): -1}
+none
+some(some(-3))
+some(some(1))
+{none: 5, some(-3): 3, some(1): 6, some(3): 7}
+{none: 5, some(-3): 3, some(0): -1, some(1): 6, some(3): 7}
+[]
+4312
+"none:5;some(-3):3;some(1):6;some(3):7;"
+true
+{none: 5, some(-3): 3, some(1): 6, some(3): 7}

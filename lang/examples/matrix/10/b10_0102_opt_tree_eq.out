@@ -1,0 +1,9 @@
+[some({ v: 2, kids: [{ v: 2, kids: [{ v: 8, kids: [] }] }, { v: 8, kids: [{ v: 7, kids: [] }, { v: 5, kids: [] }] }] }), none, some({ v: 2, kids: [{ v: 2, kids: [{ v: 8, kids: [] }] }, { v: 8, kids: [{ v: 7, kids: [] }, { v: 5, kids: [] }] }] })]
+false
+true
+true
+true
+false
+false
+false
+false

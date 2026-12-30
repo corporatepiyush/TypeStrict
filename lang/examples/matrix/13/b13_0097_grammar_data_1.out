@@ -1,0 +1,4 @@
+ok({ tag: "l", items: [{ tag: "l", items: [] }, { tag: "l", items: [{ tag: "s", s: "bc" }, { tag: "s", s: "a" }] }] })
+2
+0
+2

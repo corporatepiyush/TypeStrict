@@ -1,0 +1,27 @@
+type TgResInt = { tag: "full"; v: Result<Int, string> } | { tag: "empty" };
+const keep = (v: TgResInt): TgResInt => v;
+const pick = <A>(first: boolean, x: A, y: A): A => first ? x : y;
+const pair = <A>(x: A, y: A): List<A> => list(x, y);
+const apply = <A, B>(f: (x: A) => B, x: A): B => f(x);
+const twice = <A>(f: (x: A) => A, x: A): A => f(f(x));
+const all = Do(function* () {
+  const a = keep({ tag: "empty" });
+  const b = keep({ tag: "full", v: ok<Int, string>(-7) });
+  const c = keep({ tag: "empty" });
+  const vv = vec(a, b, c);
+  yield* print(show(list<TgResInt>(a, b, c)));
+  yield* print(show(vv.toList()));
+  yield* print(show(vv.map((v) => list<TgResInt>(v)).toList()));
+  yield* print(show(vv.zip(vv).map((z) => z.second).toList()));
+  yield* print(show(vv.nth<1>(1)));
+  yield* print(show(vv.check(2).map((i) => vv.get(i))));
+  yield* print(show(vv.check(3)));
+  yield* print(show(vv));
+  yield* print(show(pick<TgResInt>(true, a, b)));
+  yield* print(show(pick<TgResInt>(false, a, b)));
+  yield* print(show(pair<TgResInt>(b, c)));
+  yield* print(show(apply<TgResInt, List<TgResInt>>((x) => list<TgResInt>(x, x), a)));
+  yield* print(show(twice<TgResInt>((x) => x, c)));
+  return yield* print(show(pair<TgResInt>(a, b).map((x) => pick<TgResInt>(true, x, c))));
+});
+export const main: Main = all;

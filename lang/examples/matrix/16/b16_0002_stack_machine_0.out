@@ -1,0 +1,6 @@
+ok([])
+err({ tag: "underflow", at: 0 })
+ok([-5])
+err({ tag: "underflow", at: 0 })
+ok([9])
+err({ tag: "underflow", at: 1 })

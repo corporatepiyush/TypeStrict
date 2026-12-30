@@ -1,0 +1,10 @@
+ok({ f0: "green", f1: -5.125, f2: "q\"b\\s", f3: { x: 4, y: "s" } })
+ok({ f0: "green", f1: -5.125, f2: "q\"b\\s", f3: { x: 4, y: "s" } })
+{"f0":"green","f1":-5.125,"f2":"q\"b\\s","f3":{"x":4,"y":"s"}}
+err({ tag: "syntax" })
+err({ tag: "wrongType", field: "" })
+err({ tag: "syntax" })
+err({ tag: "missing", field: "f0" })
+err({ tag: "unexpected", field: "zz" })
+err({ tag: "wrongType", field: "f0" })
+err({ tag: "invalid", field: "f0" })

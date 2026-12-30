@@ -1,0 +1,26 @@
+type IntOrText = Int | string;
+type RcMixed = { x: IntOrText; k: Int };
+const keep = (v: RcMixed): RcMixed => v;
+const all = Do(function* () {
+  const a = keep({ x: 2, k: 0 });
+  const b = keep({ x: 0, k: 2 });
+  const c = keep({ x: "é😀", k: 0 });
+  const ch = yield* channel<RcMixed>(3);
+  yield* ch.send(a).recover((_) => pure(unit));
+  yield* ch.send(b).recover((_) => pure(unit));
+  yield* ch.send(c).recover((_) => pure(unit));
+  yield* ch.close();
+  const g1 = yield* ch.receive();
+  const g2 = yield* ch.receive();
+  const g3 = yield* ch.receive();
+  const g4 = yield* ch.receive();
+  const one = yield* channel<RcMixed>(0);
+  const got = yield* scoped((s) => Do(function* () { const w = yield* s.fork(one.send(b).recover((_) => pure(unit))); const v = yield* select(list(one), (m, _i) => pure(m)); yield* w.join(); return v; }));
+  yield* print(show(list<RcMixed>(a, b, c)));
+  yield* print(show(g1));
+  yield* print(show(g2));
+  yield* print(show(g3));
+  yield* print(show(g4));
+  return yield* print(show(got));
+});
+export const main: Main = all;

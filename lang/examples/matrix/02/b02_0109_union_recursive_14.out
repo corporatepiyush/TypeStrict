@@ -1,0 +1,6 @@
+-84
+((((4 + -1) * -(5)) + ((2 + 0) * -(3))) * -(-4))
+{ tag: "mul", l: { tag: "add", l: { tag: "mul", l: { tag: "add", l: { tag: "lit", n: 4 }, r: { tag: "lit", n: -1 } }, r: { tag: "neg", e: { tag: "lit", n: 5 } } }, r: { tag: "mul", l: { tag: "add", l: { tag: "lit", n: 2 }, r: { tag: "lit", n: 0 } }, r: { tag: "neg", e: { tag: "lit", n: 3 } } } }, r: { tag: "neg", e: { tag: "lit", n: -4 } } }
+-84
+true
+{ tag: "mul", l: { tag: "add", l: { tag: "mul", l: { tag: "add", l: { tag: "lit", n: 4 }, r: { tag: "lit", n: -1 } }, r: { tag: "neg", e: { tag: "lit", n: 5 } } }, r: { tag: "mul", l: { tag: "add", l: { tag: "lit", n: 2 }, r: { tag: "lit", n: 0 } }, r: { tag: "neg", e: { tag: "lit", n: 3 } } } }, r: { tag: "neg", e: { tag: "lit", n: -4 } } }

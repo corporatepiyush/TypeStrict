@@ -1,0 +1,12 @@
+[ok(err({ tag: "nil" })), ok(err({ tag: "nil" })), err("back\\slash")]
+some(ok(err({ tag: "nil" })))
+some(ok(err({ tag: "nil" })))
+some(err("back\\slash"))
+none
+some(ok(err({ tag: "nil" })))
+[ok(err({ tag: "nil" })), ok(err({ tag: "nil" })), err("back\\slash")]
+[[err("back\\slash")], [ok(err({ tag: "nil" }))]]
+{ first: ok(err({ tag: "nil" })), second: ok(err({ tag: "nil" })) }
+{ u: err("back\\slash"), w: 1 }
+[ok(err({ tag: "nil" })), ok(err({ tag: "nil" }))]
+some(err("back\\slash"))

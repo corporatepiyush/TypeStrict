@@ -1,0 +1,14 @@
+[some({ v: 0, n: 3 }), some({ v: 0, n: 3 }), some({ v: -7, n: 0 })]
+[some({ v: 0, n: 3 }), some({ v: 0, n: 3 }), some({ v: -7, n: 0 })]
+[[some({ v: -7, n: 0 })], [some({ v: 0, n: 3 })]]
+{ first: some({ v: 0, n: 3 }), second: some({ v: 0, n: 3 }) }
+{ u: some({ v: -7, n: 0 }), w: 1 }
+[some({ v: 0, n: 3 }), some({ v: 0, n: 3 })]
+some(some({ v: -7, n: 0 }))
+[some({ v: 0, n: 3 }), some({ v: 0, n: 3 }), some({ v: -7, n: 0 })]
+[[some({ v: 0, n: 3 })], [some({ v: 0, n: 3 })], [some({ v: -7, n: 0 })]]
+[some({ v: 0, n: 3 }), some({ v: 0, n: 3 }), some({ v: -7, n: 0 })]
+some({ v: 0, n: 3 })
+some(some({ v: -7, n: 0 }))
+none
+[some({ v: 0, n: 3 }), some({ v: 0, n: 3 }), some({ v: -7, n: 0 })]

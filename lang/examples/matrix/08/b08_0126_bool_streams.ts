@@ -1,0 +1,20 @@
+const keep = (v: boolean): boolean => v;
+const all = Do(function* () {
+  const a = keep(true);
+  const b = keep(false);
+  const c = keep(true);
+  const st = stream(list<boolean>(a, b, c));
+  yield* print(show(list<boolean>(a, b, c)));
+  yield* print(show(st.toList()));
+  yield* print(show(st.map((v) => list<boolean>(v)).toList()));
+  yield* print(show(st.drop(1).take(1).toList()));
+  yield* print(show(st.scan(list<boolean>(), (acc, v) => acc.concat(list<boolean>(v))).toList()));
+  yield* print(show(st.zip(countFrom(0)).map((z) => z.first).toList()));
+  yield* print(show(iterate(a, (v) => v).take(2).toList()));
+  yield* print(show(st.append(st.take(1)).toList()));
+  yield* print(show(st.find((_) => true)));
+  yield* print(show(st.fold(list<boolean>(), (acc, v) => list<boolean>(v).concat(acc))));
+  yield* print(show(st.filter((_) => true).takeWhile((_) => false).toList()));
+  return yield* print(show(unfold(0, (n) => n < 2 ? some({ item: keep(b), next: n + 1 }) : none()).take(5).toList()));
+});
+export const main: Main = all;

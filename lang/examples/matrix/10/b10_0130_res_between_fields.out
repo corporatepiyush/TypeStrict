@@ -1,0 +1,11 @@
+[ok(0), ok(6), ok(4)]
+{ v: ok(0), w: [ok(6)], t: [ok(4), 1], in_: { q: ok(0) } }
+{ v: ok(4), w: [ok(6)], t: [ok(4), 1], in_: { q: ok(0) } }
+{ v: ok(0), w: [ok(6), ok(6)], t: [ok(4), 1], in_: { q: ok(0) } }
+{ v: ok(0), w: [ok(6)], t: [ok(6), 1], in_: { q: ok(0) } }
+{ v: ok(0), w: [ok(6)], t: [ok(4), 1], in_: { q: ok(4) } }
+{ v: ok(6), w: [ok(6)], t: [ok(4), 1], in_: { q: ok(0) } }
+ok(0)
+ok(4)
+true
+false

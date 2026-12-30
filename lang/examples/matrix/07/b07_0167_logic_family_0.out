@@ -1,0 +1,3 @@
+ok(["ann", "bob", "jim", "liz", "pat"])
+ok(["bob", "pat", "tom"])
+ok(["bob", "liz"])

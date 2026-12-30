@@ -1,0 +1,9 @@
+["tab\t!", "x y", "tab\t!"]
+{1: "x y", 2: "tab\t!", 3: "tab\t!"}
+some("tab\t!")
+none
+{1: "x y", 3: "tab\t!"}
+some("tab\t!")
+[some("x y"), some("tab\t!"), some("tab\t!")]
+["x y", "tab\t!", "tab\t!"]
+true

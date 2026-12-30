@@ -1,0 +1,27 @@
+type Tag = Abstract<string, "Tag">;
+type Two = { tag: "left"; v: Option<Tag> } | { tag: "right"; v: Option<Tag>; n: Int };
+const tags = newtype<string, "Tag">("Tag");
+const keep = (v: Option<Tag>): Option<Tag> => v;
+const choose = (t: Two): Option<Tag> => match(t, { left: (x) => x.v, right: (x) => x.v });
+const which = (t: Two): string => match(t).case({ tag: "left" }, (_) => "L").case({ tag: "right", n: 0 }, (_) => "R0").when({ tag: "right" }, (x) => x.n > 1, (_) => "R+").else((_) => "R");
+const all = Do(function* () {
+  const a = keep(some<Tag>(tags.wrap("B")));
+  const b = keep(none<Tag>());
+  const c = keep(some<Tag>(tags.wrap("é😀")));
+  const m1: Two = { tag: "left", v: a };
+  const m2: Two = { tag: "right", v: b, n: 0 };
+  const m3: Two = { tag: "right", v: c, n: 5 };
+  const m4: Two = { tag: "right", v: c, n: 1 };
+  const m5: [Option<Tag>, Int] = [a, list<Option<Tag>>(b, c).len()];
+  yield* print(show(list<Option<Tag>>(a, b, c)));
+  yield* print(show(list<Two>(m1, m2, m3).map(choose)));
+  yield* print(show(list<Two>(m1, m2, m3, m4).map(which)));
+  yield* print(show(m1));
+  yield* print(list<Two>(m1) === list<Two>(m2));
+  yield* print(show(list<Two>(m3, m1).map((t) => t.tag)));
+  yield* print(match(some<Option<Tag>>(a), { some: (s) => show(s.value), none: () => "-" }));
+  yield* print(match(ok<Option<Tag>, Int>(b), { ok: (r) => show(r.value), err: (_) => "-" }));
+  yield* print(match(err<Option<Tag>, Int>(c), { ok: (_) => "-", err: (r) => show(r.error) }));
+  return yield* print(match(m5).case([anything, 1], (_) => "one").case([anything, 2], ([v, _n]) => show(v)).else((_) => "other"));
+});
+export const main: Main = all;

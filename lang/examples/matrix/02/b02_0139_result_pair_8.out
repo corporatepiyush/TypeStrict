@@ -1,0 +1,7 @@
+err({ tag: "neg", n: -1 })
+ok("v50")
+ok(50)
+err({ tag: "neg", n: -1 })
+err([{ tag: "neg", n: -1 }])
+err({ tag: "neg", n: -1 })
+false

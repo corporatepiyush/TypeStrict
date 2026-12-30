@@ -1,0 +1,26 @@
+type Tag = Abstract<string, "Tag">;
+const tags = newtype<string, "Tag">("Tag");
+const keep = (v: Dict<Int, List<Tag>>): Dict<Int, List<Tag>> => v;
+const all = Do(function* () {
+  const a = keep(dict<Int, List<Tag>>());
+  const b = keep(dict<Int, List<Tag>>().set(16, list<Tag>()).set(-3, list<Tag>(tags.wrap("q\"uote"), tags.wrap("9"))));
+  const c = keep(dict<Int, List<Tag>>());
+  const st = stream(list<Dict<Int, List<Tag>>>(a, b, c));
+  yield* print(show(list<Dict<Int, List<Tag>>>(a, b, c)));
+  yield* print(show(a));
+  yield* print(show(list<Dict<Int, List<Tag>>>(a, b, c)));
+  yield* print(show(some<Dict<Int, List<Tag>>>(a)));
+  yield* print(show({ one: b }));
+  yield* print(show(st.toList()));
+  yield* print(show(st.map((v) => list<Dict<Int, List<Tag>>>(v)).toList()));
+  yield* print(show(st.drop(1).take(1).toList()));
+  yield* print(show(st.scan(list<Dict<Int, List<Tag>>>(), (acc, v) => acc.concat(list<Dict<Int, List<Tag>>>(v))).toList()));
+  yield* print(show(st.zip(countFrom(0)).map((z) => z.first).toList()));
+  yield* print(show(iterate(a, (v) => v).take(2).toList()));
+  yield* print(show(st.append(st.take(1)).toList()));
+  yield* print(show(st.find((_) => true)));
+  yield* print(show(st.fold(list<Dict<Int, List<Tag>>>(), (acc, v) => list<Dict<Int, List<Tag>>>(v).concat(acc))));
+  yield* print(show(st.filter((_) => true).takeWhile((_) => false).toList()));
+  return yield* print(show(unfold(0, (n) => n < 2 ? some({ item: keep(b), next: n + 1 }) : none()).take(5).toList()));
+});
+export const main: Main = all;

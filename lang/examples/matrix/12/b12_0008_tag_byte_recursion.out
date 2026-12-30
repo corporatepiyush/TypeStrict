@@ -1,0 +1,8 @@
+[{ tag: "empty" }, { tag: "full", v: 128 }, { tag: "full", v: 128 }]
+[{ tag: "empty" }, { tag: "empty" }, { tag: "empty" }]
+20000
+{ tag: "full", v: 128 }
+{ tag: "full", v: 128 }
+2000
+[{ tag: "full", v: 128 }, { tag: "empty" }, { tag: "full", v: 128 }]
+[{ tag: "full", v: 128 }, { tag: "full", v: 128 }]

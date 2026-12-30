@@ -1,0 +1,28 @@
+type RcByte = { x: Byte; k: Int };
+const keep = (v: RcByte): RcByte => v;
+const all = Do(function* () {
+  const a = keep({ x: 1, k: 2 });
+  const b = keep({ x: 255, k: 0 });
+  const c = keep({ x: 255, k: 2 });
+  const q1 = Do(function* () { const x = yield* ok<RcByte, string>(a); const y = yield* ok<RcByte, string>(b); return list<RcByte>(x, y); });
+  const q2 = Do(function* () { const x = yield* ok<Int, RcByte>(1); const y = yield* err<RcByte, Int>(c); return x + y; });
+  const q3 = Do(function* () { const x = yield* some<RcByte>(a); const y = yield* some<RcByte>(c); return list<RcByte>(y, x); });
+  const q4 = Do(function* () { const x = yield* some<RcByte>(a); const y = yield* none<RcByte>(); return list<RcByte>(y, x); });
+  yield* print(show(list<RcByte>(a, b, c)));
+  yield* print(show(q1));
+  yield* print(show(q2));
+  yield* print(show(q3));
+  yield* print(show(q4));
+  yield* print(show(collect(list(ok<RcByte, string>(a), ok<RcByte, string>(b)))));
+  yield* print(show(collect(list(ok<RcByte, string>(a), err<string, RcByte>("e1"), err<string, RcByte>("e2")))));
+  yield* print(show(somes(list(some<RcByte>(a), none<RcByte>(), some<RcByte>(c)))));
+  yield* print(show(validate({ p: ok<RcByte, string>(a), q: ok<RcByte, string>(b) })));
+  yield* print(show(validate({ p: ok<RcByte, string>(a), q: err<string, RcByte>("bad"), r: err<string, Int>("worse") })));
+  yield* print(show(validate({ p: err<RcByte, Int>(b), q: err<RcByte, Int>(c) })));
+  yield* print(show(ok<RcByte, string>(a).map((v) => list<RcByte>(v)).andThen((l) => ok<Int, string>(l.len()))));
+  yield* print(show(err<RcByte, Int>(a).mapError((e) => list<RcByte>(e))));
+  yield* print(show(some<RcByte>(a).map((v) => list<RcByte>(v, v)).orElse(list<RcByte>())));
+  yield* print(show(none<RcByte>().orElse(b)));
+  return yield* print(show(some<RcByte>(c).andThen((v) => some<RcByte>(v))));
+});
+export const main: Main = all;

@@ -1,0 +1,27 @@
+type Tag = Abstract<string, "Tag">;
+type Box<T> = { v: T; n: Int };
+const tags = newtype<string, "Tag">("Tag");
+const keep = (v: Box<Tag>): Box<Tag> => v;
+const all = Do(function* () {
+  const a = keep({ v: tags.wrap("é😀"), n: 2 });
+  const b = keep({ v: tags.wrap("back\\slash"), n: 1 });
+  const c = keep({ v: tags.wrap("<a&b>"), n: 3 });
+  const ch = yield* channel<Box<Tag>>(3);
+  yield* ch.send(a).recover((_) => pure(unit));
+  yield* ch.send(b).recover((_) => pure(unit));
+  yield* ch.send(c).recover((_) => pure(unit));
+  yield* ch.close();
+  const g1 = yield* ch.receive();
+  const g2 = yield* ch.receive();
+  const g3 = yield* ch.receive();
+  const g4 = yield* ch.receive();
+  const one = yield* channel<Box<Tag>>(0);
+  const got = yield* scoped((s) => Do(function* () { const w = yield* s.fork(one.send(b).recover((_) => pure(unit))); const v = yield* select(list(one), (m, _i) => pure(m)); yield* w.join(); return v; }));
+  yield* print(show(list<Box<Tag>>(a, b, c)));
+  yield* print(show(g1));
+  yield* print(show(g2));
+  yield* print(show(g3));
+  yield* print(show(g4));
+  return yield* print(show(got));
+});
+export const main: Main = all;

@@ -1,0 +1,6 @@
+[{ x: bytes(61), k: 1 }, { x: bytes(7461620921), k: 3 }, { x: bytes(3c6126623e), k: 1 }]
+some({ x: bytes(61), k: 1 })
+some({ x: bytes(7461620921), k: 3 })
+some({ x: bytes(3c6126623e), k: 1 })
+none
+some({ x: bytes(7461620921), k: 3 })

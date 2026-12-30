@@ -1,0 +1,16 @@
+[err("a"), ok(-128), err("a")]
+ok([err("a"), ok(-128)])
+err(err("a"))
+some([err("a"), err("a")])
+none
+ok([err("a"), ok(-128)])
+err("e1")
+[err("a"), err("a")]
+ok({ p: err("a"), q: ok(-128) })
+err(["bad", "worse"])
+err([ok(-128), err("a")])
+ok(1)
+err([err("a")])
+[err("a"), err("a")]
+ok(-128)
+some(err("a"))

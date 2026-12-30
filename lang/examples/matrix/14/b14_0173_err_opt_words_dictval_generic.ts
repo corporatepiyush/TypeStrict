@@ -1,0 +1,28 @@
+type Word = "zz" | "aa" | "mm";
+const keep = (v: Result<Int, Option<Word>>): Result<Int, Option<Word>> => v;
+const pick = <A>(first: boolean, x: A, y: A): A => first ? x : y;
+const pair = <A>(x: A, y: A): List<A> => list(x, y);
+const apply = <A, B>(f: (x: A) => B, x: A): B => f(x);
+const twice = <A>(f: (x: A) => A, x: A): A => f(f(x));
+const all = Do(function* () {
+  const a = keep(err<Option<Word>, Int>(none<Word>()));
+  const b = keep(ok<Int, Option<Word>>(2));
+  const c = keep(err<Option<Word>, Int>(some<Word>("zz")));
+  const dv = dict<Int, Result<Int, Option<Word>>>().set(2, a).set(1, b).set(3, c);
+  yield* print(show(list<Result<Int, Option<Word>>>(a, b, c)));
+  yield* print(show(dv));
+  yield* print(show(dv.get(2)));
+  yield* print(show(dv.get(9)));
+  yield* print(show(dv.remove(2)));
+  yield* print(show(dv.set(2, c).get(2)));
+  yield* print(show(dv.keys().map((n) => dv.get(n))));
+  yield* print(show(dv.fold(list<Result<Int, Option<Word>>>(), (acc, _n, v) => acc.concat(list<Result<Int, Option<Word>>>(v)))));
+  yield* print(dv === dict<Int, Result<Int, Option<Word>>>().set(1, b).set(2, a).set(3, c));
+  yield* print(show(pick<Result<Int, Option<Word>>>(true, a, b)));
+  yield* print(show(pick<Result<Int, Option<Word>>>(false, a, b)));
+  yield* print(show(pair<Result<Int, Option<Word>>>(b, c)));
+  yield* print(show(apply<Result<Int, Option<Word>>, List<Result<Int, Option<Word>>>>((x) => list<Result<Int, Option<Word>>>(x, x), a)));
+  yield* print(show(twice<Result<Int, Option<Word>>>((x) => x, c)));
+  return yield* print(show(pair<Result<Int, Option<Word>>>(a, b).map((x) => pick<Result<Int, Option<Word>>>(true, x, c))));
+});
+export const main: Main = all;

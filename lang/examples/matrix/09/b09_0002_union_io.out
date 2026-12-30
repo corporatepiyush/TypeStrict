@@ -1,0 +1,8 @@
+[{ tag: "str", s: "tab\t!" }, { tag: "num", n: -2 }, { tag: "nil" }]
+[{ tag: "num", n: -2 }, { tag: "str", s: "tab\t!" }]
+err({ tag: "num", n: -2 })
+{ tag: "nil" }
+err([{ tag: "str", s: "tab\t!" }, { tag: "str", s: "tab\t!" }])
+ok({ tag: "num", n: -2 })
+5
+err({ tag: "str", s: "tab\t!" })

@@ -1,0 +1,23 @@
+type Tag = Abstract<string, "Tag">;
+const tags = newtype<string, "Tag">("Tag");
+const keep = (v: Dict<Int, Tag>): Dict<Int, Tag> => v;
+const all = Do(function* () {
+  const a = keep(dict<Int, Tag>().set(11, tags.wrap("9")));
+  const b = keep(dict<Int, Tag>());
+  const c = keep(dict<Int, Tag>().set(12, tags.wrap("")).set(1, tags.wrap("new\nline")));
+  const cell = yield* atomically(ref<Dict<Int, Tag>>(a));
+  const r1 = yield* atomically(cell.read());
+  yield* atomically(cell.write(b));
+  const r2 = yield* atomically(cell.read());
+  yield* atomically(cell.update((_) => keep(c)));
+  const r3 = yield* atomically(cell.read());
+  const r4 = yield* atomically(Do(function* () { const old = yield* cell.read(); yield* cell.write(a); const now_ = yield* cell.read(); return list<Dict<Int, Tag>>(old, now_); }));
+  const r5 = yield* atomically(cell.read().map((v) => some<Dict<Int, Tag>>(v)));
+  yield* print(show(list<Dict<Int, Tag>>(a, b, c)));
+  yield* print(show(r1));
+  yield* print(show(r2));
+  yield* print(show(r3));
+  yield* print(show(r4));
+  return yield* print(show(r5));
+});
+export const main: Main = all;

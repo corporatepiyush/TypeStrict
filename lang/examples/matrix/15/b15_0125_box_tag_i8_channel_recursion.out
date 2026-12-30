@@ -1,0 +1,13 @@
+[{ v: { tag: "full", v: 127 }, n: 1 }, { v: { tag: "empty" }, n: 2 }, { v: { tag: "empty" }, n: 2 }]
+some({ v: { tag: "full", v: 127 }, n: 1 })
+some({ v: { tag: "empty" }, n: 2 })
+some({ v: { tag: "empty" }, n: 2 })
+none
+some({ v: { tag: "empty" }, n: 2 })
+[{ v: { tag: "full", v: 127 }, n: 1 }, { v: { tag: "full", v: 127 }, n: 1 }, { v: { tag: "full", v: 127 }, n: 1 }]
+20000
+{ v: { tag: "empty" }, n: 2 }
+{ v: { tag: "empty" }, n: 2 }
+2000
+[{ v: { tag: "empty" }, n: 2 }, { v: { tag: "full", v: 127 }, n: 1 }, { v: { tag: "empty" }, n: 2 }]
+[{ v: { tag: "empty" }, n: 2 }, { v: { tag: "empty" }, n: 2 }]

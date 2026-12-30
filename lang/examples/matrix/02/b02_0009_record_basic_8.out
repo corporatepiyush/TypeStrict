@@ -1,0 +1,9 @@
+{ id: 541, name: "é😀", on: true, score: -0.5 }
+541
+é😀
+{ id: 542, name: "é😀", on: true, score: -0.5 }
+{ id: 541, name: "z", on: false, score: -0.5 }
+true
+false
+true
+{ id: 541, name: "é😀", on: true, score: -0.5 }

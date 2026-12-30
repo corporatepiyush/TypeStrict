@@ -1,0 +1,27 @@
+const x: Integer<"i16"> = 5752;
+export const main: Main = Do(function* () {
+  yield* print(x.show());
+  yield* print(show(x));
+  yield* print(`${x}`);
+  yield* print(show(x.toByte()));
+  yield* print(show(x.toU16()));
+  yield* print(show(x.toU32()));
+  yield* print(show(x.toU64()));
+  yield* print(show(x.toI8()));
+  yield* print(x.toI16());
+  yield* print(x.toI32());
+  yield* print(x.toInt());
+  yield* print(x.widen());
+  yield* print(x.toByteWrapping());
+  yield* print(x.toU16Wrapping());
+  yield* print(x.toU32Wrapping());
+  yield* print(x.toU64Wrapping());
+  yield* print(x.toI8Wrapping());
+  yield* print(x.toI16Wrapping());
+  yield* print(x.toI32Wrapping());
+  yield* print(x.toIntWrapping());
+  yield* print(show(x.nonZero()));
+  yield* print(show(x.natural()));
+  yield* print(show(x.positive()));
+  return yield* print(x.toFloat());
+});

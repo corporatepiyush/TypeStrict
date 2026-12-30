@@ -1,0 +1,21 @@
+const keep = (v: Result<boolean, string>): Result<boolean, string> => v;
+const all = Do(function* () {
+  const a = keep(err<string, boolean>("日本"));
+  const b = keep(err<string, boolean>("日本"));
+  const c = keep(err<string, boolean>("日本"));
+  const dk = dict<Result<boolean, string>, Int>(derive<Result<boolean, string>>()).set(a, 1).set(b, 2).set(c, 3);
+  yield* print(show(list<Result<boolean, string>>(a, b, c)));
+  yield* print(show(dk));
+  yield* print(dk.size());
+  yield* print(show(dk.get(a)));
+  yield* print(show(dk.keys()));
+  yield* print(show(dk.remove(a).keys()));
+  yield* print(show(dk.firstKey()));
+  yield* print(show(dk.lastKey()));
+  yield* print(show(dk.floorKey(b)));
+  yield* print(show(dk.ceilingKey(c)));
+  yield* print(show(dk.keysBetween(a, a)));
+  yield* print(show(dk.fold(list<Result<boolean, string>>(), (acc, key, _v) => acc.concat(list<Result<boolean, string>>(key)))));
+  return yield* print(dk.fold(0, (t, _k, v) => t * 10 + v));
+});
+export const main: Main = all;

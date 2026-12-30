@@ -1,0 +1,28 @@
+type P = { name: string; age: Int; score: number };
+const cmpInt = (a: Int, b: Int): Ordering => a < b ? { tag: "less" } : a > b ? { tag: "greater" } : { tag: "equal" };
+const cmpText = (a: string, b: string): Ordering => a < b ? { tag: "less" } : a > b ? { tag: "greater" } : { tag: "equal" };
+const byAge: Ord<P> = { equals: (a, b) => a.age === b.age, compare: (a, b) => cmpInt(a.age, b.age) };
+const byName: Ord<P> = { equals: (a, b) => a.name === b.name, compare: (a, b) => cmpText(a.name, b.name) };
+const desc = <T>(o: Ord<T>): Ord<T> => ({ equals: o.equals, compare: (a, b) => o.compare(b, a) });
+const then = <T>(x: Ord<T>, y: Ord<T>): Ord<T> => ({ equals: (a, b) => x.equals(a, b) && y.equals(a, b), compare: (a, b) => match(x.compare(a, b), { less: (o): Ordering => o, greater: (o) => o, equal: () => y.compare(a, b) }) });
+const data = derive<P>();
+export const main: Main = Do(function* () {
+const xs = list<P>({ name: "bo", age: 3, score: 2.0 });
+const a0: P = { name: "n", age: 1, score: 0.5 };
+  yield* print(show(xs.sortBy(byAge)));
+  yield* print(show(xs.sortBy(byName)));
+  yield* print(show(xs.sortBy(desc(byAge))));
+  yield* print(show(xs.sortBy(then(byAge, byName))));
+  yield* print(show(xs.sortBy(data)));
+  yield* print(show(xs.sorted()));
+  yield* print(show(xs.unique(byAge)));
+  yield* print(show(xs.unique()));
+  yield* print(show(xs.nonEmpty().map((l) => l.max(byAge))));
+  yield* print(show(xs.nonEmpty().map((l) => l.min(byName))));
+  yield* print(show(xs.groupBy((v) => v.name).keys()));
+  yield* print(show(xs.groupBy((v) => v.age, desc(intOrd)).keys()));
+  yield* print(show(xs.groupBy((v) => v.age).get(2).map((l) => l.len())));
+  yield* print(data.show(data.compare(a0, a0).tag === "equal" ? a0 : a0) === show(a0));
+  yield* print(data.equals(a0, a0));
+  return yield* print(show(xs));
+});

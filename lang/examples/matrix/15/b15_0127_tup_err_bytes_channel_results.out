@@ -1,0 +1,21 @@
+[[err(bytes(39)), 0], [err(bytes(7461620921)), 0], [err(bytes(39)), 0]]
+some([err(bytes(39)), 0])
+some([err(bytes(7461620921)), 0])
+some([err(bytes(39)), 0])
+none
+some([err(bytes(7461620921)), 0])
+ok([[err(bytes(39)), 0], [err(bytes(7461620921)), 0]])
+err([err(bytes(39)), 0])
+some([[err(bytes(39)), 0], [err(bytes(39)), 0]])
+none
+ok([[err(bytes(39)), 0], [err(bytes(7461620921)), 0]])
+err("e1")
+[[err(bytes(39)), 0], [err(bytes(39)), 0]]
+ok({ p: [err(bytes(39)), 0], q: [err(bytes(7461620921)), 0] })
+err(["bad", "worse"])
+err([[err(bytes(7461620921)), 0], [err(bytes(39)), 0]])
+ok(1)
+err([[err(bytes(39)), 0]])
+[[err(bytes(39)), 0], [err(bytes(39)), 0]]
+[err(bytes(7461620921)), 0]
+some([err(bytes(39)), 0])

@@ -1,0 +1,16 @@
+[true, false, true]
+ok([true, false])
+err(true)
+some([true, true])
+none
+ok([true, false])
+err("e1")
+[true, true]
+ok({ p: true, q: false })
+err(["bad", "worse"])
+err([false, true])
+ok(1)
+err([true])
+[true, true]
+false
+some(true)

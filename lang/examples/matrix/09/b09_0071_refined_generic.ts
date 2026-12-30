@@ -1,0 +1,20 @@
+const even = newtype<Int, "Even">("Even", (n) => n % 2 === 0);
+const mkEven = (n: Int): Refined<Int, "Even"> => match(even.parse(n), { some: (s) => s.value, none: () => mkEven(n + 1) });
+const keep = (v: Refined<Int, "Even">): Refined<Int, "Even"> => v;
+const pick = <A>(first: boolean, x: A, y: A): A => first ? x : y;
+const pair = <A>(x: A, y: A): List<A> => list(x, y);
+const apply = <A, B>(f: (x: A) => B, x: A): B => f(x);
+const twice = <A>(f: (x: A) => A, x: A): A => f(f(x));
+const all = Do(function* () {
+  const a = keep(mkEven(-2));
+  const b = keep(mkEven(4));
+  const c = keep(mkEven(8));
+  yield* print(show(list<Refined<Int, "Even">>(a, b, c)));
+  yield* print(show(pick<Refined<Int, "Even">>(true, a, b)));
+  yield* print(show(pick<Refined<Int, "Even">>(false, a, b)));
+  yield* print(show(pair<Refined<Int, "Even">>(b, c)));
+  yield* print(show(apply<Refined<Int, "Even">, List<Refined<Int, "Even">>>((x) => list<Refined<Int, "Even">>(x, x), a)));
+  yield* print(show(twice<Refined<Int, "Even">>((x) => x, c)));
+  return yield* print(show(pair<Refined<Int, "Even">>(a, b).map((x) => pick<Refined<Int, "Even">>(true, x, c))));
+});
+export const main: Main = all;

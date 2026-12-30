@@ -1,0 +1,7 @@
+[some({ n: 2, s: "back\\slash" }), some({ n: -3, s: "bee" }), some({ n: -3, s: "back\\slash" })]
+{"n":2,"s":"back\\slash"}
+[{"n":2,"s":"back\\slash"},{"n":-3,"s":"bee"},{"n":-3,"s":"back\\slash"}]
+ok(some({ n: 2, s: "back\\slash" }))
+ok([some({ n: 2, s: "back\\slash" }), some({ n: -3, s: "bee" }), some({ n: -3, s: "back\\slash" })])
+true
+syntax

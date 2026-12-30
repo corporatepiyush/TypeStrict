@@ -1,0 +1,7 @@
+2330
+["s0", "s6", "s7", "s3", "s4", "s5", "s1", "s2"]
+["food", "tool", "toy"]
+{"food": 29, "tool": 20, "toy": 41}
+[{ sku: "s0", cat: "food", qty: 19, price: 46 }, { sku: "s1", cat: "toy", qty: 6, price: 14 }, { sku: "s2", cat: "food", qty: 12, price: 25 }, { sku: "s3", cat: "food", qty: 8, price: 26 }, { sku: "s4", cat: "toy", qty: 6, price: 31 }, { sku: "s5", cat: "toy", qty: 17, price: 8 }, { sku: "s6", cat: "toy", qty: 12, price: 41 }, { sku: "s7", cat: "tool", qty: 20, price: 15 }]
+none true 4
+some(46) some(2)

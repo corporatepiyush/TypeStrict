@@ -1,0 +1,29 @@
+[{13: { tag: "full", v: -3 }}, {}, {-3: { tag: "empty" }, 0: { tag: "full", v: "a" }, 3: { tag: "full", v: -1 }}]
+[{}, {13: { tag: "full", v: -3 }}]
+err({})
+{-3: { tag: "empty" }, 0: { tag: "full", v: "a" }, 3: { tag: "full", v: -1 }}
+err([{13: { tag: "full", v: -3 }}, {13: { tag: "full", v: -3 }}])
+ok({})
+5
+err({13: { tag: "full", v: -3 }})
+[{-3: { tag: "empty" }, 0: { tag: "full", v: "a" }, 3: { tag: "full", v: -1 }}, {}, {13: { tag: "full", v: -3 }}]
+some({})
+none
+[{-3: { tag: "empty" }, 0: { tag: "full", v: "a" }, 3: { tag: "full", v: -1 }}, {}, {-3: { tag: "empty" }, 0: { tag: "full", v: "a" }, 3: { tag: "full", v: -1 }}]
+[{13: { tag: "full", v: -3 }}, {-3: { tag: "empty" }, 0: { tag: "full", v: "a" }, 3: { tag: "full", v: -1 }}]
+[{13: { tag: "full", v: -3 }}, {}, {-3: { tag: "empty" }, 0: { tag: "full", v: "a" }, 3: { tag: "full", v: -1 }}, {13: { tag: "full", v: -3 }}]
+[{-3: { tag: "empty" }, 0: { tag: "full", v: "a" }, 3: { tag: "full", v: -1 }}, {}, {13: { tag: "full", v: -3 }}]
+[{13: { tag: "full", v: -3 }}, {13: { tag: "full", v: -3 }}, {-3: { tag: "empty" }, 0: { tag: "full", v: "a" }, 3: { tag: "full", v: -1 }}]
+[[{13: { tag: "full", v: -3 }}, {}], [{-3: { tag: "empty" }, 0: { tag: "full", v: "a" }, 3: { tag: "full", v: -1 }}]]
+[{ first: {13: { tag: "full", v: -3 }}, second: 1 }, { first: {}, second: 2 }]
+[{13: { tag: "full", v: -3 }}, {}, {-3: { tag: "empty" }, 0: { tag: "full", v: "a" }, 3: { tag: "full", v: -1 }}]
+6
+[{-3: { tag: "empty" }, 0: { tag: "full", v: "a" }, 3: { tag: "full", v: -1 }}, {}, {13: { tag: "full", v: -3 }}]
+some({13: { tag: "full", v: -3 }})
+some({-3: { tag: "empty" }, 0: { tag: "full", v: "a" }, 3: { tag: "full", v: -1 }})
+[{}]
+[{13: { tag: "full", v: -3 }}, {}]
+[{13: { tag: "full", v: -3 }}, {}, {-3: { tag: "empty" }, 0: { tag: "full", v: "a" }, 3: { tag: "full", v: -1 }}]
+[{13: { tag: "full", v: -3 }}, {}, {-3: { tag: "empty" }, 0: { tag: "full", v: "a" }, 3: { tag: "full", v: -1 }}]
+{ tag: "cons", head: {13: { tag: "full", v: -3 }}, tail: [{}, {-3: { tag: "empty" }, 0: { tag: "full", v: "a" }, 3: { tag: "full", v: -1 }}] }
+{13: { tag: "full", v: -3 }}

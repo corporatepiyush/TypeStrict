@@ -1,0 +1,20 @@
+const held_ = <T>(x: T): T => x;
+type Box<T> = { v: T; n: Int };
+const even = newtype<Int, "Even">("Even", (n) => n % 2 === 0);
+const mkEven = (n: Int): Refined<Int, "Even"> => match(even.parse(n), { some: (s) => s.value, none: () => mkEven(n + 1) });
+const keep = (v: Box<Refined<Int, "Even">>): Box<Refined<Int, "Even">> => v;
+const all = Do(function* () {
+  const a = keep({ v: mkEven(-2), n: 0 });
+  const b = keep({ v: mkEven(8), n: 3 });
+  const c = keep({ v: mkEven(2), n: 3 });
+  yield* print(show(list<Box<Refined<Int, "Even">>>(a, b, c)));
+  yield* print(a === b);
+  yield* print(a !== b);
+  yield* print(a === a);
+  yield* print(a === keep({ v: mkEven(-2), n: 0 }));
+  yield* print(list<Box<Refined<Int, "Even">>>(a, b) === list<Box<Refined<Int, "Even">>>(a, c));
+  yield* print(some<Box<Refined<Int, "Even">>>(a) === some<Box<Refined<Int, "Even">>>(b));
+  yield* print(some<Box<Refined<Int, "Even">>>(c) === none<Box<Refined<Int, "Even">>>());
+  return yield* print(held_({ p: a, q: b }) === held_({ p: a, q: c }));
+});
+export const main: Main = all;

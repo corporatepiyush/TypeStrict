@@ -1,0 +1,8 @@
+[ok(9), ok(8), err(unit)]
+[ok(9), ok(8), err(unit)]
+[[ok(9)], [ok(8)], [err(unit)]]
+[ok(9), ok(8), err(unit)]
+ok(8)
+some(err(unit))
+none
+[ok(9), ok(8), err(unit)]

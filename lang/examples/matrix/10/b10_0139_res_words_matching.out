@@ -1,0 +1,10 @@
+[err("{}"), ok("aa"), ok("aa")]
+[err("{}"), ok("aa"), ok("aa")]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: err("{}") }
+false
+["right", "left"]
+err("{}")
+ok("aa")
+ok("aa")
+err("{}")

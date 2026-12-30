@@ -1,0 +1,7 @@
+[bytes(7b7d), bytes(e697a5e69cac), bytes(3130)]
+[bytes(7b7d), bytes(e697a5e69cac), bytes(3130)]
+[[bytes(3130)], [bytes(e697a5e69cac)]]
+{ first: bytes(7b7d), second: bytes(e697a5e69cac) }
+{ u: bytes(3130), w: 1 }
+[bytes(7b7d), bytes(e697a5e69cac)]
+some(bytes(3130))

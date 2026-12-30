@@ -1,0 +1,7 @@
+[ok(8), err({ n: 2, s: "" }), err({ n: 0, s: "é😀" })]
+[ok(8), err({ n: 2, s: "" }), err({ n: 0, s: "é😀" })]
+[[err({ n: 0, s: "é😀" })], [err({ n: 2, s: "" })]]
+{ first: ok(8), second: err({ n: 2, s: "" }) }
+{ u: err({ n: 0, s: "é😀" }), w: 1 }
+[ok(8), err({ n: 2, s: "" })]
+some(err({ n: 0, s: "é😀" }))

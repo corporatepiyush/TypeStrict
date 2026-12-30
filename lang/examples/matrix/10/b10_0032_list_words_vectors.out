@@ -1,0 +1,8 @@
+[["zz", "zz", "mm"], ["mm", "aa", "zz"], ["mm"]]
+[["zz", "zz", "mm"], ["mm", "aa", "zz"], ["mm"]]
+[[["zz", "zz", "mm"]], [["mm", "aa", "zz"]], [["mm"]]]
+[["zz", "zz", "mm"], ["mm", "aa", "zz"], ["mm"]]
+["mm", "aa", "zz"]
+some(["mm"])
+none
+[["zz", "zz", "mm"], ["mm", "aa", "zz"], ["mm"]]

@@ -1,0 +1,19 @@
+[[], [{ tag: "full", v: -2 }, { tag: "full", v: "bee" }], []]
+[[], [], [], [{ tag: "full", v: -2 }, { tag: "full", v: "bee" }]]
+[[], [], [], [{ tag: "full", v: -2 }, { tag: "full", v: "bee" }]]
+[[], [{ tag: "full", v: -2 }, { tag: "full", v: "bee" }]]
+[[], [{ tag: "full", v: -2 }, { tag: "full", v: "bee" }]]
+[{ tag: "full", v: -2 }, { tag: "full", v: "bee" }]
+[]
+[[], [{ tag: "full", v: -2 }, { tag: "full", v: "bee" }]]
+2
+less
+true
+[{ tag: "full", v: -2 }, { tag: "full", v: "bee" }]
+[[], [{ tag: "full", v: -2 }, { tag: "full", v: "bee" }], []]
+[[[]], [[{ tag: "full", v: -2 }, { tag: "full", v: "bee" }]], [[]]]
+[[], [{ tag: "full", v: -2 }, { tag: "full", v: "bee" }], []]
+[{ tag: "full", v: -2 }, { tag: "full", v: "bee" }]
+some([])
+none
+[[], [{ tag: "full", v: -2 }, { tag: "full", v: "bee" }], []]

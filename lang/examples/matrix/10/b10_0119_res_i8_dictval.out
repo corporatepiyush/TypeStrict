@@ -1,0 +1,9 @@
+[ok(127), ok(8), ok(-128)]
+{1: ok(8), 2: ok(127), 3: ok(-128)}
+some(ok(127))
+none
+{1: ok(8), 3: ok(-128)}
+some(ok(-128))
+[some(ok(8)), some(ok(127)), some(ok(-128))]
+[ok(8), ok(127), ok(-128)]
+true

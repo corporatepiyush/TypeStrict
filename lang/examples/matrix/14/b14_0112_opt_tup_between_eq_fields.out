@@ -1,0 +1,19 @@
+[some([8, 2]), some([8, 0]), none]
+false
+true
+true
+true
+false
+false
+false
+false
+{ v: some([8, 2]), w: [some([8, 0])], t: [none, 1], in_: { q: some([8, 2]) } }
+{ v: none, w: [some([8, 0])], t: [none, 1], in_: { q: some([8, 2]) } }
+{ v: some([8, 2]), w: [some([8, 0]), some([8, 0])], t: [none, 1], in_: { q: some([8, 2]) } }
+{ v: some([8, 2]), w: [some([8, 0])], t: [some([8, 0]), 1], in_: { q: some([8, 2]) } }
+{ v: some([8, 2]), w: [some([8, 0])], t: [none, 1], in_: { q: none } }
+{ v: some([8, 0]), w: [some([8, 0])], t: [none, 1], in_: { q: some([8, 2]) } }
+some([8, 2])
+none
+true
+false

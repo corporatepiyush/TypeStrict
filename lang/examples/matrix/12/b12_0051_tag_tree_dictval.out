@@ -1,0 +1,9 @@
+[{ tag: "full", v: { v: 9, kids: [{ v: 1, kids: [{ v: 8, kids: [] }, { v: 7, kids: [] }] }] } }, { tag: "full", v: { v: 0, kids: [{ v: 0, kids: [{ v: 6, kids: [] }] }, { v: 9, kids: [{ v: 8, kids: [] }] }] } }, { tag: "full", v: { v: 5, kids: [{ v: 0, kids: [{ v: 9, kids: [] }] }, { v: 2, kids: [{ v: 4, kids: [] }] }] } }]
+{1: { tag: "full", v: { v: 0, kids: [{ v: 0, kids: [{ v: 6, kids: [] }] }, { v: 9, kids: [{ v: 8, kids: [] }] }] } }, 2: { tag: "full", v: { v: 9, kids: [{ v: 1, kids: [{ v: 8, kids: [] }, { v: 7, kids: [] }] }] } }, 3: { tag: "full", v: { v: 5, kids: [{ v: 0, kids: [{ v: 9, kids: [] }] }, { v: 2, kids: [{ v: 4, kids: [] }] }] } }}
+some({ tag: "full", v: { v: 9, kids: [{ v: 1, kids: [{ v: 8, kids: [] }, { v: 7, kids: [] }] }] } })
+none
+{1: { tag: "full", v: { v: 0, kids: [{ v: 0, kids: [{ v: 6, kids: [] }] }, { v: 9, kids: [{ v: 8, kids: [] }] }] } }, 3: { tag: "full", v: { v: 5, kids: [{ v: 0, kids: [{ v: 9, kids: [] }] }, { v: 2, kids: [{ v: 4, kids: [] }] }] } }}
+some({ tag: "full", v: { v: 5, kids: [{ v: 0, kids: [{ v: 9, kids: [] }] }, { v: 2, kids: [{ v: 4, kids: [] }] }] } })
+[some({ tag: "full", v: { v: 0, kids: [{ v: 0, kids: [{ v: 6, kids: [] }] }, { v: 9, kids: [{ v: 8, kids: [] }] }] } }), some({ tag: "full", v: { v: 9, kids: [{ v: 1, kids: [{ v: 8, kids: [] }, { v: 7, kids: [] }] }] } }), some({ tag: "full", v: { v: 5, kids: [{ v: 0, kids: [{ v: 9, kids: [] }] }, { v: 2, kids: [{ v: 4, kids: [] }] }] } })]
+[{ tag: "full", v: { v: 0, kids: [{ v: 0, kids: [{ v: 6, kids: [] }] }, { v: 9, kids: [{ v: 8, kids: [] }] }] } }, { tag: "full", v: { v: 9, kids: [{ v: 1, kids: [{ v: 8, kids: [] }, { v: 7, kids: [] }] }] } }, { tag: "full", v: { v: 5, kids: [{ v: 0, kids: [{ v: 9, kids: [] }] }, { v: 2, kids: [{ v: 4, kids: [] }] }] } }]
+true

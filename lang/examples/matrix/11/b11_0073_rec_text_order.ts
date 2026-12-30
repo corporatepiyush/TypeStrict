@@ -1,0 +1,22 @@
+type RcText = { x: string; k: Int };
+const keep = (v: RcText): RcText => v;
+const all = Do(function* () {
+  const a = keep({ x: "back\\slash", k: 1 });
+  const b = keep({ x: "q\"uote", k: 1 });
+  const c = keep({ x: "new\nline", k: 0 });
+  const oxs = list<RcText>(a, b, c, a);
+  const ord = derive<RcText>();
+  yield* print(show(list<RcText>(a, b, c)));
+  yield* print(show(oxs.sortBy(ord)));
+  yield* print(show(oxs.sorted()));
+  yield* print(show(oxs.unique()));
+  yield* print(show(oxs.unique(ord)));
+  yield* print(show(nonEmpty<RcText>(a, b, c).max(ord)));
+  yield* print(show(nonEmpty<RcText>(a, b, c).min(ord)));
+  yield* print(show(oxs.groupBy((v) => v).keys()));
+  yield* print(oxs.groupBy((v) => v).size());
+  yield* print(ord.compare(a, b).tag);
+  yield* print(ord.equals(a, c));
+  return yield* print(ord.show(b));
+});
+export const main: Main = all;

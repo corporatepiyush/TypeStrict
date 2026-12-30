@@ -1,0 +1,5 @@
+[{0: { tag: "num", n: -2 }, 1: { tag: "nil" }, 18: { tag: "num", n: 2 }}, {7: { tag: "num", n: 1 }, 14: { tag: "num", n: -3 }}, {0: { tag: "num", n: -2 }, 1: { tag: "nil" }, 18: { tag: "num", n: 2 }}]
+{0: { tag: "num", n: -2 }, 1: { tag: "nil" }, 18: { tag: "num", n: 2 }}
+[{0: { tag: "num", n: -2 }, 1: { tag: "nil" }, 18: { tag: "num", n: 2 }}, {7: { tag: "num", n: 1 }, 14: { tag: "num", n: -3 }}, {0: { tag: "num", n: -2 }, 1: { tag: "nil" }, 18: { tag: "num", n: 2 }}]
+some({0: { tag: "num", n: -2 }, 1: { tag: "nil" }, 18: { tag: "num", n: 2 }})
+{ one: {7: { tag: "num", n: 1 }, 14: { tag: "num", n: -3 }} }

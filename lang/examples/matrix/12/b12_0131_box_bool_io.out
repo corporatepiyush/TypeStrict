@@ -1,0 +1,8 @@
+[{ v: true, n: 1 }, { v: true, n: 3 }, { v: true, n: 1 }]
+[{ v: true, n: 3 }, { v: true, n: 1 }]
+err({ v: true, n: 3 })
+{ v: true, n: 1 }
+err([{ v: true, n: 1 }, { v: true, n: 1 }])
+ok({ v: true, n: 3 })
+5
+err({ v: true, n: 1 })

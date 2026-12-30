@@ -1,0 +1,8 @@
+[some("aa"), some("aa"), none]
+[some("aa"), some("aa"), some("aa")]
+20000
+none
+some("aa")
+2000
+[some("aa"), some("aa"), some("aa")]
+[none, none]

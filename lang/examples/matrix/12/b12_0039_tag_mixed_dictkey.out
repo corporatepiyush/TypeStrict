@@ -1,0 +1,13 @@
+[{ tag: "full", v: "a" }, { tag: "full", v: 0 }, { tag: "empty" }]
+{{ tag: "full", v: 0 }: 2, { tag: "full", v: "a" }: 1, { tag: "empty" }: 3}
+3
+some(1)
+[{ tag: "full", v: 0 }, { tag: "full", v: "a" }, { tag: "empty" }]
+[{ tag: "full", v: 0 }, { tag: "empty" }]
+some({ tag: "full", v: 0 })
+some({ tag: "empty" })
+some({ tag: "full", v: 0 })
+some({ tag: "empty" })
+[{ tag: "full", v: "a" }]
+[{ tag: "full", v: 0 }, { tag: "full", v: "a" }, { tag: "empty" }]
+213

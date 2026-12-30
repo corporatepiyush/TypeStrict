@@ -1,0 +1,5 @@
+[ok(0), ok(1), ok(0)]
+ok(0)
+[ok(0), ok(1), ok(0)]
+some(ok(0))
+{ one: ok(1) }

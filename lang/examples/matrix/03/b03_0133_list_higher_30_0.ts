@@ -1,0 +1,24 @@
+export const main: Main = Do(function* () {
+const xs = list<Int>(10, 12, 18, -16, -2, -9, 16, 9, -3, -7, -17, 0, 4, -17, 9, -4, -2, -11, -3, -9, -17, 15, -20, 12, 7, 20, -18, 1, 6, 8);
+  yield* print(show(xs.map((x) => x * 2 + -5)));
+  yield* print(show(xs.map((x) => `n${x}`)));
+  yield* print(show(xs.filter((x) => x > -5)));
+  yield* print(show(xs.find((x) => x % 2 === 0)));
+  yield* print(xs.fold(100, (t, x) => t - x));
+  yield* print(xs.fold("", (t, x) => `${t}${x};`));
+  yield* print(xs.all((x) => x > -5));
+  yield* print(xs.any((x) => x > -5));
+  yield* print(xs.count((x) => x > -5));
+  yield* print(show(xs.takeWhile((x) => x > -5)));
+  yield* print(show(xs.partition((x) => x > -5)));
+  yield* print(show(xs.flatMap((x) => list(x, -x))));
+  yield* print(show(xs.flatMap((x) => x > -5 ? list(x) : list<Int>())));
+  yield* print(show(xs.groupBy((x) => x % 2)));
+  yield* print(show(xs.enumerate()));
+  yield* print(show(xs.enumerate().filter((e) => e.index % 2 === 0).map((e) => e.item)));
+  yield* print(show(xs.chunk(2)));
+  yield* print(show(xs.zip(xs.drop(1))));
+  yield* print(show(xs.zipWith(xs.reverse(), (a, b) => a - b)));
+  yield* print(show(xs.zipWith(list("a", "b"), (a, b) => `${a}${b}`)));
+  return yield* print(show(xs));
+});

@@ -1,0 +1,18 @@
+[{ tag: "full", v: {-5: false, 12: false, 17: false} }, { tag: "empty" }, { tag: "full", v: {5: false, 12: true} }]
+[{ tag: "full", v: {-5: false, 12: false, 17: false} }, { tag: "empty" }, { tag: "full", v: {5: false, 12: true} }]
+[[{ tag: "full", v: {-5: false, 12: false, 17: false} }], [{ tag: "empty" }], [{ tag: "full", v: {5: false, 12: true} }]]
+[{ tag: "empty" }]
+[[{ tag: "full", v: {-5: false, 12: false, 17: false} }], [{ tag: "full", v: {-5: false, 12: false, 17: false} }, { tag: "empty" }], [{ tag: "full", v: {-5: false, 12: false, 17: false} }, { tag: "empty" }, { tag: "full", v: {5: false, 12: true} }]]
+[{ tag: "full", v: {-5: false, 12: false, 17: false} }, { tag: "empty" }, { tag: "full", v: {5: false, 12: true} }]
+[{ tag: "full", v: {-5: false, 12: false, 17: false} }, { tag: "full", v: {-5: false, 12: false, 17: false} }]
+[{ tag: "full", v: {-5: false, 12: false, 17: false} }, { tag: "empty" }, { tag: "full", v: {5: false, 12: true} }, { tag: "full", v: {-5: false, 12: false, 17: false} }]
+some({ tag: "full", v: {-5: false, 12: false, 17: false} })
+[{ tag: "full", v: {5: false, 12: true} }, { tag: "empty" }, { tag: "full", v: {-5: false, 12: false, 17: false} }]
+[]
+[{ tag: "empty" }, { tag: "empty" }]
+{ tag: "full", v: {-5: false, 12: false, 17: false} }
+{ tag: "empty" }
+[{ tag: "empty" }, { tag: "full", v: {5: false, 12: true} }]
+[{ tag: "full", v: {-5: false, 12: false, 17: false} }, { tag: "full", v: {-5: false, 12: false, 17: false} }]
+{ tag: "full", v: {5: false, 12: true} }
+[{ tag: "full", v: {-5: false, 12: false, 17: false} }, { tag: "empty" }]

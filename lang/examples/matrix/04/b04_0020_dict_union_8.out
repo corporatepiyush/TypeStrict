@@ -1,0 +1,25 @@
+{{ tag: "z", n: 0 }: 3, { tag: "z", n: 1 }: 1, { tag: "z", n: 2 }: 5, { tag: "z", n: 4 }: 6, { tag: "a" }: 7}
+5
+[{ tag: "z", n: 0 }, { tag: "z", n: 1 }, { tag: "z", n: 2 }, { tag: "z", n: 4 }, { tag: "a" }]
+some({ tag: "z", n: 0 })
+some({ tag: "a" })
+some(5)
+some({ tag: "z", n: 2 })
+some({ tag: "z", n: 2 })
+{{ tag: "z", n: 0 }: 3, { tag: "z", n: 1 }: 1, { tag: "z", n: 4 }: 6, { tag: "a" }: 7}
+{{ tag: "z", n: 0 }: 3, { tag: "z", n: 1 }: 1, { tag: "z", n: 2 }: -1, { tag: "z", n: 4 }: 6, { tag: "a" }: 7}
+some(1)
+some({ tag: "z", n: 1 })
+some({ tag: "z", n: 1 })
+{{ tag: "z", n: 0 }: 3, { tag: "z", n: 2 }: 5, { tag: "z", n: 4 }: 6, { tag: "a" }: 7}
+{{ tag: "z", n: 0 }: 3, { tag: "z", n: 1 }: -1, { tag: "z", n: 2 }: 5, { tag: "z", n: 4 }: 6, { tag: "a" }: 7}
+some(5)
+some({ tag: "z", n: 2 })
+some({ tag: "z", n: 2 })
+{{ tag: "z", n: 0 }: 3, { tag: "z", n: 1 }: 1, { tag: "z", n: 4 }: 6, { tag: "a" }: 7}
+{{ tag: "z", n: 0 }: 3, { tag: "z", n: 1 }: 1, { tag: "z", n: 2 }: -1, { tag: "z", n: 4 }: 6, { tag: "a" }: 7}
+[]
+24647
+"{ tag: \"z\", n: 0 }:3;{ tag: \"z\", n: 1 }:1;{ tag: \"z\", n: 2 }:5;{ tag: \"z\", n: 4 }:6;{ tag: \"a\" }:7;"
+true
+{{ tag: "z", n: 0 }: 3, { tag: "z", n: 1 }: 1, { tag: "z", n: 2 }: 5, { tag: "z", n: 4 }: 6, { tag: "a" }: 7}

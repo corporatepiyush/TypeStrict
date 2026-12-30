@@ -1,0 +1,26 @@
+const keep = (v: Option<Dict<Int, Unit>>): Option<Dict<Int, Unit>> => v;
+const rep = (n: Int, x: Option<Dict<Int, Unit>>, acc: List<Option<Dict<Int, Unit>>>): List<Option<Dict<Int, Unit>>> => n === 0 ? acc : rep(n - 1, x, acc.append(x));
+const last_ = (l: List<Option<Dict<Int, Unit>>>, d: Option<Dict<Int, Unit>>): Option<Dict<Int, Unit>> => match(view(l), { nil: () => d, cons: (c) => last_(c.tail, c.head) });
+const all = Do(function* () {
+  const a = keep(some<Dict<Int, Unit>>(dict<Int, Unit>().set(18, unit).set(12, unit).set(3, unit)));
+  const b = keep(some<Dict<Int, Unit>>(dict<Int, Unit>().set(16, unit)));
+  const c = keep(some<Dict<Int, Unit>>(dict<Int, Unit>().set(18, unit).set(12, unit).set(3, unit)));
+  const dv = dict<Int, Option<Dict<Int, Unit>>>().set(2, a).set(1, b).set(3, c);
+  yield* print(show(list<Option<Dict<Int, Unit>>>(a, b, c)));
+  yield* print(show(rep(3, a, list<Option<Dict<Int, Unit>>>())));
+  yield* print(rep(20000, b, list<Option<Dict<Int, Unit>>>()).len());
+  yield* print(show(last_(list<Option<Dict<Int, Unit>>>(a, b, c), a)));
+  yield* print(show(last_(list<Option<Dict<Int, Unit>>>(), b)));
+  yield* print(show(rep(2000, c, list<Option<Dict<Int, Unit>>>()).filter((v) => v === c).len()));
+  yield* print(show(generate(3, (i) => i === 1 ? keep(a) : keep(b))));
+  yield* print(show(filled(2, c)));
+  yield* print(show(dv));
+  yield* print(show(dv.get(2)));
+  yield* print(show(dv.get(9)));
+  yield* print(show(dv.remove(2)));
+  yield* print(show(dv.set(2, c).get(2)));
+  yield* print(show(dv.keys().map((n) => dv.get(n))));
+  yield* print(show(dv.fold(list<Option<Dict<Int, Unit>>>(), (acc, _n, v) => acc.concat(list<Option<Dict<Int, Unit>>>(v)))));
+  return yield* print(dv === dict<Int, Option<Dict<Int, Unit>>>().set(1, b).set(2, a).set(3, c));
+});
+export const main: Main = all;

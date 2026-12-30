@@ -1,0 +1,6 @@
+[ok({ tag: "str", s: "a" }), ok({ tag: "nil" }), ok({ tag: "nil" })]
+ok({ tag: "str", s: "a" })
+ok({ tag: "nil" })
+ok({ tag: "nil" })
+[ok({ tag: "nil" }), ok({ tag: "str", s: "a" })]
+some(ok({ tag: "str", s: "a" }))

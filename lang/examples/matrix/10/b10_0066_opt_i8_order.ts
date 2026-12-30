@@ -1,0 +1,21 @@
+const keep = (v: Option<Integer<"i8">>): Option<Integer<"i8">> => v;
+const all = Do(function* () {
+  const a = keep(some<Integer<"i8">>(-1));
+  const b = keep(none<Integer<"i8">>());
+  const c = keep(some<Integer<"i8">>(-1));
+  const oxs = list<Option<Integer<"i8">>>(a, b, c, a);
+  const ord = derive<Option<Integer<"i8">>>();
+  yield* print(show(list<Option<Integer<"i8">>>(a, b, c)));
+  yield* print(show(oxs.sortBy(ord)));
+  yield* print(show(oxs.sorted()));
+  yield* print(show(oxs.unique()));
+  yield* print(show(oxs.unique(ord)));
+  yield* print(show(nonEmpty<Option<Integer<"i8">>>(a, b, c).max(ord)));
+  yield* print(show(nonEmpty<Option<Integer<"i8">>>(a, b, c).min(ord)));
+  yield* print(show(oxs.groupBy((v) => v).keys()));
+  yield* print(oxs.groupBy((v) => v).size());
+  yield* print(ord.compare(a, b).tag);
+  yield* print(ord.equals(a, c));
+  return yield* print(ord.show(b));
+});
+export const main: Main = all;

@@ -1,0 +1,7 @@
+[[-3, "q\"uote", 0], ["é😀", 3, "new\nline"], [-1, "new\nline", 2]]
+[[-3, "q\"uote", 0], ["é😀", 3, "new\nline"], [-1, "new\nline", 2]]
+[[[-1, "new\nline", 2]], [["é😀", 3, "new\nline"]]]
+{ first: [-3, "q\"uote", 0], second: ["é😀", 3, "new\nline"] }
+{ u: [-1, "new\nline", 2], w: 1 }
+[[-3, "q\"uote", 0], ["é😀", 3, "new\nline"]]
+some([-1, "new\nline", 2])

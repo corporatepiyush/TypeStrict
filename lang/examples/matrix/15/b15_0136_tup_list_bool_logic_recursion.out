@@ -1,0 +1,12 @@
+[[[false, false], 1], [[true, false, false], 2], [[], 1]]
+ok([[[false, false], 1]])
+ok([[[false, false], 1], [[true, false, false], 2]])
+ok([])
+ok([[[true, false, false], 2]])
+[[[false, false], 1], [[false, false], 1], [[false, false], 1]]
+20000
+[[], 1]
+[[true, false, false], 2]
+2000
+[[[true, false, false], 2], [[false, false], 1], [[true, false, false], 2]]
+[[[], 1], [[], 1]]

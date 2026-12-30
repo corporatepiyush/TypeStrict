@@ -1,0 +1,9 @@
+ok({ f0: 9223372036854775807 })
+ok({ f0: 9223372036854775807 })
+{"f0":9223372036854775807}
+err({ tag: "syntax" })
+err({ tag: "wrongType", field: "" })
+err({ tag: "syntax" })
+err({ tag: "missing", field: "f0" })
+err({ tag: "unexpected", field: "zz" })
+err({ tag: "wrongType", field: "f0" })

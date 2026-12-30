@@ -1,0 +1,7 @@
+err({ tag: "missing", field: "a.b" })
+err({ tag: "wrongType", field: "a.b" })
+err({ tag: "unexpected", field: "a.z" })
+err({ tag: "duplicate", field: "a.b" })
+err({ tag: "wrongType", field: "a.c[1]" })
+err({ tag: "wrongType", field: "d[1].b" })
+err({ tag: "wrongType", field: "a" })

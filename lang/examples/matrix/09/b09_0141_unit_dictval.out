@@ -1,0 +1,9 @@
+[unit, unit, unit]
+{1: unit, 2: unit, 3: unit}
+some(unit)
+none
+{1: unit, 3: unit}
+some(unit)
+[some(unit), some(unit), some(unit)]
+[unit, unit, unit]
+true

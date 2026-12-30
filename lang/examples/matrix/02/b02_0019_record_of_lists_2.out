@@ -1,0 +1,8 @@
+{ items: [4, 0], tags: [], pos: [0, 4] }
+{ items: [4, 0, 9], tags: [], pos: [0, 4] }
+{ items: [4, 0], tags: [], pos: [0, 77] }
+{ items: [4, 0], tags: [], pos: [-1, 4] }
+{ items: [4, 0], tags: ["t"], pos: [0, 4] }
+2
+true
+[0, 4]

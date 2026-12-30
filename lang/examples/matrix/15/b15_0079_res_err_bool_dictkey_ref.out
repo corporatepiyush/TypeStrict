@@ -1,0 +1,18 @@
+[err("{}"), err("{}"), ok(ok(4))]
+{err("{}"): 2, ok(ok(4)): 3}
+2
+some(2)
+[err("{}"), ok(ok(4))]
+[ok(ok(4))]
+some(err("{}"))
+some(ok(ok(4)))
+some(err("{}"))
+some(ok(ok(4)))
+[err("{}")]
+[err("{}"), ok(ok(4))]
+23
+err("{}")
+err("{}")
+ok(ok(4))
+[ok(ok(4)), err("{}")]
+some(err("{}"))

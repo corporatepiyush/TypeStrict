@@ -1,0 +1,7 @@
+[{ x: { tag: "num", n: 2 }, k: 0 }, { x: { tag: "nil" }, k: 1 }, { x: { tag: "str", s: "x y" }, k: 0 }]
+{"k":0,"x":{"n":2,"tag":"num"}}
+[{"k":0,"x":{"n":2,"tag":"num"}},{"k":1,"x":{"tag":"nil"}},{"k":0,"x":{"s":"x y","tag":"str"}}]
+ok({ x: { tag: "num", n: 2 }, k: 0 })
+ok([{ x: { tag: "num", n: 2 }, k: 0 }, { x: { tag: "nil" }, k: 1 }, { x: { tag: "str", s: "x y" }, k: 0 }])
+true
+syntax

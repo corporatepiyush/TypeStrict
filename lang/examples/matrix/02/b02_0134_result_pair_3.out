@@ -1,0 +1,7 @@
+err({ tag: "neg", n: -1 })
+err({ tag: "neg", n: -1 })
+err("neg")
+err({ tag: "neg", n: -1 })
+err([{ tag: "neg", n: -1 }, { tag: "big" }])
+err({ tag: "neg", n: -1 })
+false

@@ -1,0 +1,9 @@
+ok({ f0: "red", f1: 783, f2: true, f3: { x: 7, y: "s" } })
+ok({ f0: "red", f1: 783, f2: true, f3: { x: 7, y: "s" } })
+{"f0":"red","f1":783,"f2":true,"f3":{"x":7,"y":"s"}}
+err({ tag: "syntax" })
+err({ tag: "wrongType", field: "" })
+err({ tag: "syntax" })
+err({ tag: "missing", field: "f2" })
+err({ tag: "unexpected", field: "zz" })
+err({ tag: "wrongType", field: "f2" })

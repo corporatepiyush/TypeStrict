@@ -1,0 +1,21 @@
+const keep = (v: [Int, string]): [Int, string] => v;
+const all = Do(function* () {
+  const a = keep([0, "x y"]);
+  const b = keep([-1, "10"]);
+  const c = keep([-3, ""]);
+  const dk = dict<[Int, string], Int>(derive<[Int, string]>()).set(a, 1).set(b, 2).set(c, 3);
+  yield* print(show(list<[Int, string]>(a, b, c)));
+  yield* print(show(dk));
+  yield* print(dk.size());
+  yield* print(show(dk.get(a)));
+  yield* print(show(dk.keys()));
+  yield* print(show(dk.remove(a).keys()));
+  yield* print(show(dk.firstKey()));
+  yield* print(show(dk.lastKey()));
+  yield* print(show(dk.floorKey(b)));
+  yield* print(show(dk.ceilingKey(c)));
+  yield* print(show(dk.keysBetween(a, a)));
+  yield* print(show(dk.fold(list<[Int, string]>(), (acc, key, _v) => acc.concat(list<[Int, string]>(key)))));
+  return yield* print(dk.fold(0, (t, _k, v) => t * 10 + v));
+});
+export const main: Main = all;

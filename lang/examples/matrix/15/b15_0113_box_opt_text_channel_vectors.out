@@ -1,0 +1,13 @@
+[{ v: none, n: 1 }, { v: none, n: 1 }, { v: some("9"), n: 0 }]
+some({ v: none, n: 1 })
+some({ v: none, n: 1 })
+some({ v: some("9"), n: 0 })
+none
+some({ v: none, n: 1 })
+[{ v: none, n: 1 }, { v: none, n: 1 }, { v: some("9"), n: 0 }]
+[[{ v: none, n: 1 }], [{ v: none, n: 1 }], [{ v: some("9"), n: 0 }]]
+[{ v: none, n: 1 }, { v: none, n: 1 }, { v: some("9"), n: 0 }]
+{ v: none, n: 1 }
+some({ v: some("9"), n: 0 })
+none
+[{ v: none, n: 1 }, { v: none, n: 1 }, { v: some("9"), n: 0 }]

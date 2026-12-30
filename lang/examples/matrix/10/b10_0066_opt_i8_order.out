@@ -1,0 +1,12 @@
+[some(-1), none, some(-1)]
+[none, some(-1), some(-1), some(-1)]
+[none, some(-1), some(-1), some(-1)]
+[none, some(-1)]
+[none, some(-1)]
+some(-1)
+none
+[none, some(-1)]
+2
+greater
+true
+none

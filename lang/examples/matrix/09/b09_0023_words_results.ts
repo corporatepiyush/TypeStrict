@@ -1,0 +1,28 @@
+type Word = "zz" | "aa" | "mm";
+const keep = (v: Word): Word => v;
+const all = Do(function* () {
+  const a = keep("mm");
+  const b = keep("zz");
+  const c = keep("mm");
+  const q1 = Do(function* () { const x = yield* ok<Word, string>(a); const y = yield* ok<Word, string>(b); return list<Word>(x, y); });
+  const q2 = Do(function* () { const x = yield* ok<Int, Word>(1); const y = yield* err<Word, Int>(c); return x + y; });
+  const q3 = Do(function* () { const x = yield* some<Word>(a); const y = yield* some<Word>(c); return list<Word>(y, x); });
+  const q4 = Do(function* () { const x = yield* some<Word>(a); const y = yield* none<Word>(); return list<Word>(y, x); });
+  yield* print(show(list<Word>(a, b, c)));
+  yield* print(show(q1));
+  yield* print(show(q2));
+  yield* print(show(q3));
+  yield* print(show(q4));
+  yield* print(show(collect(list(ok<Word, string>(a), ok<Word, string>(b)))));
+  yield* print(show(collect(list(ok<Word, string>(a), err<string, Word>("e1"), err<string, Word>("e2")))));
+  yield* print(show(somes(list(some<Word>(a), none<Word>(), some<Word>(c)))));
+  yield* print(show(validate({ p: ok<Word, string>(a), q: ok<Word, string>(b) })));
+  yield* print(show(validate({ p: ok<Word, string>(a), q: err<string, Word>("bad"), r: err<string, Int>("worse") })));
+  yield* print(show(validate({ p: err<Word, Int>(b), q: err<Word, Int>(c) })));
+  yield* print(show(ok<Word, string>(a).map((v) => list<Word>(v)).andThen((l) => ok<Int, string>(l.len()))));
+  yield* print(show(err<Word, Int>(a).mapError((e) => list<Word>(e))));
+  yield* print(show(some<Word>(a).map((v) => list<Word>(v, v)).orElse(list<Word>())));
+  yield* print(show(none<Word>().orElse(b)));
+  return yield* print(show(some<Word>(c).andThen((v) => some<Word>(v))));
+});
+export const main: Main = all;

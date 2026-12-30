@@ -1,0 +1,6 @@
+8
+((((0 + 3) + -(1)) + (-(-2) * -(-1))) * 2)
+{ tag: "mul", l: { tag: "add", l: { tag: "add", l: { tag: "lit", n: 3 }, r: { tag: "neg", e: { tag: "lit", n: 1 } } }, r: { tag: "mul", l: { tag: "neg", e: { tag: "lit", n: -2 } }, r: { tag: "neg", e: { tag: "lit", n: -1 } } } }, r: { tag: "lit", n: 2 } }
+8
+false
+{ tag: "mul", l: { tag: "add", l: { tag: "add", l: { tag: "add", l: { tag: "lit", n: 0 }, r: { tag: "lit", n: 3 } }, r: { tag: "neg", e: { tag: "lit", n: 1 } } }, r: { tag: "mul", l: { tag: "neg", e: { tag: "lit", n: -2 } }, r: { tag: "neg", e: { tag: "lit", n: -1 } } } }, r: { tag: "lit", n: 2 } }

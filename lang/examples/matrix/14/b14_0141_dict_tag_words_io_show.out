@@ -1,0 +1,12 @@
+[{3: { tag: "empty" }}, {}, {3: { tag: "empty" }}]
+[{}, {3: { tag: "empty" }}]
+err({})
+{3: { tag: "empty" }}
+err([{3: { tag: "empty" }}, {3: { tag: "empty" }}])
+ok({})
+5
+err({3: { tag: "empty" }})
+{3: { tag: "empty" }}
+[{3: { tag: "empty" }}, {}, {3: { tag: "empty" }}]
+some({3: { tag: "empty" }})
+{ one: {} }

@@ -1,0 +1,26 @@
+const held_ = <T>(x: T): T => x;
+const keep = (v: Result<Int, [boolean, Int]>): Result<Int, [boolean, Int]> => v;
+const all = Do(function* () {
+  const a = keep(ok<Int, [boolean, Int]>(1));
+  const b = keep(err<[boolean, Int], Int>([true, 3]));
+  const c = keep(ok<Int, [boolean, Int]>(1));
+  const dv = dict<Int, Result<Int, [boolean, Int]>>().set(2, a).set(1, b).set(3, c);
+  yield* print(show(list<Result<Int, [boolean, Int]>>(a, b, c)));
+  yield* print(a === b);
+  yield* print(a !== b);
+  yield* print(a === a);
+  yield* print(a === keep(ok<Int, [boolean, Int]>(1)));
+  yield* print(list<Result<Int, [boolean, Int]>>(a, b) === list<Result<Int, [boolean, Int]>>(a, c));
+  yield* print(some<Result<Int, [boolean, Int]>>(a) === some<Result<Int, [boolean, Int]>>(b));
+  yield* print(some<Result<Int, [boolean, Int]>>(c) === none<Result<Int, [boolean, Int]>>());
+  yield* print(held_({ p: a, q: b }) === held_({ p: a, q: c }));
+  yield* print(show(dv));
+  yield* print(show(dv.get(2)));
+  yield* print(show(dv.get(9)));
+  yield* print(show(dv.remove(2)));
+  yield* print(show(dv.set(2, c).get(2)));
+  yield* print(show(dv.keys().map((n) => dv.get(n))));
+  yield* print(show(dv.fold(list<Result<Int, [boolean, Int]>>(), (acc, _n, v) => acc.concat(list<Result<Int, [boolean, Int]>>(v)))));
+  return yield* print(dv === dict<Int, Result<Int, [boolean, Int]>>().set(1, b).set(2, a).set(3, c));
+});
+export const main: Main = all;

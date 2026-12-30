@@ -1,0 +1,9 @@
+{0: some("q"), 2: some("q"), 3: none}
+some(some("q"))
+none
+3
+[some(some("q")), some(some("q")), some(none)]
+true
+[{0: some("q"), 2: some("q"), 3: none}, {0: some("q"), 2: some("q"), 3: none}]
+some({0: some("q"), 2: some("q"), 3: none})
+{0: some("q"), 2: some("q"), 3: none}

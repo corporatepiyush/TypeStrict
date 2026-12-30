@@ -1,0 +1,20 @@
+type IntOrText = Int | string;
+type Box<T> = { v: T; n: Int };
+const keep = (v: Box<IntOrText>): Box<IntOrText> => v;
+const pick = <A>(first: boolean, x: A, y: A): A => first ? x : y;
+const pair = <A>(x: A, y: A): List<A> => list(x, y);
+const apply = <A, B>(f: (x: A) => B, x: A): B => f(x);
+const twice = <A>(f: (x: A) => A, x: A): A => f(f(x));
+const all = Do(function* () {
+  const a = keep({ v: 3, n: 1 });
+  const b = keep({ v: 0, n: 2 });
+  const c = keep({ v: -2, n: 0 });
+  yield* print(show(list<Box<IntOrText>>(a, b, c)));
+  yield* print(show(pick<Box<IntOrText>>(true, a, b)));
+  yield* print(show(pick<Box<IntOrText>>(false, a, b)));
+  yield* print(show(pair<Box<IntOrText>>(b, c)));
+  yield* print(show(apply<Box<IntOrText>, List<Box<IntOrText>>>((x) => list<Box<IntOrText>>(x, x), a)));
+  yield* print(show(twice<Box<IntOrText>>((x) => x, c)));
+  return yield* print(show(pair<Box<IntOrText>>(a, b).map((x) => pick<Box<IntOrText>>(true, x, c))));
+});
+export const main: Main = all;

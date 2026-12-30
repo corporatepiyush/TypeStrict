@@ -1,0 +1,10 @@
+some({ u: "a", v: "b" })
+some({ u: "a", v: "b" })
+some({ u: "", v: "" })
+some({ u: "", v: "" })
+none
+some({ u: "a", v: "b" })
+none
+none
+some({ u: "日本", v: "語" })
+some({ u: "日本", v: "語" })

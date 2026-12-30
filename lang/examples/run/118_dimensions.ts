@@ -1,0 +1,10 @@
+import { Quantity, quantity, ratio } from "std/units";
+const d = quantity("m", 100);
+const t = quantity("s", 8);
+const speed: Quantity<{ m: 1; s: -1 }> = d.per(t);
+const back: Quantity<{ m: 1 }> = speed.times(t);
+const area = d.times(d);
+const side: Quantity<{ m: 1 }> = area.per(d);
+const cube: Quantity<{ m: 3 }> = area.times(d);
+const plain = ratio(d.per(side));
+export const main: Main = print(speed.value(), back.add(d).value(), side.value(), cube.value(), plain);

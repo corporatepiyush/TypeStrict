@@ -1,0 +1,6 @@
+[none, some(255), some(128)]
+none
+some(255)
+some(128)
+[some(128), none]
+some(none)

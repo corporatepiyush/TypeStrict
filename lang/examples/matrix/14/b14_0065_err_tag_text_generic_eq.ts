@@ -1,0 +1,28 @@
+const held_ = <T>(x: T): T => x;
+type TgText = { tag: "full"; v: string } | { tag: "empty" };
+const keep = (v: Result<Int, TgText>): Result<Int, TgText> => v;
+const pick = <A>(first: boolean, x: A, y: A): A => first ? x : y;
+const pair = <A>(x: A, y: A): List<A> => list(x, y);
+const apply = <A, B>(f: (x: A) => B, x: A): B => f(x);
+const twice = <A>(f: (x: A) => A, x: A): A => f(f(x));
+const all = Do(function* () {
+  const a = keep(err<TgText, Int>({ tag: "empty" }));
+  const b = keep(err<TgText, Int>({ tag: "full", v: "é😀" }));
+  const c = keep(err<TgText, Int>({ tag: "empty" }));
+  yield* print(show(list<Result<Int, TgText>>(a, b, c)));
+  yield* print(show(pick<Result<Int, TgText>>(true, a, b)));
+  yield* print(show(pick<Result<Int, TgText>>(false, a, b)));
+  yield* print(show(pair<Result<Int, TgText>>(b, c)));
+  yield* print(show(apply<Result<Int, TgText>, List<Result<Int, TgText>>>((x) => list<Result<Int, TgText>>(x, x), a)));
+  yield* print(show(twice<Result<Int, TgText>>((x) => x, c)));
+  yield* print(show(pair<Result<Int, TgText>>(a, b).map((x) => pick<Result<Int, TgText>>(true, x, c))));
+  yield* print(a === b);
+  yield* print(a !== b);
+  yield* print(a === a);
+  yield* print(a === keep(err<TgText, Int>({ tag: "empty" })));
+  yield* print(list<Result<Int, TgText>>(a, b) === list<Result<Int, TgText>>(a, c));
+  yield* print(some<Result<Int, TgText>>(a) === some<Result<Int, TgText>>(b));
+  yield* print(some<Result<Int, TgText>>(c) === none<Result<Int, TgText>>());
+  return yield* print(held_({ p: a, q: b }) === held_({ p: a, q: c }));
+});
+export const main: Main = all;

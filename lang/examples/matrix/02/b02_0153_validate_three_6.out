@@ -1,0 +1,2 @@
+ok({ name: "bo", age: 20, paid: 0.5 })
+bo/20

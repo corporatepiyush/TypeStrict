@@ -1,0 +1,23 @@
+const held_ = <T>(x: T): T => x;
+type Tag = Abstract<string, "Tag">;
+type Hold = { v: Dict<Int, Tag>; w: List<Dict<Int, Tag>>; t: [Dict<Int, Tag>, Int]; in_: { q: Dict<Int, Tag> } };
+const tags = newtype<string, "Tag">("Tag");
+const keep = (v: Dict<Int, Tag>): Dict<Int, Tag> => v;
+const all = Do(function* () {
+  const a = keep(dict<Int, Tag>());
+  const b = keep(dict<Int, Tag>().set(16, tags.wrap("back\\slash")).set(15, tags.wrap("<a&b>")).set(7, tags.wrap("x y")));
+  const c = keep(dict<Int, Tag>().set(9, tags.wrap("tab\t!")));
+  const hold: Hold = { v: a, w: list<Dict<Int, Tag>>(b), t: [c, 1], in_: { q: a } };
+  yield* print(show(list<Dict<Int, Tag>>(a, b, c)));
+  yield* print(show(hold));
+  yield* print(show(field(hold, (h) => h.v).set(c)));
+  yield* print(show(field(hold, (h) => h.w).update((l) => l.concat(l))));
+  yield* print(show(field(hold, (h) => h.t[0]).set(b)));
+  yield* print(show(field(hold, (h) => h.in_.q).update((_) => keep(c))));
+  yield* print(show({ ...hold, v: b }));
+  yield* print(show(hold.in_.q));
+  yield* print(show(hold.t[0]));
+  yield* print(hold === held_({ ...hold, v: a }));
+  return yield* print(hold === held_({ ...hold, v: b }));
+});
+export const main: Main = all;

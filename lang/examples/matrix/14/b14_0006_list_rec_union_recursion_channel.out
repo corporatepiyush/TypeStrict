@@ -1,0 +1,13 @@
+[[{ x: { tag: "num", n: 0 }, k: 3 }, { x: { tag: "num", n: -2 }, k: 0 }], [{ x: { tag: "str", s: "10" }, k: 3 }, { x: { tag: "num", n: -3 }, k: 0 }, { x: { tag: "str", s: "B" }, k: 0 }], [{ x: { tag: "nil" }, k: 0 }, { x: { tag: "str", s: "B" }, k: 3 }, { x: { tag: "num", n: -3 }, k: 0 }]]
+[[{ x: { tag: "num", n: 0 }, k: 3 }, { x: { tag: "num", n: -2 }, k: 0 }], [{ x: { tag: "num", n: 0 }, k: 3 }, { x: { tag: "num", n: -2 }, k: 0 }], [{ x: { tag: "num", n: 0 }, k: 3 }, { x: { tag: "num", n: -2 }, k: 0 }]]
+20000
+[{ x: { tag: "nil" }, k: 0 }, { x: { tag: "str", s: "B" }, k: 3 }, { x: { tag: "num", n: -3 }, k: 0 }]
+[{ x: { tag: "str", s: "10" }, k: 3 }, { x: { tag: "num", n: -3 }, k: 0 }, { x: { tag: "str", s: "B" }, k: 0 }]
+2000
+[[{ x: { tag: "str", s: "10" }, k: 3 }, { x: { tag: "num", n: -3 }, k: 0 }, { x: { tag: "str", s: "B" }, k: 0 }], [{ x: { tag: "num", n: 0 }, k: 3 }, { x: { tag: "num", n: -2 }, k: 0 }], [{ x: { tag: "str", s: "10" }, k: 3 }, { x: { tag: "num", n: -3 }, k: 0 }, { x: { tag: "str", s: "B" }, k: 0 }]]
+[[{ x: { tag: "nil" }, k: 0 }, { x: { tag: "str", s: "B" }, k: 3 }, { x: { tag: "num", n: -3 }, k: 0 }], [{ x: { tag: "nil" }, k: 0 }, { x: { tag: "str", s: "B" }, k: 3 }, { x: { tag: "num", n: -3 }, k: 0 }]]
+some([{ x: { tag: "num", n: 0 }, k: 3 }, { x: { tag: "num", n: -2 }, k: 0 }])
+some([{ x: { tag: "str", s: "10" }, k: 3 }, { x: { tag: "num", n: -3 }, k: 0 }, { x: { tag: "str", s: "B" }, k: 0 }])
+some([{ x: { tag: "nil" }, k: 0 }, { x: { tag: "str", s: "B" }, k: 3 }, { x: { tag: "num", n: -3 }, k: 0 }])
+none
+some([{ x: { tag: "str", s: "10" }, k: 3 }, { x: { tag: "num", n: -3 }, k: 0 }, { x: { tag: "str", s: "B" }, k: 0 }])

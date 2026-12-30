@@ -1,0 +1,5 @@
+[some(false), some(true), some(false)]
+ok([some(false)])
+ok([some(false), some(true)])
+ok([some(false)])
+ok([some(true)])

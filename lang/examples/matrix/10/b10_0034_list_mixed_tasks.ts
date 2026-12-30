@@ -1,0 +1,21 @@
+type IntOrText = Int | string;
+const keep = (v: List<IntOrText>): List<IntOrText> => v;
+const all = Do(function* () {
+  const a = keep(list<IntOrText>(-3, "q\"uote", 0));
+  const b = keep(list<IntOrText>("é😀", 3, "new\nline"));
+  const c = keep(list<IntOrText>(-1, "new\nline", 2));
+  const p1 = yield* parallel(list<List<IntOrText>>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<List<IntOrText>>(c, b), (v) => pure(list<List<IntOrText>>(v)));
+  const p3 = yield* both(pure<List<IntOrText>>(a), pure<List<IntOrText>>(b));
+  const p4 = yield* together({ u: pure<List<IntOrText>>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<List<IntOrText>>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<List<IntOrText>>(x, y); }));
+  const p6 = yield* timeout(5000, pure<List<IntOrText>>(c));
+  yield* print(show(list<List<IntOrText>>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  return yield* print(show(p6));
+});
+export const main: Main = all;

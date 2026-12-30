@@ -1,0 +1,13 @@
+[{ tag: "full", v: { v: [-2, "9"], n: 0 } }, { tag: "empty" }, { tag: "empty" }]
+[{ tag: "empty" }, { tag: "full", v: { v: [-2, "9"], n: 0 } }]
+err({ tag: "empty" })
+{ tag: "empty" }
+err([{ tag: "full", v: { v: [-2, "9"], n: 0 } }, { tag: "full", v: { v: [-2, "9"], n: 0 } }])
+ok({ tag: "empty" })
+5
+err({ tag: "full", v: { v: [-2, "9"], n: 0 } })
+some({ tag: "full", v: { v: [-2, "9"], n: 0 } })
+some({ tag: "empty" })
+some({ tag: "empty" })
+none
+some({ tag: "empty" })

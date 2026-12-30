@@ -1,0 +1,12 @@
+[ok({ tag: "full", v: [-2, "{}"] }), err("9"), ok({ tag: "full", v: [-2, "{}"] })]
+ok({ tag: "full", v: [-2, "{}"] })
+[ok({ tag: "full", v: [-2, "{}"] }), err("9"), ok({ tag: "full", v: [-2, "{}"] })]
+some(ok({ tag: "full", v: [-2, "{}"] }))
+{ one: err("9") }
+[ok({ tag: "full", v: [-2, "{}"] }), ok({ tag: "full", v: [-2, "{}"] }), ok({ tag: "full", v: [-2, "{}"] })]
+20000
+ok({ tag: "full", v: [-2, "{}"] })
+err("9")
+2000
+[err("9"), ok({ tag: "full", v: [-2, "{}"] }), err("9")]
+[ok({ tag: "full", v: [-2, "{}"] }), ok({ tag: "full", v: [-2, "{}"] })]

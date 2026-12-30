@@ -1,0 +1,26 @@
+[[some({ tag: "num", n: -2 }), 2], [none, 3], [some({ tag: "num", n: 1 }), 0]]
+{ v: [some({ tag: "num", n: -2 }), 2], w: [[none, 3]], t: [[some({ tag: "num", n: 1 }), 0], 1], in_: { q: [some({ tag: "num", n: -2 }), 2] } }
+{ v: [some({ tag: "num", n: 1 }), 0], w: [[none, 3]], t: [[some({ tag: "num", n: 1 }), 0], 1], in_: { q: [some({ tag: "num", n: -2 }), 2] } }
+{ v: [some({ tag: "num", n: -2 }), 2], w: [[none, 3], [none, 3]], t: [[some({ tag: "num", n: 1 }), 0], 1], in_: { q: [some({ tag: "num", n: -2 }), 2] } }
+{ v: [some({ tag: "num", n: -2 }), 2], w: [[none, 3]], t: [[none, 3], 1], in_: { q: [some({ tag: "num", n: -2 }), 2] } }
+{ v: [some({ tag: "num", n: -2 }), 2], w: [[none, 3]], t: [[some({ tag: "num", n: 1 }), 0], 1], in_: { q: [some({ tag: "num", n: 1 }), 0] } }
+{ v: [none, 3], w: [[none, 3]], t: [[some({ tag: "num", n: 1 }), 0], 1], in_: { q: [some({ tag: "num", n: -2 }), 2] } }
+[some({ tag: "num", n: -2 }), 2]
+[some({ tag: "num", n: 1 }), 0]
+true
+false
+ok([[some({ tag: "num", n: -2 }), 2], [none, 3]])
+err([some({ tag: "num", n: 1 }), 0])
+some([[some({ tag: "num", n: 1 }), 0], [some({ tag: "num", n: -2 }), 2]])
+none
+ok([[some({ tag: "num", n: -2 }), 2], [none, 3]])
+err("e1")
+[[some({ tag: "num", n: -2 }), 2], [some({ tag: "num", n: 1 }), 0]]
+ok({ p: [some({ tag: "num", n: -2 }), 2], q: [none, 3] })
+err(["bad", "worse"])
+err([[none, 3], [some({ tag: "num", n: 1 }), 0]])
+ok(1)
+err([[some({ tag: "num", n: -2 }), 2]])
+[[some({ tag: "num", n: -2 }), 2], [some({ tag: "num", n: -2 }), 2]]
+[none, 3]
+some([some({ tag: "num", n: 1 }), 0])

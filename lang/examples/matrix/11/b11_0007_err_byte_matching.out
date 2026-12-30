@@ -1,0 +1,10 @@
+[ok(1), err(0), err(0)]
+[ok(1), err(0), err(0)]
+["L", "R0", "R+", "R"]
+{ tag: "left", v: ok(1) }
+false
+["right", "left"]
+ok(1)
+err(0)
+err(0)
+ok(1)

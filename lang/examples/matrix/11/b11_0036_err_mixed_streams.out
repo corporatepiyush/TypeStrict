@@ -1,0 +1,12 @@
+[ok(9), err("<a&b>"), err("B")]
+[ok(9), err("<a&b>"), err("B")]
+[[ok(9)], [err("<a&b>")], [err("B")]]
+[err("<a&b>")]
+[[ok(9)], [ok(9), err("<a&b>")], [ok(9), err("<a&b>"), err("B")]]
+[ok(9), err("<a&b>"), err("B")]
+[ok(9), ok(9)]
+[ok(9), err("<a&b>"), err("B"), ok(9)]
+some(ok(9))
+[err("B"), err("<a&b>"), ok(9)]
+[]
+[err("<a&b>"), err("<a&b>")]

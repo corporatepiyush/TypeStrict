@@ -1,0 +1,8 @@
+[22, "bee", false, 1.25]
+22
+bee
+[1.25, false, "bee", 22]
+false
+true
+44
+[1000, "bee", false, 1.25]

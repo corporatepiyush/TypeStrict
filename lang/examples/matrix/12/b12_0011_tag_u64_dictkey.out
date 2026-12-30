@@ -1,0 +1,13 @@
+[{ tag: "full", v: 16 }, { tag: "full", v: 90 }, { tag: "full", v: 1 }]
+{{ tag: "full", v: 1 }: 3, { tag: "full", v: 16 }: 1, { tag: "full", v: 90 }: 2}
+3
+some(1)
+[{ tag: "full", v: 1 }, { tag: "full", v: 16 }, { tag: "full", v: 90 }]
+[{ tag: "full", v: 1 }, { tag: "full", v: 90 }]
+some({ tag: "full", v: 1 })
+some({ tag: "full", v: 90 })
+some({ tag: "full", v: 90 })
+some({ tag: "full", v: 1 })
+[{ tag: "full", v: 16 }]
+[{ tag: "full", v: 1 }, { tag: "full", v: 16 }, { tag: "full", v: 90 }]
+312

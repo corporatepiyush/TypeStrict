@@ -1,0 +1,16 @@
+[{ name: "al", age: 2, score: 0.5 }, { name: "bo", age: 2, score: 1 }, { name: "al", age: 2, score: 1 }, { name: "cy", age: 3, score: 2 }, { name: "cy", age: 4, score: 0 }, { name: "al", age: 4, score: 1.5 }, { name: "bo", age: 4, score: 1.5 }, { name: "cy", age: 4, score: 1 }]
+[{ name: "al", age: 2, score: 0.5 }, { name: "al", age: 4, score: 1.5 }, { name: "al", age: 2, score: 1 }, { name: "bo", age: 4, score: 1.5 }, { name: "bo", age: 2, score: 1 }, { name: "cy", age: 4, score: 0 }, { name: "cy", age: 4, score: 1 }, { name: "cy", age: 3, score: 2 }]
+[{ name: "cy", age: 4, score: 0 }, { name: "al", age: 4, score: 1.5 }, { name: "bo", age: 4, score: 1.5 }, { name: "cy", age: 4, score: 1 }, { name: "cy", age: 3, score: 2 }, { name: "al", age: 2, score: 0.5 }, { name: "bo", age: 2, score: 1 }, { name: "al", age: 2, score: 1 }]
+[{ name: "al", age: 2, score: 0.5 }, { name: "al", age: 2, score: 1 }, { name: "bo", age: 2, score: 1 }, { name: "cy", age: 3, score: 2 }, { name: "al", age: 4, score: 1.5 }, { name: "bo", age: 4, score: 1.5 }, { name: "cy", age: 4, score: 0 }, { name: "cy", age: 4, score: 1 }]
+[{ name: "al", age: 2, score: 0.5 }, { name: "al", age: 2, score: 1 }, { name: "al", age: 4, score: 1.5 }, { name: "bo", age: 2, score: 1 }, { name: "bo", age: 4, score: 1.5 }, { name: "cy", age: 3, score: 2 }, { name: "cy", age: 4, score: 0 }, { name: "cy", age: 4, score: 1 }]
+[{ name: "al", age: 2, score: 0.5 }, { name: "al", age: 2, score: 1 }, { name: "al", age: 4, score: 1.5 }, { name: "bo", age: 2, score: 1 }, { name: "bo", age: 4, score: 1.5 }, { name: "cy", age: 3, score: 2 }, { name: "cy", age: 4, score: 0 }, { name: "cy", age: 4, score: 1 }]
+[{ name: "al", age: 2, score: 0.5 }, { name: "cy", age: 3, score: 2 }, { name: "cy", age: 4, score: 0 }]
+[{ name: "al", age: 2, score: 0.5 }, { name: "al", age: 2, score: 1 }, { name: "al", age: 4, score: 1.5 }, { name: "bo", age: 2, score: 1 }, { name: "bo", age: 4, score: 1.5 }, { name: "cy", age: 3, score: 2 }, { name: "cy", age: 4, score: 0 }, { name: "cy", age: 4, score: 1 }]
+some({ name: "cy", age: 4, score: 0 })
+some({ name: "al", age: 2, score: 0.5 })
+["al", "bo", "cy"]
+[4, 3, 2]
+some(3)
+true
+true
+[{ name: "al", age: 2, score: 0.5 }, { name: "cy", age: 4, score: 0 }, { name: "al", age: 4, score: 1.5 }, { name: "bo", age: 4, score: 1.5 }, { name: "bo", age: 2, score: 1 }, { name: "cy", age: 4, score: 1 }, { name: "al", age: 2, score: 1 }, { name: "cy", age: 3, score: 2 }]

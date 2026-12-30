@@ -1,0 +1,6 @@
+[{ x: { tag: "nil" }, k: 0 }, { x: { tag: "str", s: "new\nline" }, k: 0 }, { x: { tag: "nil" }, k: 0 }]
+{ x: { tag: "nil" }, k: 0 }
+{ x: { tag: "str", s: "new\nline" }, k: 0 }
+{ x: { tag: "nil" }, k: 0 }
+[{ x: { tag: "nil" }, k: 0 }, { x: { tag: "nil" }, k: 0 }]
+some({ x: { tag: "nil" }, k: 0 })

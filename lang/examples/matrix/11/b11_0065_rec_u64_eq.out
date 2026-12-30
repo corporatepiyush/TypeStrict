@@ -1,0 +1,9 @@
+[{ x: 1, k: 2 }, { x: 18446744073709551615, k: 0 }, { x: 0, k: 2 }]
+false
+true
+true
+true
+false
+false
+false
+false

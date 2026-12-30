@@ -1,0 +1,27 @@
+type Tag = Abstract<string, "Tag">;
+const tags = newtype<string, "Tag">("Tag");
+const keep = (v: Result<Result<Tag, string>, string>): Result<Result<Tag, string>, string> => v;
+const all = Do(function* () {
+  const a = keep(ok<Result<Tag, string>, string>(ok<Tag, string>(tags.wrap(""))));
+  const b = keep(ok<Result<Tag, string>, string>(ok<Tag, string>(tags.wrap("q\"uote"))));
+  const c = keep(ok<Result<Tag, string>, string>(ok<Tag, string>(tags.wrap(""))));
+  const cell = yield* atomically(ref<Result<Result<Tag, string>, string>>(a));
+  const r1 = yield* atomically(cell.read());
+  yield* atomically(cell.write(b));
+  const r2 = yield* atomically(cell.read());
+  yield* atomically(cell.update((_) => keep(c)));
+  const r3 = yield* atomically(cell.read());
+  const r4 = yield* atomically(Do(function* () { const old = yield* cell.read(); yield* cell.write(a); const now_ = yield* cell.read(); return list<Result<Result<Tag, string>, string>>(old, now_); }));
+  const r5 = yield* atomically(cell.read().map((v) => some<Result<Result<Tag, string>, string>>(v)));
+  yield* print(show(list<Result<Result<Tag, string>, string>>(a, b, c)));
+  yield* print(show(a));
+  yield* print(show(list<Result<Result<Tag, string>, string>>(a, b, c)));
+  yield* print(show(some<Result<Result<Tag, string>, string>>(a)));
+  yield* print(show({ one: b }));
+  yield* print(show(r1));
+  yield* print(show(r2));
+  yield* print(show(r3));
+  yield* print(show(r4));
+  return yield* print(show(r5));
+});
+export const main: Main = all;

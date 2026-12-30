@@ -1,0 +1,20 @@
+const keep = (v: Dict<Int, string>): Dict<Int, string> => v;
+const all = Do(function* () {
+  const a = keep(dict<Int, string>().set(17, "tab\t!").set(10, "q\"uote").set(4, "é😀"));
+  const b = keep(dict<Int, string>().set(15, "B"));
+  const c = keep(dict<Int, string>());
+  const p1 = yield* parallel(list<Dict<Int, string>>(a, b, c), (v) => pure(v));
+  const p2 = yield* forEach(list<Dict<Int, string>>(c, b), (v) => pure(list<Dict<Int, string>>(v)));
+  const p3 = yield* both(pure<Dict<Int, string>>(a), pure<Dict<Int, string>>(b));
+  const p4 = yield* together({ u: pure<Dict<Int, string>>(c), w: pure(1) });
+  const p5 = yield* scoped((s) => Do(function* () { const f = yield* s.fork(pure<Dict<Int, string>>(a)); const g = yield* s.fork(sleep(1).map((_) => keep(b))); const x = yield* f.join(); const y = yield* g.join(); return list<Dict<Int, string>>(x, y); }));
+  const p6 = yield* timeout(5000, pure<Dict<Int, string>>(c));
+  yield* print(show(list<Dict<Int, string>>(a, b, c)));
+  yield* print(show(p1));
+  yield* print(show(p2));
+  yield* print(show(p3));
+  yield* print(show(p4));
+  yield* print(show(p5));
+  return yield* print(show(p6));
+});
+export const main: Main = all;

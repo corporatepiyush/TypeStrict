@@ -1,0 +1,5 @@
+[bytes(42), bytes(7461620921), bytes(6261636b5c736c617368)]
+bytes(42)
+[bytes(42), bytes(7461620921), bytes(6261636b5c736c617368)]
+some(bytes(42))
+{ one: bytes(7461620921) }
