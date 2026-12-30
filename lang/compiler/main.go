@@ -191,9 +191,23 @@ func notBuilt(dir string) {
 }
 
 // goBuild compiles the written Go into the program at out.
+// OPT-T3: when no PGO profile or LANG_DEBUG is requested and cached `refine.Prepare(root)`
+// archives are available, invoke `go tool compile` + `go tool link` directly (skipping
+// `go build`'s package-graph discovery overhead), falling back seamlessly to `go build`.
 func goBuild(root, dir string, code []byte, out string) {
 	source := filepath.Join(dir, "main.go")
 	check(os.WriteFile(source, code, 0o644))
+	hasPGO := false
+	if len(os.Args) > 2 && os.Args[1] != "profile" {
+		if _, err := os.Stat(profileOf(os.Args[2])); err == nil {
+			hasPGO = true
+		}
+	}
+	if !hasPGO && os.Getenv("LANG_DEBUG") == "" {
+		if tryDirectGoBuild(root, dir, source, out) {
+			return
+		}
+	}
 	// Hardened reproducible build flags (OPT-S4): strip host paths (-trimpath), skip VCS
 	// stamping (-buildvcs=false), and drop DWARF/symtab (-s -w) unless LANG_DEBUG is set.
 	arguments := []string{"build", "-trimpath", "-buildvcs=false", "-ldflags=-s -w"}
@@ -201,7 +215,7 @@ func goBuild(root, dir string, code []byte, out string) {
 		arguments = []string{"build", "-buildvcs=false"}
 	}
 	// a profile taken by `profile` tells Go what runs often: up to a sixth faster
-	if _, err := os.Stat(profileOf(os.Args[2])); err == nil && os.Args[1] != "profile" {
+	if hasPGO {
 		arguments = append(arguments, "-pgo="+profileOf(os.Args[2]))
 	}
 	build := exec.Command("go", append(arguments, "-o", out, source)...)
@@ -215,6 +229,44 @@ func goBuild(root, dir string, code []byte, out string) {
 	if build.Run() != nil {
 		notBuilt(dir)
 	}
+}
+
+// tryDirectGoBuild compiles and links `source` directly via `go tool compile` and
+// `go tool link` using cached `refine.Prepare(root)` export archives (`OPT-T3`).
+// Returns false on any error so callers fall back transparently to `go build`.
+func tryDirectGoBuild(root, dir, source, out string) bool {
+	files, err := refine.Prepare(root)()
+	if err != nil || len(files) == 0 {
+		return false
+	}
+	var imports strings.Builder
+	for path, file := range files {
+		if file == "" {
+			continue
+		}
+		fmt.Fprintf(&imports, "packagefile %s=%s\n", path, file)
+	}
+	config := filepath.Join(dir, "importcfg.build")
+	obj := filepath.Join(dir, "main.a")
+	defer os.Remove(config)
+	defer os.Remove(obj)
+	if os.WriteFile(config, []byte(imports.String()), 0o644) != nil {
+		return false
+	}
+	env := os.Environ()
+	if os.Getenv("GOGC") == "" {
+		env = append(env, "GOGC=400")
+	}
+	compileCmd := exec.Command("go", "tool", "compile", "-trimpath", dir+"=>", "-importcfg", config, "-p", "main", "-complete", "-o", obj, source)
+	compileCmd.Dir = root
+	compileCmd.Env = env
+	if compileCmd.Run() != nil {
+		return false
+	}
+	linkCmd := exec.Command("go", "tool", "link", "-s", "-w", "-importcfg", config, "-buildmode=exe", "-o", out, obj)
+	linkCmd.Dir = root
+	linkCmd.Env = env
+	return linkCmd.Run() == nil
 }
 
 // optimisations reads OPT: empty means all, "none" means none, or a list of names. "refine" is

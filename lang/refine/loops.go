@@ -1095,10 +1095,10 @@ func (r *refiner) flattenClosures(file *ast.File) {
 				unnamedResult = fn.Type.Results != nil && len(fn.Type.Results.List) == 1 && len(fn.Type.Results.List[0].Names) == 0
 			}
 		}
-		// Run up to 3 sweeps so closures exposed by `inlineReturnMonad` or tail-return IIFE
-		// flattening (such as `t37 := (func() Result[...] { ... }())` inside `decompressLoop`)
-		// are flattened in the same pass.
-		for pass := 0; pass < 3; pass++ {
+		// OPT-C9: run up to 24 sweeps (breaking immediately when a sweep finds nothing) so
+		// multi-argument calls with 4+ conditional arguments (e.g., 8-arg `vec(...)` in
+		// `hkt_monad_stack` or chained IIFEs exposed by `inlineReturnMonad`) flatten completely.
+		for pass := 0; pass < 24; pass++ {
 			beforePass := r.counts["flattened-closures"]
 			eachListIn(fn.Body, func(list []ast.Stmt) []ast.Stmt {
 				// Work on a cloned slice header/backing array so deleting statements never zeroes
