@@ -175,19 +175,27 @@ func Finite(f float64) Option[float64] {
 	return Some(f)
 }
 
-// ToInt converts a float only when it fits.
+// ToInt converts a float only when it fits in signed int64.
+// Uses a single `math.Abs(f) < 0x1p63` check on the hot path (rejecting NaN, ±Inf,
+// and >= 2^63 in one compare) with `-0x1p63` (exact math.MinInt64) on the cold edge.
 func ToInt(f float64) Option[Int] {
-	if !(f >= math.MinInt64 && f < math.MaxInt64) {
-		return None[Int]()
+	if math.Abs(f) < 0x1p63 {
+		return Some(Int(f))
 	}
-	return Some(Int(f))
+	if f == -0x1p63 {
+		return Some(Int(math.MinInt64))
+	}
+	return None[Int]()
 }
 
 // ToIntOr converts a float when it fits, or returns fallback without constructing Option[Int].
 // Stage 2 rewrites `rt.ToInt(f).OrElse(fallback)` into ToIntOr.
 func ToIntOr(f float64, fallback Int) Int {
-	if f >= math.MinInt64 && f < math.MaxInt64 {
+	if math.Abs(f) < 0x1p63 {
 		return Int(f)
+	}
+	if f == -0x1p63 {
+		return Int(math.MinInt64)
 	}
 	return fallback
 }

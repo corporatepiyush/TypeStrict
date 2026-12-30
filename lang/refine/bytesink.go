@@ -158,8 +158,243 @@ func (r *refiner) fastBytes(file *ast.File) {
 	for _, d := range file.Decls {
 		if fn, ok := d.(*ast.FuncDecl); ok && fn.Body != nil {
 			rewriteNodeExprs(fn.Body, rw)
+			r.fuseJoinByteMapLoops(fn.Body)
 		}
 	}
+}
+
+// fuseJoinByteMapLoops fuses the 3-statement pattern produced by `list.map((x) => byteOf(e)).joinBytes`:
+//
+//	t4 := make([]rt.Bytes, len(src))
+//	for idx, elem := range src { t4[idx] = rt.ByteOf(u8Expr) }
+//	return rt.JoinBytes(rt.ListOf(t4...))   // or `dst := rt.JoinBytes(rt.ListOf(t4...))`
+//
+// into a stack-backed `[32]byte` buffer (falling back to heap `make([]byte, n)` for `n > 32`)
+// followed by `rt.Utf8(string(buf))`, eliminating the `[]rt.Bytes` slice allocation and
+// `strings.Builder` copy completely (`md5.little`: 22 MB -> 0 MB intermediate slice allocs).
+func (r *refiner) fuseJoinByteMapLoops(body *ast.BlockStmt) {
+	eachListIn(body, func(list []ast.Stmt) []ast.Stmt {
+		list = slices.Clone(list)
+		for i := 0; i+2 < len(list); i++ {
+			mk, ok0 := list[i].(*ast.AssignStmt)
+			rng, ok1 := list[i+1].(*ast.RangeStmt)
+			if !ok0 || !ok1 || mk.Tok != token.DEFINE || len(mk.Lhs) != 1 || len(mk.Rhs) != 1 {
+				continue
+			}
+			sliceId, okId := mk.Lhs[0].(*ast.Ident)
+			if !okId {
+				continue
+			}
+			sliceObj := r.info.Defs[sliceId]
+			if sliceObj == nil {
+				continue
+			}
+			// Match `sliceId := make([]rt.Bytes, len(srcExpr))`.
+			mkCall, okMk := ast.Unparen(mk.Rhs[0]).(*ast.CallExpr)
+			if !okMk || len(mkCall.Args) != 2 {
+				continue
+			}
+			mkFun, okFun := ast.Unparen(mkCall.Fun).(*ast.Ident)
+			if !okFun || mkFun.Name != "make" {
+				continue
+			}
+			arrT, okArr := mkCall.Args[0].(*ast.ArrayType)
+			if !okArr || arrT.Len != nil {
+				continue
+			}
+			eltSel, okElt := arrT.Elt.(*ast.SelectorExpr)
+			if !okElt || eltSel.Sel.Name != "Bytes" || !isRTPkg(r, eltSel.X) {
+				continue
+			}
+			lenCall, okLen := ast.Unparen(mkCall.Args[1]).(*ast.CallExpr)
+			if !okLen || len(lenCall.Args) != 1 {
+				continue
+			}
+			lenId, okLenId := ast.Unparen(lenCall.Fun).(*ast.Ident)
+			if !okLenId || lenId.Name != "len" {
+				continue
+			}
+			srcExpr := ast.Unparen(lenCall.Args[0])
+			// Verify `srcExpr` is a pure simple `id` or `id.Items` matching `rng.X`.
+			srcKey := simpleSliceExprKey(r, srcExpr)
+			if srcKey == "" || srcKey != simpleSliceExprKey(r, ast.Unparen(rng.X)) {
+				continue
+			}
+			// Match `for idx, elem := range src { [prefix...]; sliceId[idx] = rt.ByteOf(u8Expr) }`.
+			if rng.Tok != token.DEFINE || rng.Body == nil || len(rng.Body.List) == 0 {
+				continue
+			}
+			idxId, okIdx := rng.Key.(*ast.Ident)
+			if !okIdx || idxId.Name == "_" {
+				continue
+			}
+			prefixStmts := rng.Body.List[:len(rng.Body.List)-1]
+			badPrefix := false
+			for _, ps := range prefixStmts {
+				if r.uses(ps, sliceObj) {
+					badPrefix = true
+					break
+				}
+				ast.Inspect(ps, func(n ast.Node) bool {
+					if badPrefix {
+						return false
+					}
+					if _, isLit := n.(*ast.FuncLit); isLit {
+						return false
+					}
+					switch n.(type) {
+					case *ast.ReturnStmt, *ast.BranchStmt, *ast.DeferStmt:
+						badPrefix = true
+						return false
+					}
+					return true
+				})
+				if badPrefix {
+					break
+				}
+			}
+			if badPrefix {
+				continue
+			}
+			bodyAsg, okBA := rng.Body.List[len(rng.Body.List)-1].(*ast.AssignStmt)
+			if !okBA || bodyAsg.Tok != token.ASSIGN || len(bodyAsg.Lhs) != 1 || len(bodyAsg.Rhs) != 1 {
+				continue
+			}
+			lhsIx, okIx := bodyAsg.Lhs[0].(*ast.IndexExpr)
+			if !okIx || r.object(lhsIx.X) != sliceObj || r.object(lhsIx.Index) != r.info.Defs[idxId] {
+				continue
+			}
+			boCall, okBO := ast.Unparen(bodyAsg.Rhs[0]).(*ast.CallExpr)
+			if !okBO || len(boCall.Args) != 1 {
+				continue
+			}
+			boSel, okBOS := ast.Unparen(boCall.Fun).(*ast.SelectorExpr)
+			if !okBOS || boSel.Sel.Name != "ByteOf" || !isRTPkg(r, boSel.X) {
+				continue
+			}
+			if r.uses(boCall.Args[0], sliceObj) {
+				continue
+			}
+			// Match `return rt.JoinBytes(rt.ListOf(sliceId...))` or `dst := rt.JoinBytes(rt.ListOf(sliceId...))`.
+			isJoinOfSlice := func(e ast.Expr) bool {
+				jc, ok := ast.Unparen(e).(*ast.CallExpr)
+				if !ok || len(jc.Args) != 1 {
+					return false
+				}
+				jsel, ok := ast.Unparen(jc.Fun).(*ast.SelectorExpr)
+				if !ok || jsel.Sel.Name != "JoinBytes" || !isRTPkg(r, jsel.X) {
+					return false
+				}
+				lc, ok := ast.Unparen(jc.Args[0]).(*ast.CallExpr)
+				if !ok || len(lc.Args) != 1 || !lc.Ellipsis.IsValid() || r.object(lc.Args[0]) != sliceObj {
+					return false
+				}
+				lfun := ast.Unparen(lc.Fun)
+				if ix, ok := lfun.(*ast.IndexExpr); ok {
+					lfun = ast.Unparen(ix.X)
+				}
+				lsel, ok := lfun.(*ast.SelectorExpr)
+				return ok && lsel.Sel.Name == "ListOf" && isRTPkg(r, lsel.X)
+			}
+			var setFinal func(expr ast.Expr) ast.Stmt
+			switch st2 := list[i+2].(type) {
+			case *ast.ReturnStmt:
+				if len(st2.Results) != 1 || !isJoinOfSlice(st2.Results[0]) {
+					continue
+				}
+				setFinal = func(e ast.Expr) ast.Stmt { return &ast.ReturnStmt{Results: []ast.Expr{e}} }
+			case *ast.AssignStmt:
+				if len(st2.Lhs) != 1 || len(st2.Rhs) != 1 || !isJoinOfSlice(st2.Rhs[0]) {
+					continue
+				}
+				// Ensure sliceObj is never used after statement i+2.
+				usedLater := false
+				for j := i + 3; j < len(list); j++ {
+					if r.uses(list[j], sliceObj) {
+						usedLater = true
+						break
+					}
+				}
+				if usedLater {
+					continue
+				}
+				orig := st2
+				setFinal = func(e ast.Expr) ast.Stmt {
+					return &ast.AssignStmt{Lhs: orig.Lhs, Tok: orig.Tok, Rhs: []ast.Expr{e}}
+				}
+			default:
+				continue
+			}
+
+			r.temps++
+			nName := "jb__n" + strconv.Itoa(r.temps)
+			stkName := "jb__stk" + strconv.Itoa(r.temps)
+			bufName := "jb__buf" + strconv.Itoa(r.temps)
+			lenSrc := &ast.CallExpr{Fun: ident("len"), Args: []ast.Expr{cloneExprPlain(srcExpr)}}
+			initN := &ast.AssignStmt{Lhs: []ast.Expr{ident(nName)}, Tok: token.DEFINE, Rhs: []ast.Expr{lenSrc}}
+			declStk := &ast.DeclStmt{Decl: &ast.GenDecl{Tok: token.VAR, Specs: []ast.Spec{
+				&ast.ValueSpec{Names: []*ast.Ident{ident(stkName)}, Type: &ast.ArrayType{
+					Len: &ast.BasicLit{Kind: token.INT, Value: "32"},
+					Elt: ident("byte"),
+				}},
+			}}}
+			declBuf := &ast.DeclStmt{Decl: &ast.GenDecl{Tok: token.VAR, Specs: []ast.Spec{
+				&ast.ValueSpec{Names: []*ast.Ident{ident(bufName)}, Type: &ast.ArrayType{Elt: ident("byte")}},
+			}}}
+			pickBuf := &ast.IfStmt{
+				Cond: &ast.BinaryExpr{X: ident(nName), Op: token.LEQ, Y: &ast.BasicLit{Kind: token.INT, Value: "32"}},
+				Body: &ast.BlockStmt{List: []ast.Stmt{
+					&ast.AssignStmt{Lhs: []ast.Expr{ident(bufName)}, Tok: token.ASSIGN, Rhs: []ast.Expr{
+						&ast.SliceExpr{X: ident(stkName), High: ident(nName)},
+					}},
+				}},
+				Else: &ast.BlockStmt{List: []ast.Stmt{
+					&ast.AssignStmt{Lhs: []ast.Expr{ident(bufName)}, Tok: token.ASSIGN, Rhs: []ast.Expr{
+						&ast.CallExpr{Fun: ident("make"), Args: []ast.Expr{&ast.ArrayType{Elt: ident("byte")}, ident(nName)}},
+					}},
+				}},
+			}
+			loopBody := append(slices.Clone(prefixStmts), &ast.AssignStmt{
+				Lhs: []ast.Expr{&ast.IndexExpr{X: ident(bufName), Index: ident(idxId.Name)}},
+				Tok: token.ASSIGN,
+				Rhs: []ast.Expr{&ast.CallExpr{Fun: ident("byte"), Args: []ast.Expr{boCall.Args[0]}}},
+			})
+			newLoop := &ast.RangeStmt{
+				Key:   rng.Key,
+				Value: rng.Value,
+				Tok:   token.DEFINE,
+				X:     rng.X,
+				Body:  &ast.BlockStmt{List: loopBody},
+			}
+			finalExpr := &ast.CallExpr{
+				Fun: &ast.SelectorExpr{X: ident("rt"), Sel: ident("Utf8")},
+				Args: []ast.Expr{
+					&ast.CallExpr{Fun: ident("string"), Args: []ast.Expr{ident(bufName)}},
+				},
+			}
+			repl := []ast.Stmt{initN, declStk, declBuf, pickBuf, newLoop, setFinal(finalExpr)}
+			list = slices.Replace(list, i, i+3, repl...)
+			i += len(repl) - 1
+			r.counts["fast-bytes"]++
+		}
+		return list
+	})
+}
+
+func simpleSliceExprKey(r *refiner, e ast.Expr) string {
+	switch x := e.(type) {
+	case *ast.Ident:
+		if o := r.info.Uses[x]; o != nil {
+			return "id:" + o.Name() + ":" + strconv.Itoa(int(o.Pos()))
+		}
+	case *ast.SelectorExpr:
+		if id, ok := ast.Unparen(x.X).(*ast.Ident); ok {
+			if o := r.info.Uses[id]; o != nil {
+				return "sel:" + o.Name() + ":" + strconv.Itoa(int(o.Pos())) + "." + x.Sel.Name
+			}
+		}
+	}
+	return ""
 }
 
 // matchRepeatByteFunc reports the constant U8 expression `u` if `fn` has body

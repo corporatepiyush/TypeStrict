@@ -440,10 +440,10 @@ func Source(libraries Libraries, src []byte) (out []byte, counts map[string]int,
 		}},
 		{name: "sink-list-acc", needsPos: true, passes: []func(*refiner, *ast.File){(*refiner).sinkListAccumulators}},
 		{name: "sink-builders", passes: []func(*refiner, *ast.File){(*refiner).sinkBuilders}},
-		{name: "direct-writes", passes: []func(*refiner, *ast.File){(*refiner).directWrites}},
+		{name: "direct-writes", passes: []func(*refiner, *ast.File){(*refiner).directWrites, (*refiner).hoistLoopInvariants}},
 		{name: "fast-index", passes: []func(*refiner, *ast.File){(*refiner).fastIndex}},
 		{name: "post-local-2", passes: []func(*refiner, *ast.File){
-			(*refiner).hoistLoopInvariants, (*refiner).stackFilled, (*refiner).elideChecks,
+			(*refiner).branchlessBitOps, (*refiner).stackFilled, (*refiner).elideChecks,
 		}},
 		{name: "verified-cleanup", passes: []func(*refiner, *ast.File){
 			(*refiner).tidyPass, (*refiner).boundStack,

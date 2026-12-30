@@ -117,3 +117,66 @@ func parseDigit(b rt.Bytes, i rt.Int) rt.Int {
 		t.Fatalf("expected ByteAt [0,255] arithmetic to lower safely:\n%s", code)
 	}
 }
+
+func TestWave13BranchlessNestedAccAndByteMapFusion(t *testing.T) {
+	code, counts := refineSource(t, `
+func xtime(a rt.Int) rt.Int {
+	if !((a & rt.Int(0x80)) == rt.Int(0)) {
+		return ((a.ShiftLeft(rt.Int(1))) ^ rt.Int(0x11b))
+	}
+	return a.ShiftLeft(rt.Int(1))
+}
+
+func smallHelper(y rt.Int) rt.Int {
+	return (y & rt.Int(7))
+}
+
+func innerAcc(y__ rt.Int, sum__ rt.Int) rt.Int {
+	for {
+		if y__ < rt.Int(16) {
+			y__, sum__ = y__.Add(rt.Int(1)), sum__.Add(smallHelper(y__))
+			continue
+		}
+		return sum__
+	}
+}
+
+func outerAcc(x__ rt.Int, sum__ rt.Int) rt.Int {
+	for {
+		if x__ < rt.Int(10) {
+			x__, sum__ = x__.Add(rt.Int(1)), innerAcc(rt.Int(0), sum__)
+			continue
+		}
+		return sum__
+	}
+}
+
+func wordOr(b rt.Bytes, off rt.Int) rt.U32 {
+	return rt.U32(b.Int32At(off).OrElse(rt.Int(0)))
+}
+
+func packLittle(v rt.U32, shifts rt.List[rt.Int]) rt.Bytes {
+	t4 := make([]rt.Bytes, len(shifts.Items))
+	for i, s := range shifts.Items {
+		t4[i] = rt.ByteOf(rt.U8(v.ShiftRight(s)))
+	}
+	return rt.JoinBytes(rt.ListOf(t4...))
+}
+
+func run(b rt.Bytes, v rt.U32) (rt.Int, rt.Int, rt.U32, rt.Bytes) {
+	return xtime(rt.Int(0x85)), outerAcc(rt.Int(0), rt.Int(0)), wordOr(b, rt.Int(0)), packLittle(v, rt.ListOf[rt.Int](rt.Int(0), rt.Int(8)))
+}
+`)
+	if counts["branchless"] == 0 || !strings.Contains(code, "uint64(a)>>7") {
+		t.Fatalf("expected branchless xtime lowering, counts=%v\n%s", counts, code)
+	}
+	if strings.Contains(code, "sum__.Add(") {
+		t.Fatalf("expected nested 2D loop accumulator sum__.Add to lower to native +:\n%s", code)
+	}
+	if !strings.Contains(code, "b.Int32AtOr(off, rt.Int(0))") {
+		t.Fatalf("expected Int32At().OrElse() -> Int32AtOr:\n%s", code)
+	}
+	if !strings.Contains(code, "jb__stk") || strings.Contains(code, "make([]rt.Bytes") {
+		t.Fatalf("expected JoinBytes(ListOf(make([]rt.Bytes))) fused to stack byte buffer:\n%s", code)
+	}
+}

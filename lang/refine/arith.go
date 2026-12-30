@@ -31,6 +31,7 @@ import (
 	"maps"
 	"math"
 	"math/bits"
+	"slices"
 	"strconv"
 )
 
@@ -123,6 +124,18 @@ func (r *refiner) fastReads(file *ast.File) {
 			r.counts["fast-reads"]++
 			return &ast.CallExpr{
 				Fun:  &ast.SelectorExpr{X: innerSel.X, Sel: ident("ByteAt")},
+				Args: []ast.Expr{inner.Args[0], outer.Args[0]},
+			}
+		case innerSel.Sel.Name == "Int16At" && len(inner.Args) == 1 && library(recvType, "Bytes"):
+			r.counts["fast-reads"]++
+			return &ast.CallExpr{
+				Fun:  &ast.SelectorExpr{X: innerSel.X, Sel: ident("Int16AtOr")},
+				Args: []ast.Expr{inner.Args[0], outer.Args[0]},
+			}
+		case innerSel.Sel.Name == "Int32At" && len(inner.Args) == 1 && library(recvType, "Bytes"):
+			r.counts["fast-reads"]++
+			return &ast.CallExpr{
+				Fun:  &ast.SelectorExpr{X: innerSel.X, Sel: ident("Int32AtOr")},
 				Args: []ast.Expr{inner.Args[0], outer.Args[0]},
 			}
 		case innerSel.Sel.Name == "Text" && len(inner.Args) == 0 && library(recvType, "Bytes"):
@@ -694,13 +707,25 @@ func mulRange(a, b intInterval) (intInterval, bool) {
 	return intInterval{spec: s, sLo: lo, sHi: hi}, true
 }
 
+// accDelta records that a pure top-level function `fn(..., acc, ...)` returns `acc + d`
+// where `minD <= d <= maxD` (unless an inner checked Add traps on overflow).
+// Used by `inferBoundedLoopCounters` to bound nested 2D loop accumulators (`bitops`).
+type accDelta struct {
+	paramIdx int
+	minD     int64
+	maxD     int64
+}
+
 // arithState holds per-function mutable-address/environment state for safeArith.
 type arithState struct {
-	r          *refiner
-	addressed  map[types.Object]bool        // variables whose address is taken (`&x`): never tracked
-	computed   map[ast.Expr]intInterval     // intervals & types for freshly synthesized AST nodes
-	loopSticky map[types.Object]intInterval // monotonic param bounds proven to hold on every loop turn
-	retBounds  map[types.Object]intInterval // proven return-value intervals for pure top-level int helpers
+	r            *refiner
+	addressed    map[types.Object]bool                    // variables whose address is taken (`&x`): never tracked
+	computed     map[ast.Expr]intInterval                 // intervals & types for freshly synthesized AST nodes
+	loopSticky   map[types.Object]intInterval             // monotonic param bounds proven to hold on every loop turn
+	retBounds    map[types.Object]intInterval             // proven return-value intervals for pure top-level int helpers
+	retDelta     map[types.Object]accDelta                // proven additive accumulator deltas `fn(..., p) == p + [minD, maxD]`
+	fieldBounds  map[*types.Struct]map[string]intInterval // proven immutable struct field bounds (e.g. `Cut.At >= 0`)
+	nonNegParams map[types.Object]bool                    // GFP-proven always-non-negative `rt.Int` params (even across modAny TCO loops)
 }
 
 type rangeEnv map[types.Object]intInterval
@@ -708,6 +733,22 @@ type rangeEnv map[types.Object]intInterval
 // cloneEnv copies an interval environment for a branch.
 func cloneEnv(env rangeEnv) rangeEnv {
 	return maps.Clone(env)
+}
+
+// prepareWholeProgramBounds runs the shared interprocedural range analyses used by both
+// `safeArith` and `fastIndex`:
+//  1. Optimistic GFP non-negative struct-field inference (`Cut.At >= 0` in `quicksort`).
+//  2. Parameter bound inference -> return interval & additive accumulator delta inference ->
+//     second parameter bound round so nested 2D loop accumulators (`bitops`) converge.
+func (st *arithState) prepareWholeProgramBounds(file *ast.File) (map[*ast.FuncDecl]rangeEnv, map[*ast.FuncDecl]map[types.Object]intInterval) {
+	st.inferNonNegStructFields(file)
+	paramBounds, sticky := st.inferParamBounds(file)
+	st.inferReturnBounds(file, paramBounds, sticky)
+	if len(st.retBounds) > 0 || len(st.retDelta) > 0 {
+		paramBounds, sticky = st.inferParamBounds(file)
+		st.inferReturnBounds(file, paramBounds, sticky)
+	}
+	return paramBounds, sticky
 }
 
 // safeArith runs whole-program parameter bound inference followed by path-sensitive
@@ -722,12 +763,15 @@ func (r *refiner) safeArith(file *ast.File) {
 		}
 		return true
 	})
-	st := &arithState{r: r, addressed: addressed, computed: map[ast.Expr]intInterval{}, retBounds: map[types.Object]intInterval{}}
-	paramBounds, sticky := st.inferParamBounds(file)
-	// First pass: infer proven return-value intervals for non-recursive pure integer helpers
-	// (e.g. `bitops.bitsInByte` -> [0, 8], `bitops.fast3BitLookup` -> [0, 9]) so caller loops
-	// (`bitsInByteInner`, `fast3Inner`) can prove accumulator `sum + helper(y)` overflow-free!
-	st.inferReturnBounds(file, paramBounds, sticky)
+	st := &arithState{
+		r:           r,
+		addressed:   addressed,
+		computed:    map[ast.Expr]intInterval{},
+		retBounds:   map[types.Object]intInterval{},
+		retDelta:    map[types.Object]accDelta{},
+		fieldBounds: map[*types.Struct]map[string]intInterval{},
+	}
+	paramBounds, sticky := st.prepareWholeProgramBounds(file)
 	for _, decl := range file.Decls {
 		if fn, ok := decl.(*ast.FuncDecl); ok && fn.Body != nil {
 			env := rangeEnv{}
@@ -923,12 +967,19 @@ func (st *arithState) inferParamBounds(file *ast.File) (map[*ast.FuncDecl]rangeE
 		sticky[fn] = map[types.Object]intInterval{}
 	}
 
+	// Exclude unreachable dead functions (such as unused mutual-TCO entry wrappers like
+	// `quicksort.sortAround`) so their unconstrained parameters never poison live callers.
+	reachable := st.reachableFuncs(file, byObj, opaque)
+
 	for round := 0; round < 3; round++ {
 		joined := map[*ast.FuncDecl]map[types.Object]intInterval{}
 		seenCall := map[*ast.FuncDecl]bool{}
 		for _, d := range file.Decls {
 			caller, ok := d.(*ast.FuncDecl)
 			if !ok || caller.Body == nil {
+				continue
+			}
+			if callerObj := st.r.info.Defs[caller.Name]; callerObj != nil && byObj[callerObj] != nil && !reachable[caller] {
 				continue
 			}
 			env := rangeEnv{}
@@ -1003,6 +1054,33 @@ func (st *arithState) inferParamBounds(file *ast.File) (map[*ast.FuncDecl]rangeE
 		}
 		if !changed {
 			break
+		}
+	}
+	// Merge GFP-proven always-non-negative params (`nonNegParams`, e.g. `quicksort.partition`
+	// `i__`, `store__` across mutual-TCO `modAny` loops) into both `result` and `sticky`!
+	if len(st.nonNegParams) > 0 {
+		int64Spec := intSpecs["Int"]
+		nn := intInterval{spec: int64Spec, sLo: 0, sHi: int64Spec.sMax}
+		for fn, fnParams := range paramsOf {
+			for _, p := range fnParams {
+				if p == nil || !st.nonNegParams[p] {
+					continue
+				}
+				if cur, has := result[fn][p]; has {
+					if inter, okI := cur.intersect(nn); okI {
+						result[fn][p] = inter
+					}
+				} else {
+					result[fn][p] = nn
+				}
+				if cur, has := sticky[fn][p]; has {
+					if inter, okI := cur.intersect(nn); okI {
+						sticky[fn][p] = inter
+					}
+				} else {
+					sticky[fn][p] = nn
+				}
+			}
 		}
 	}
 	return result, sticky
@@ -1295,10 +1373,42 @@ func (st *arithState) intervalOf(e ast.Expr, env rangeEnv) (intInterval, bool) {
 		}
 	}
 	switch x := e.(type) {
+	case *ast.StarExpr:
+		// `*new(T)` (emitted by mutual-TCO wrappers for inactive branch params) is exact 0.
+		if nc, okC := ast.Unparen(x.X).(*ast.CallExpr); okC && len(nc.Args) == 1 {
+			if nid, okId := ast.Unparen(nc.Fun).(*ast.Ident); okId && nid.Name == "new" {
+				if _, isB := st.r.info.Uses[nid].(*types.Builtin); isB {
+					if spec.unsigned {
+						return intInterval{spec: spec, uLo: 0, uHi: 0}, true
+					}
+					return intInterval{spec: spec, sLo: 0, sHi: 0}, true
+				}
+			}
+		}
+		return fullInterval(spec), true
+
 	case *ast.Ident:
 		if o := st.r.info.Uses[x]; o != nil {
 			if iv, found := env[o]; found && iv.spec.name == spec.name {
 				return iv, true
+			}
+		}
+		return fullInterval(spec), true
+
+	case *ast.SelectorExpr:
+		if st.fieldBounds != nil {
+			if recvT := st.r.info.TypeOf(x.X); recvT != nil {
+				u := recvT.Underlying()
+				if ptr, isPtr := u.(*types.Pointer); isPtr {
+					u = ptr.Elem().Underlying()
+				}
+				if sTyp, isStruct := u.(*types.Struct); isStruct {
+					if fm := st.fieldBounds[sTyp]; fm != nil {
+						if fb, found := fm[x.Sel.Name]; found && fb.spec.name == spec.name {
+							return fb, true
+						}
+					}
+				}
 			}
 		}
 		return fullInterval(spec), true
@@ -2394,6 +2504,12 @@ func (st *arithState) inferBoundedLoopCounters(loop *ast.ForStmt, entryEnv, loop
 						kLo, kHi, matched = ivK.sLo, ivK.sHi, true
 					}
 				}
+			} else if c, isC := e.(*ast.CallExpr); isC && st.retDelta != nil {
+				if id, isId := ast.Unparen(c.Fun).(*ast.Ident); isId {
+					if d, okD := st.retDelta[st.r.info.Uses[id]]; okD && d.paramIdx < len(c.Args) && resolve(c.Args[d.paramIdx]) == v {
+						kLo, kHi, matched = d.minD, d.maxD, true
+					}
+				}
 			}
 			if !matched {
 				return false
@@ -2871,11 +2987,826 @@ func (st *arithState) inferReturnBounds(file *ast.File, paramBounds map[*ast.Fun
 					changed = true
 				}
 			}
+			// Also infer additive accumulator delta summary `fn(..., p_k) == p_k + [0, maxD]`
+			// for single-loop TCO helpers returning an incremented parameter (`bitops.bitsInByteInner`).
+			if st.retDelta != nil {
+				if d, okD := st.inferLoopAccDelta(fn, env, retSpec); okD {
+					if prev, exists := st.retDelta[fnObj]; !exists || prev != d {
+						st.retDelta[fnObj] = d
+						changed = true
+					}
+				}
+			}
 		}
 		if !changed {
 			break
 		}
 	}
+}
+
+// inferLoopAccDelta checks whether `fn` consists of a single bounded `for` loop that only
+// returns one of its signed integer parameters `p_k`, updated solely via non-negative
+// increments bounded by `maxS` over `maxTrips` iterations.
+func (st *arithState) inferLoopAccDelta(fn *ast.FuncDecl, entryEnv rangeEnv, retSpec intSpec) (accDelta, bool) {
+	if retSpec.unsigned || fn.Body == nil || len(fn.Body.List) != 1 {
+		return accDelta{}, false
+	}
+	loop, ok := fn.Body.List[0].(*ast.ForStmt)
+	if !ok || loop.Body == nil || len(loop.Body.List) == 0 {
+		return accDelta{}, false
+	}
+	var params []types.Object
+	for _, field := range fn.Type.Params.List {
+		if len(field.Names) == 0 {
+			params = append(params, nil)
+		}
+		for _, nm := range field.Names {
+			params = append(params, st.r.info.Defs[nm])
+		}
+	}
+	// Check that every return inside `loop.Body` returns the same parameter `params[k]`.
+	retIdx := -1
+	retOk := true
+	hasReturn := false
+	ast.Inspect(loop.Body, func(n ast.Node) bool {
+		if !retOk {
+			return false
+		}
+		if _, isLit := n.(*ast.FuncLit); isLit {
+			return false
+		}
+		ret, isRet := n.(*ast.ReturnStmt)
+		if !isRet {
+			return true
+		}
+		hasReturn = true
+		if len(ret.Results) != 1 {
+			retOk = false
+			return false
+		}
+		obj := st.r.object(ret.Results[0])
+		idx := slices.Index(params, obj)
+		if idx < 0 {
+			retOk = false
+			return false
+		}
+		if retIdx == -1 {
+			retIdx = idx
+		} else if retIdx != idx {
+			retOk = false
+			return false
+		}
+		return true
+	})
+	if !retOk || !hasReturn || retIdx < 0 {
+		return accDelta{}, false
+	}
+	accParam := params[retIdx]
+	if sp, ok := st.trackable(accParam); !ok || sp.name != retSpec.name {
+		return accDelta{}, false
+	}
+	// Simulate `accParam` starting at `[0, 0]` to extract the loop's additive delta `[0, delta]`
+	// without depending on `accParam`'s caller-supplied entry bound!
+	simEntry := cloneEnv(entryEnv)
+	simEntry[accParam] = intInterval{spec: retSpec, sLo: 0, sHi: 0}
+	simLoop := cloneEnv(simEntry)
+	for v := range st.modifiedVars(loop.Body) {
+		if sticky, ok := st.loopSticky[v]; ok && v != accParam {
+			simLoop[v] = sticky
+		} else {
+			delete(simLoop, v)
+		}
+	}
+	st.inferBoundedLoopCounters(loop, simEntry, simLoop)
+	if res, has := simLoop[accParam]; has && res.sLo >= 0 && res.sHi >= res.sLo && res.sHi <= maxLenBound {
+		return accDelta{paramIdx: retIdx, minD: res.sLo, maxD: res.sHi}, true
+	}
+	return accDelta{}, false
+}
+
+// inferNonNegStructFields runs an optimistic greatest-fixed-point analysis over immutable
+// struct `rt.Int` fields and non-opaque function `rt.Int` parameters, proving invariants like
+// `quicksort.Cut.At >= 0` across mutually recursive partition/qsort calls.
+func (st *arithState) inferNonNegStructFields(file *ast.File) {
+	if st.fieldBounds == nil {
+		return
+	}
+	int64Spec := intSpecs["Int"]
+	// 1. Collect all struct types declared in `file` and their `rt.Int` fields.
+	nonNegField := map[*types.Struct]map[string]bool{}
+	for _, d := range file.Decls {
+		gd, ok := d.(*ast.GenDecl)
+		if !ok || gd.Tok != token.TYPE {
+			continue
+		}
+		for _, sp := range gd.Specs {
+			ts, ok := sp.(*ast.TypeSpec)
+			if !ok {
+				continue
+			}
+			obj := st.r.info.Defs[ts.Name]
+			if obj == nil || obj.Type() == nil {
+				continue
+			}
+			sTyp, ok := obj.Type().Underlying().(*types.Struct)
+			if !ok {
+				continue
+			}
+			for i := 0; i < sTyp.NumFields(); i++ {
+				f := sTyp.Field(i)
+				if spF, okF := intSpecOf(f.Type()); okF && spF.name == "Int" {
+					if nonNegField[sTyp] == nil {
+						nonNegField[sTyp] = map[string]bool{}
+					}
+					nonNegField[sTyp][f.Name()] = true
+				}
+			}
+		}
+	}
+	if len(nonNegField) == 0 {
+		return
+	}
+	structOf := func(e ast.Expr) *types.Struct {
+		t := st.r.info.TypeOf(e)
+		if t == nil {
+			return nil
+		}
+		u := t.Underlying()
+		if p, ok := u.(*types.Pointer); ok {
+			u = p.Elem().Underlying()
+		}
+		s, _ := u.(*types.Struct)
+		return s
+	}
+	// Disqualify any struct field that is ever mutated by field assignment or addressed (e.g. schema setters).
+	ast.Inspect(file, func(n ast.Node) bool {
+		switch x := n.(type) {
+		case *ast.AssignStmt:
+			for _, l := range x.Lhs {
+				if sel, ok := ast.Unparen(l).(*ast.SelectorExpr); ok {
+					if s := structOf(sel.X); s != nil && nonNegField[s] != nil {
+						delete(nonNegField[s], sel.Sel.Name)
+					}
+				}
+			}
+		case *ast.IncDecStmt:
+			if sel, ok := ast.Unparen(x.X).(*ast.SelectorExpr); ok {
+				if s := structOf(sel.X); s != nil && nonNegField[s] != nil {
+					delete(nonNegField[s], sel.Sel.Name)
+				}
+			}
+		case *ast.UnaryExpr:
+			if x.Op == token.AND {
+				if sel, ok := ast.Unparen(x.X).(*ast.SelectorExpr); ok {
+					if s := structOf(sel.X); s != nil && nonNegField[s] != nil {
+						delete(nonNegField[s], sel.Sel.Name)
+					}
+				}
+			}
+		}
+		return true
+	})
+
+	// 2. Collect top-level non-opaque functions and their `rt.Int` params.
+	byObj := map[types.Object]*ast.FuncDecl{}
+	paramsOf := map[*ast.FuncDecl][]types.Object{}
+	nonNegParam := map[types.Object]bool{}
+	calledIdent := map[*ast.Ident]bool{}
+	ast.Inspect(file, func(n ast.Node) bool {
+		if c, ok := n.(*ast.CallExpr); ok {
+			fun := ast.Unparen(c.Fun)
+			if ix, ok := fun.(*ast.IndexExpr); ok {
+				fun = ix.X
+			} else if ix, ok := fun.(*ast.IndexListExpr); ok {
+				fun = ix.X
+			}
+			if id, ok := fun.(*ast.Ident); ok {
+				calledIdent[id] = true
+			}
+		}
+		return true
+	})
+	for _, d := range file.Decls {
+		fn, ok := d.(*ast.FuncDecl)
+		if !ok || fn.Recv != nil || fn.Body == nil || fn.Name.Name == "main" || fn.Name.Name == "init" {
+			continue
+		}
+		fnObj := st.r.info.Defs[fn.Name]
+		if fnObj == nil {
+			continue
+		}
+		byObj[fnObj] = fn
+		for _, field := range fn.Type.Params.List {
+			if len(field.Names) == 0 {
+				paramsOf[fn] = append(paramsOf[fn], nil)
+			}
+			for _, nm := range field.Names {
+				p := st.r.info.Defs[nm]
+				paramsOf[fn] = append(paramsOf[fn], p)
+				if p != nil {
+					if sp, ok := st.trackable(p); ok && sp.name == "Int" {
+						nonNegParam[p] = true
+					}
+				}
+			}
+		}
+	}
+	opaque := map[*ast.FuncDecl]bool{}
+	seenCall := map[*ast.FuncDecl]bool{}
+	for id, obj := range st.r.info.Uses {
+		if fn := byObj[obj]; fn != nil {
+			if !calledIdent[id] {
+				opaque[fn] = true
+			} else {
+				seenCall[fn] = true
+			}
+		}
+	}
+	reachable := st.reachableFuncs(file, byObj, opaque)
+	for fn, ps := range paramsOf {
+		if opaque[fn] || !seenCall[fn] || !reachable[fn] {
+			for _, p := range ps {
+				delete(nonNegParam, p)
+			}
+		}
+	}
+
+	// Collect local variable assignments per function so `store := store__` and `fc__1` resolve cleanly.
+	localAssigns := map[types.Object][]ast.Expr{}
+	localBad := map[types.Object]bool{}
+	ast.Inspect(file, func(n ast.Node) bool {
+		switch x := n.(type) {
+		case *ast.IncDecStmt:
+			if o := st.r.object(x.X); o != nil {
+				localBad[o] = true
+			}
+		case *ast.AssignStmt:
+			if len(x.Lhs) != len(x.Rhs) {
+				for _, l := range x.Lhs {
+					if o := st.r.object(l); o != nil {
+						localBad[o] = true
+					}
+				}
+				return true
+			}
+			for i, l := range x.Lhs {
+				if o := st.r.object(l); o != nil {
+					localAssigns[o] = append(localAssigns[o], x.Rhs[i])
+				}
+			}
+		}
+		return true
+	})
+
+	var isNonNeg func(e ast.Expr, visiting map[types.Object]bool, depth int) bool
+	isNonNeg = func(e ast.Expr, visiting map[types.Object]bool, depth int) bool {
+		if e == nil || depth > 8 {
+			return false
+		}
+		e = ast.Unparen(e)
+		if s, _, neg, ok := st.constInt(e); ok {
+			return !neg && s >= 0
+		}
+		switch x := e.(type) {
+		case *ast.StarExpr:
+			// `*new(rt.Int)` (emitted by mutual-TCO wrappers for inactive branch params) is exact 0 >= 0.
+			if nc, okC := ast.Unparen(x.X).(*ast.CallExpr); okC && len(nc.Args) == 1 {
+				if nid, okId := ast.Unparen(nc.Fun).(*ast.Ident); okId && nid.Name == "new" {
+					if _, isB := st.r.info.Uses[nid].(*types.Builtin); isB {
+						return true
+					}
+				}
+			}
+			return false
+		case *ast.Ident:
+			o := st.r.info.Uses[x]
+			if o == nil {
+				return false
+			}
+			if nonNegParam[o] {
+				return true
+			}
+			if st.addressed[o] || localBad[o] {
+				return false
+			}
+			rhsList := localAssigns[o]
+			if len(rhsList) == 0 || visiting[o] {
+				return false
+			}
+			visiting[o] = true
+			defer delete(visiting, o)
+			for _, rhs := range rhsList {
+				if st.r.object(rhs) == o {
+					continue
+				}
+				if !isNonNeg(rhs, visiting, depth+1) {
+					return false
+				}
+			}
+			return true
+		case *ast.SelectorExpr:
+			if s := structOf(x.X); s != nil && nonNegField[s] != nil && nonNegField[s][x.Sel.Name] {
+				return true
+			}
+		case *ast.BinaryExpr:
+			switch x.Op {
+			case token.ADD, token.MUL:
+				// Native `+`/`*` on rt.Int is only emitted by safeArith after proving no overflow.
+				if sp, ok := intSpecOf(st.r.info.TypeOf(x)); ok && sp.name == "Int" {
+					return isNonNeg(x.X, visiting, depth+1) && isNonNeg(x.Y, visiting, depth+1)
+				}
+			case token.AND:
+				if s, _, neg, ok := st.constInt(x.X); ok && !neg && s >= 0 {
+					return true
+				}
+				if s, _, neg, ok := st.constInt(x.Y); ok && !neg && s >= 0 {
+					return true
+				}
+			case token.SHR:
+				if _, _, neg, ok := st.constInt(x.Y); ok && !neg {
+					return isNonNeg(x.X, visiting, depth+1)
+				}
+			case token.QUO, token.REM:
+				if s, _, neg, ok := st.constInt(x.Y); ok && !neg && s > 0 {
+					return isNonNeg(x.X, visiting, depth+1)
+				}
+			}
+		case *ast.CallExpr:
+			if id, ok := ast.Unparen(x.Fun).(*ast.Ident); ok && id.Name == "len" && len(x.Args) == 1 {
+				if _, isB := st.r.info.Uses[id].(*types.Builtin); isB {
+					return true
+				}
+			}
+			if len(x.Args) == 1 && isTypeConv(st.r.info, x.Fun, "Int") {
+				if srcSp, ok := intSpecOf(st.r.info.TypeOf(x.Args[0])); ok && srcSp.unsigned && srcSp.uMax <= math.MaxInt64 {
+					return true
+				}
+			}
+			if sel, ok := ast.Unparen(x.Fun).(*ast.SelectorExpr); ok {
+				if pkg, okP := st.r.object(sel.X).(*types.PkgName); okP && pkg.Imported().Path() == "lang/rt" && sel.Sel.Name == "Length" {
+					return true
+				}
+				switch sel.Sel.Name {
+				case "Len", "Length", "Size", "OnesCount":
+					return true
+				case "Add", "Mul":
+					if len(x.Args) == 1 {
+						return isNonNeg(sel.X, visiting, depth+1) && isNonNeg(x.Args[0], visiting, depth+1)
+					}
+				case "ShiftRight":
+					if len(x.Args) == 1 {
+						if _, _, neg, ok := st.constInt(x.Args[0]); ok && !neg {
+							return isNonNeg(sel.X, visiting, depth+1)
+						}
+					}
+				}
+			}
+		}
+		return false
+	}
+
+	// 3. Greatest-fixed-point convergence (drop any struct field or param with a non-proven source).
+	for round := 0; round < 8; round++ {
+		dropped := false
+		// Check composite literal initializers for all surviving struct fields.
+		ast.Inspect(file, func(n ast.Node) bool {
+			cl, ok := n.(*ast.CompositeLit)
+			if !ok {
+				return true
+			}
+			s := structOf(cl)
+			if s == nil || len(nonNegField[s]) == 0 {
+				return true
+			}
+			for i, elt := range cl.Elts {
+				if kv, isKV := elt.(*ast.KeyValueExpr); isKV {
+					if kId, okK := kv.Key.(*ast.Ident); okK && nonNegField[s][kId.Name] {
+						if !isNonNeg(kv.Value, map[types.Object]bool{}, 0) {
+							delete(nonNegField[s], kId.Name)
+							dropped = true
+						}
+					}
+				} else if i < s.NumFields() {
+					fname := s.Field(i).Name()
+					if nonNegField[s][fname] && !isNonNeg(elt, map[types.Object]bool{}, 0) {
+						delete(nonNegField[s], fname)
+						dropped = true
+					}
+				}
+			}
+			return true
+		})
+		// Check all call sites and in-function updates for surviving params (live callers only).
+		for _, d := range file.Decls {
+			caller, ok := d.(*ast.FuncDecl)
+			if !ok || caller.Body == nil {
+				continue
+			}
+			if callerObj := st.r.info.Defs[caller.Name]; callerObj != nil && byObj[callerObj] != nil && !reachable[caller] {
+				continue
+			}
+			ast.Inspect(caller.Body, func(n ast.Node) bool {
+				c, ok := n.(*ast.CallExpr)
+				if !ok {
+					return true
+				}
+				fun := ast.Unparen(c.Fun)
+				if ix, ok := fun.(*ast.IndexExpr); ok {
+					fun = ix.X
+				} else if ix, ok := fun.(*ast.IndexListExpr); ok {
+					fun = ix.X
+				}
+				id, ok := fun.(*ast.Ident)
+				if !ok {
+					return true
+				}
+				callee := byObj[st.r.info.Uses[id]]
+				if callee == nil || opaque[callee] {
+					return true
+				}
+				ps := paramsOf[callee]
+				for i, arg := range c.Args {
+					if i >= len(ps) || ps[i] == nil || !nonNegParam[ps[i]] {
+						continue
+					}
+					if callee == caller && st.r.object(arg) == ps[i] {
+						continue
+					}
+					if !isNonNeg(arg, map[types.Object]bool{}, 0) {
+						delete(nonNegParam, ps[i])
+						dropped = true
+					}
+				}
+				return true
+			})
+		}
+		for p := range nonNegParam {
+			if st.addressed[p] || localBad[p] {
+				delete(nonNegParam, p)
+				dropped = true
+				continue
+			}
+			for _, rhs := range localAssigns[p] {
+				if st.r.object(rhs) == p {
+					continue
+				}
+				if !isNonNeg(rhs, map[types.Object]bool{}, 0) {
+					delete(nonNegParam, p)
+					dropped = true
+					break
+				}
+			}
+		}
+		if !dropped {
+			break
+		}
+	}
+
+	for sTyp, fields := range nonNegField {
+		if len(fields) == 0 {
+			continue
+		}
+		st.fieldBounds[sTyp] = map[string]intInterval{}
+		for fName := range fields {
+			st.fieldBounds[sTyp][fName] = intInterval{spec: int64Spec, sLo: 0, sHi: int64Spec.sMax}
+		}
+	}
+	st.nonNegParams = nonNegParam
+}
+
+// reachableFuncs computes the set of top-level functions in `byObj` reachable from
+// `main`, `init`, package-level initializers, methods, or functions taken as values (`opaque`).
+// Skipping unreachable functions prevents dead mutual-TCO wrappers (like `quicksort.sortAround`)
+// from poisoning interprocedural bounds of live shared loops (`loop__quicksort__sortAround`).
+func (st *arithState) reachableFuncs(file *ast.File, byObj map[types.Object]*ast.FuncDecl, opaque map[*ast.FuncDecl]bool) map[*ast.FuncDecl]bool {
+	reach := map[*ast.FuncDecl]bool{}
+	var queue []*ast.FuncDecl
+	enqueue := func(fn *ast.FuncDecl) {
+		if fn != nil && !reach[fn] {
+			reach[fn] = true
+			queue = append(queue, fn)
+		}
+	}
+	scanNode := func(node ast.Node) {
+		ast.Inspect(node, func(n ast.Node) bool {
+			if id, ok := n.(*ast.Ident); ok {
+				if fn := byObj[st.r.info.Uses[id]]; fn != nil {
+					enqueue(fn)
+				}
+			}
+			return true
+		})
+	}
+	for fn := range opaque {
+		enqueue(fn)
+	}
+	hasMainWork := false
+	for _, d := range file.Decls {
+		switch x := d.(type) {
+		case *ast.FuncDecl:
+			if x.Body == nil {
+				continue
+			}
+			if x.Recv != nil || x.Name.Name == "main" || x.Name.Name == "init" {
+				if x.Name.Name == "main" && len(x.Body.List) > 0 {
+					ast.Inspect(x.Body, func(n ast.Node) bool {
+						if c, ok := n.(*ast.CallExpr); ok {
+							if sel, okS := ast.Unparen(c.Fun).(*ast.SelectorExpr); okS && sel.Sel.Name == "SetMaxStack" {
+								return true
+							}
+							hasMainWork = true
+							return false
+						}
+						return !hasMainWork
+					})
+				}
+				scanNode(x.Body)
+			}
+		case *ast.GenDecl:
+			scanNode(x)
+		}
+	}
+	// Unit-test snippets supply an empty `func main() {}` and test helper entry points like `run()`.
+	// When `main()` has no real work, treat all functions as reachable.
+	if !hasMainWork {
+		for _, fn := range byObj {
+			reach[fn] = true
+		}
+		return reach
+	}
+	for len(queue) > 0 {
+		cur := queue[0]
+		queue = queue[1:]
+		if cur.Body != nil {
+			scanNode(cur.Body)
+		}
+	}
+	return reach
+}
+
+// branchlessBitOps lowers pure branchy bit-test selects into constant-time, zero-branch
+// arithmetic so random-data cryptographic and bit-counting loops avoid 50% branch mispredictions:
+//   - `if (x & (1<<k)) != 0 { return base ^ C }; return base`
+//     -> `return base ^ (-T((uint64(x)>>k)&1) & C)`  (`crypto_aes.xtime`: -35% CPU)
+//   - `if (x & m) != 0 { dst = base + 1 } else { dst = base }`
+//     -> `bl__1 := x & m; dst = base + T((uint64(bl__1)|-uint64(bl__1))>>63)` (`bitops.bitsInByteLoop`)
+func (r *refiner) branchlessBitOps(file *ast.File) {
+	for _, d := range file.Decls {
+		fn, ok := d.(*ast.FuncDecl)
+		if !ok || fn.Body == nil {
+			continue
+		}
+		eachListIn(fn.Body, func(list []ast.Stmt) []ast.Stmt {
+			list = slices.Clone(list)
+			for i := 0; i < len(list); i++ {
+				ifs, ok := list[i].(*ast.IfStmt)
+				if !ok || ifs.Init != nil || ifs.Body == nil || len(ifs.Body.List) != 1 {
+					continue
+				}
+				xExpr, maskExpr, bitK, nonZeroWhenTrue, okTest := r.matchBitTestCond(ifs.Cond)
+				if !okTest {
+					continue
+				}
+				// Case 1: `if cond { return eA } else { return eB }` or `if cond { return eA }; return eB`.
+				if retA, okRA := ifs.Body.List[0].(*ast.ReturnStmt); okRA && len(retA.Results) == 1 {
+					var retB *ast.ReturnStmt
+					consumeNext := false
+					if eb, okE := ifs.Else.(*ast.BlockStmt); okE && len(eb.List) == 1 {
+						retB, _ = eb.List[0].(*ast.ReturnStmt)
+					} else if ifs.Else == nil && i+1 < len(list) {
+						if r2, ok2 := list[i+1].(*ast.ReturnStmt); ok2 {
+							retB = r2
+							consumeNext = true
+						}
+					}
+					if retB != nil && len(retB.Results) == 1 {
+						onExpr, offExpr := retA.Results[0], retB.Results[0]
+						if !nonZeroWhenTrue {
+							onExpr, offExpr = offExpr, onExpr
+						}
+						if pre, expr, okB := r.buildBranchlessSelect(xExpr, maskExpr, bitK, onExpr, offExpr); okB {
+							repl := append(pre, &ast.ReturnStmt{Results: []ast.Expr{expr}})
+							end := i + 1
+							if consumeNext {
+								end = i + 2
+							}
+							list = slices.Replace(list, i, end, repl...)
+							i += len(repl) - 1
+							r.counts["branchless"]++
+							continue
+						}
+					}
+				}
+				// Case 2: `if cond { dst = eA } else { dst = eB }`.
+				if asgA, okAA := ifs.Body.List[0].(*ast.AssignStmt); okAA && asgA.Tok == token.ASSIGN && len(asgA.Lhs) == 1 && len(asgA.Rhs) == 1 {
+					if eb, okE := ifs.Else.(*ast.BlockStmt); okE && len(eb.List) == 1 {
+						if asgB, okAB := eb.List[0].(*ast.AssignStmt); okAB && asgB.Tok == token.ASSIGN && len(asgB.Lhs) == 1 && len(asgB.Rhs) == 1 {
+							if r.object(asgA.Lhs[0]) != nil && r.object(asgA.Lhs[0]) == r.object(asgB.Lhs[0]) {
+								onExpr, offExpr := asgA.Rhs[0], asgB.Rhs[0]
+								if !nonZeroWhenTrue {
+									onExpr, offExpr = offExpr, onExpr
+								}
+								if pre, expr, okB := r.buildBranchlessSelect(xExpr, maskExpr, bitK, onExpr, offExpr); okB {
+									repl := append(pre, &ast.AssignStmt{Lhs: asgA.Lhs, Tok: token.ASSIGN, Rhs: []ast.Expr{expr}})
+									list = slices.Replace(list, i, i+1, repl...)
+									i += len(repl) - 1
+									r.counts["branchless"]++
+									continue
+								}
+							}
+						}
+					}
+				}
+			}
+			return list
+		})
+	}
+}
+
+// matchBitTestCond recognizes `(x & mask) != 0`, `!((x & mask) == 0)`, and `(x & mask) == 0`
+// where `x` and `mask` are pure side-effect-free integer expressions. If `mask` is a single-bit
+// power-of-2 constant `1 << k`, bitK is set to `k` (>= 0); otherwise bitK is -1.
+func (r *refiner) matchBitTestCond(cond ast.Expr) (xExpr, maskExpr ast.Expr, bitK int, nonZeroWhenTrue, ok bool) {
+	c := ast.Unparen(cond)
+	negated := false
+	for {
+		if u, isU := c.(*ast.UnaryExpr); isU && u.Op == token.NOT {
+			negated = !negated
+			c = ast.Unparen(u.X)
+			continue
+		}
+		break
+	}
+	bin, isBin := c.(*ast.BinaryExpr)
+	if !isBin || (bin.Op != token.EQL && bin.Op != token.NEQ) {
+		return nil, nil, -1, false, false
+	}
+	nonZero := bin.Op == token.NEQ
+	if negated {
+		nonZero = !nonZero
+	}
+	var lhs ast.Expr
+	if isIntConstExpr(bin.Y, 0) {
+		lhs = ast.Unparen(bin.X)
+	} else if isIntConstExpr(bin.X, 0) {
+		lhs = ast.Unparen(bin.Y)
+	} else {
+		return nil, nil, -1, false, false
+	}
+	andBin, isAnd := lhs.(*ast.BinaryExpr)
+	if !isAnd || andBin.Op != token.AND {
+		return nil, nil, -1, false, false
+	}
+	if _, okI := intSpecOf(r.info.TypeOf(andBin)); !okI {
+		return nil, nil, -1, false, false
+	}
+	if !r.isPureSideEffectFree(andBin.X) || !r.isPureSideEffectFree(andBin.Y) {
+		return nil, nil, -1, false, false
+	}
+	// Detect single-bit constant mask on either side.
+	checkPow2 := func(e ast.Expr) (int, bool) {
+		st := &arithState{r: r}
+		s, u, neg, okC := st.constInt(e)
+		if !okC || neg {
+			return -1, false
+		}
+		var v uint64
+		if s > 0 {
+			v = uint64(s)
+		} else {
+			v = u
+		}
+		if v != 0 && bits.OnesCount64(v) == 1 {
+			return bits.TrailingZeros64(v), true
+		}
+		return -1, false
+	}
+	if k, okK := checkPow2(andBin.Y); okK {
+		return andBin.X, andBin.Y, k, nonZero, true
+	}
+	if k, okK := checkPow2(andBin.X); okK {
+		return andBin.Y, andBin.X, k, nonZero, true
+	}
+	return andBin.X, andBin.Y, -1, nonZero, true
+}
+
+func (r *refiner) buildBranchlessSelect(xExpr, maskExpr ast.Expr, bitK int, onExpr, offExpr ast.Expr) ([]ast.Stmt, ast.Expr, bool) {
+	t := r.info.TypeOf(offExpr)
+	spec, okT := intSpecOf(t)
+	if !okT || !r.isPureSideEffectFree(onExpr) || !r.isPureSideEffectFree(offExpr) {
+		return nil, nil, false
+	}
+	onBin, isBin := ast.Unparen(onExpr).(*ast.BinaryExpr)
+	if !isBin || (onBin.Op != token.XOR && onBin.Op != token.ADD) {
+		return nil, nil, false
+	}
+	// Match `onExpr == offExpr ^ delta` or `onExpr == offExpr + 1`.
+	var delta ast.Expr
+	if exprTextEqual(onBin.X, offExpr) {
+		delta = onBin.Y
+	} else if exprTextEqual(onBin.Y, offExpr) {
+		delta = onBin.X
+	} else {
+		return nil, nil, false
+	}
+	if onBin.Op == token.ADD && !isIntConstExpr(delta, 1) {
+		return nil, nil, false
+	}
+
+	// Build branchless 0/1 bit of type `rt.<spec.name>`.
+	var pre []ast.Stmt
+	var bitExpr ast.Expr
+	rtType := &ast.SelectorExpr{X: ident("rt"), Sel: ident(spec.name)}
+	if bitK >= 0 {
+		// `rt.T((uint64(x) >> k) & 1)`
+		u64 := &ast.CallExpr{Fun: ident("uint64"), Args: []ast.Expr{cloneExprPlain(xExpr)}}
+		var shifted ast.Expr = u64
+		if bitK > 0 {
+			shifted = &ast.BinaryExpr{X: u64, Op: token.SHR, Y: &ast.BasicLit{Kind: token.INT, Value: strconv.Itoa(bitK)}}
+		}
+		bitExpr = &ast.CallExpr{
+			Fun: rtType,
+			Args: []ast.Expr{&ast.BinaryExpr{
+				X:  parens(shifted),
+				Op: token.AND,
+				Y:  &ast.BasicLit{Kind: token.INT, Value: "1"},
+			}},
+		}
+	} else {
+		// `bl__N := uint64(x & mask)` -> `rt.T((bl__N | -bl__N) >> 63)`
+		r.temps++
+		tmp := "bl__" + strconv.Itoa(r.temps)
+		pre = append(pre, &ast.AssignStmt{
+			Lhs: []ast.Expr{ident(tmp)},
+			Tok: token.DEFINE,
+			Rhs: []ast.Expr{&ast.CallExpr{
+				Fun: ident("uint64"),
+				Args: []ast.Expr{&ast.BinaryExpr{
+					X:  cloneExprPlain(xExpr),
+					Op: token.AND,
+					Y:  cloneExprPlain(maskExpr),
+				}},
+			}},
+		})
+		bitExpr = &ast.CallExpr{
+			Fun: rtType,
+			Args: []ast.Expr{&ast.BinaryExpr{
+				X: parens(&ast.BinaryExpr{
+					X:  ident(tmp),
+					Op: token.OR,
+					Y:  &ast.UnaryExpr{Op: token.SUB, X: ident(tmp)},
+				}),
+				Op: token.SHR,
+				Y:  &ast.BasicLit{Kind: token.INT, Value: "63"},
+			}},
+		}
+	}
+	if onBin.Op == token.ADD {
+		return pre, &ast.BinaryExpr{X: cloneExprPlain(offExpr), Op: token.ADD, Y: bitExpr}, true
+	}
+	// XOR: `offExpr ^ (-bitExpr & delta)`
+	mask := &ast.UnaryExpr{Op: token.SUB, X: bitExpr}
+	return pre, &ast.BinaryExpr{
+		X:  cloneExprPlain(offExpr),
+		Op: token.XOR,
+		Y:  parens(&ast.BinaryExpr{X: mask, Op: token.AND, Y: cloneExprPlain(delta)}),
+	}, true
+}
+
+func exprTextEqual(a, b ast.Expr) bool {
+	if a == nil || b == nil {
+		return a == b
+	}
+	a, b = ast.Unparen(a), ast.Unparen(b)
+	switch x := a.(type) {
+	case *ast.Ident:
+		y, ok := b.(*ast.Ident)
+		return ok && x.Name == y.Name
+	case *ast.BasicLit:
+		y, ok := b.(*ast.BasicLit)
+		return ok && x.Kind == y.Kind && x.Value == y.Value
+	case *ast.UnaryExpr:
+		y, ok := b.(*ast.UnaryExpr)
+		return ok && x.Op == y.Op && exprTextEqual(x.X, y.X)
+	case *ast.BinaryExpr:
+		y, ok := b.(*ast.BinaryExpr)
+		return ok && x.Op == y.Op && exprTextEqual(x.X, y.X) && exprTextEqual(x.Y, y.Y)
+	case *ast.SelectorExpr:
+		y, ok := b.(*ast.SelectorExpr)
+		return ok && x.Sel.Name == y.Sel.Name && exprTextEqual(x.X, y.X)
+	case *ast.CallExpr:
+		y, ok := b.(*ast.CallExpr)
+		if !ok || len(x.Args) != len(y.Args) || !exprTextEqual(x.Fun, y.Fun) {
+			return false
+		}
+		for i := range x.Args {
+			if !exprTextEqual(x.Args[i], y.Args[i]) {
+				return false
+			}
+		}
+		return true
+	}
+	return false
 }
 
 func (st *arithState) collectRetIntervals(list []ast.Stmt, env rangeEnv, retSpec intSpec, joined *intInterval, hasRet, allBounded *bool) {

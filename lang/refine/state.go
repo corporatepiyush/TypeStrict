@@ -381,6 +381,37 @@ func (r *refiner) directState(file *ast.File) {
 			rewriteNodeExprs(fn.Body, rw)
 		}
 	}
+
+	// 6. Prune unreferenced State wrapper functions whose call sites were all rewritten
+	//    to `f__srun` so their escaping `func(s__wrap)` closures never poison `inPlace`.
+	if len(active) > 0 {
+		referenced := map[types.Object]bool{}
+		for _, d := range file.Decls {
+			if fn, ok := d.(*ast.FuncDecl); ok {
+				if obj := r.info.Defs[fn.Name]; obj != nil && active[obj] != nil {
+					continue
+				}
+			}
+			ast.Inspect(d, func(n ast.Node) bool {
+				if id, ok := n.(*ast.Ident); ok {
+					if obj := r.info.Uses[id]; obj != nil && active[obj] != nil {
+						referenced[obj] = true
+					}
+				}
+				return true
+			})
+		}
+		kept := file.Decls[:0]
+		for _, d := range file.Decls {
+			if fn, ok := d.(*ast.FuncDecl); ok && fn.Recv == nil && fn.Name.Name != "main" && fn.Name.Name != "init" {
+				if obj := r.info.Defs[fn.Name]; obj != nil && active[obj] != nil && !referenced[obj] {
+					continue
+				}
+			}
+			kept = append(kept, d)
+		}
+		file.Decls = kept
+	}
 }
 
 func singleFuncStructField(t types.Type) (string, bool) {

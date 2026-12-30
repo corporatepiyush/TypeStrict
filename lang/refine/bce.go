@@ -51,12 +51,28 @@ func (r *refiner) fastIndex(file *ast.File) {
 		}
 		return true
 	})
-	st := &arithState{r: r, addressed: addressed, computed: map[ast.Expr]intInterval{}}
-	paramBounds, sticky := st.inferParamBounds(file)
+	st := &arithState{
+		r:           r,
+		addressed:   addressed,
+		computed:    map[ast.Expr]intInterval{},
+		retBounds:   map[types.Object]intInterval{},
+		retDelta:    map[types.Object]accDelta{},
+		fieldBounds: map[*types.Struct]map[string]intInterval{},
+	}
+	paramBounds, sticky := st.prepareWholeProgramBounds(file)
+
+	hasRT := false
+	for _, imp := range file.Imports {
+		if imp.Path != nil && imp.Path.Value == `"lang/rt"` {
+			hasRT = true
+			break
+		}
+	}
 
 	b := &bceState{
 		r:               r,
 		st:              st,
+		hasRT:           hasRT,
 		paramBounds:     paramBounds,
 		sticky:          sticky,
 		minLen:          map[types.Object]int64{},
@@ -84,6 +100,12 @@ func (r *refiner) fastIndex(file *ast.File) {
 			maps.Copy(env, initEnv)
 		}
 		st.loopSticky = sticky[fn]
+		b.curParams = map[types.Object]bool{}
+		for _, p := range b.paramsOf[fn] {
+			if p != nil {
+				b.curParams[p] = true
+			}
+		}
 		rel := newRelEnv()
 		if lt, ok := b.paramLtLen[fn]; ok {
 			for k, vs := range lt {
@@ -98,12 +120,15 @@ func (r *refiner) fastIndex(file *ast.File) {
 		// Seed local minLen from whole-program globals + parameters of fn.
 		localMin := maps.Clone(b.minLen)
 		fn.Body.List = b.walkStmts(fn.Body.List, env, rel, localMin)
+		b.emitNonLoopBCEHints(fn, env, localMin)
 	}
 }
 
 type bceState struct {
 	r               *refiner
 	st              *arithState
+	hasRT           bool
+	curParams       map[types.Object]bool
 	paramBounds     map[*ast.FuncDecl]rangeEnv
 	sticky          map[*ast.FuncDecl]map[types.Object]intInterval
 	minLen          map[types.Object]int64
@@ -927,6 +952,7 @@ func (b *bceState) fnPreservesParamLen(fn *ast.FuncDecl, pIdx int, p types.Objec
 // passing `high < a.Len()`, `quicksort.sift` passing `size <= a.Len()`).
 // Runs multiple rounds so transitive chains (`heapsort -> drain -> sift`) converge!
 func (b *bceState) inferRelationalParams(file *ast.File) {
+	reachable := b.st.reachableFuncs(file, b.byObj, b.opaque)
 	for round := 0; round < 3; round++ {
 		seen := map[*ast.FuncDecl]bool{}
 		allLt := map[*ast.FuncDecl]map[relPair]bool{}
@@ -935,6 +961,9 @@ func (b *bceState) inferRelationalParams(file *ast.File) {
 		for _, d := range file.Decls {
 			caller, ok := d.(*ast.FuncDecl)
 			if !ok || caller.Body == nil {
+				continue
+			}
+			if callerObj := b.r.info.Defs[caller.Name]; callerObj != nil && b.byObj[callerObj] != nil && !reachable[caller] {
 				continue
 			}
 			rel := newRelEnv()
@@ -1780,7 +1809,227 @@ func (b *bceState) walkFor(x *ast.ForStmt, env rangeEnv, rel *relEnv, localMin m
 			b.r.counts["bce-hint"]++
 		}
 	}
+	// Pre-loop SSA range/induction guards: communicate Stage-2's proven interprocedural
+	// parameter bounds (`entryEnv` / `loopSticky`) to Go's intraprocedural SSA `prove` pass
+	// for parameters used in direct `Items[...]` indexing or variable shifts inside the loop.
+	// Because `rt.Unreachable()` is `//go:noinline` panic, Go treats the fallthrough edge as
+	// an unconditional range fact, eliminating inner-loop `Found IsInBounds` and shift clamps
+	// (`navier.solveRow`, `math_cordic.cordicStep`, `crypto_aes`, `crypto_pbkdf2`, `quicksort`).
+	if b.hasRT && len(b.curParams) > 0 {
+		guardVars := map[types.Object]bool{}
+		isGuardEligible := func(o types.Object) bool {
+			if o == nil {
+				return false
+			}
+			if b.curParams[o] {
+				return true
+			}
+			// Also guard loop-invariant outer locals (such as `licm__1 := row * j__` hoisted
+			// right before the loop) whose product bounds Go's intraprocedural SSA `prove`
+			// cannot infer from `1 <= j__ <= 128`.
+			if !mod[o] {
+				if _, hasEntry := entryEnv[o]; hasEntry {
+					if _, isVar := o.(*types.Var); isVar {
+						return true
+					}
+				}
+			}
+			return false
+		}
+		ast.Inspect(x.Body, func(n ast.Node) bool {
+			switch nd := n.(type) {
+			case *ast.IndexExpr:
+				if sel, ok := ast.Unparen(nd.X).(*ast.SelectorExpr); ok && sel.Sel.Name == "Items" {
+					ast.Inspect(nd.Index, func(m ast.Node) bool {
+						if id, isId := m.(*ast.Ident); isId {
+							if o := b.r.info.Uses[id]; isGuardEligible(o) {
+								guardVars[o] = true
+							}
+						}
+						return true
+					})
+				}
+			case *ast.BinaryExpr:
+				if nd.Op == token.SHR || nd.Op == token.SHL {
+					ast.Inspect(nd.Y, func(m ast.Node) bool {
+						if id, isId := m.(*ast.Ident); isId {
+							if o := b.r.info.Uses[id]; isGuardEligible(o) {
+								guardVars[o] = true
+							}
+						}
+						return true
+					})
+				}
+			}
+			return true
+		})
+		// Also include params/outer-locals used in defining a local index var like `at := i__ + licm__1`.
+		indexLocals := map[types.Object]bool{}
+		ast.Inspect(x.Body, func(n ast.Node) bool {
+			if ix, ok := n.(*ast.IndexExpr); ok {
+				if sel, ok := ast.Unparen(ix.X).(*ast.SelectorExpr); ok && sel.Sel.Name == "Items" {
+					ast.Inspect(ix.Index, func(m ast.Node) bool {
+						if id, isId := m.(*ast.Ident); isId {
+							if o := b.r.info.Uses[id]; o != nil && !isGuardEligible(o) {
+								indexLocals[o] = true
+							}
+						}
+						return true
+					})
+				}
+			}
+			return true
+		})
+		if len(indexLocals) > 0 {
+			ast.Inspect(x.Body, func(n ast.Node) bool {
+				if a, ok := n.(*ast.AssignStmt); ok && len(a.Lhs) == len(a.Rhs) {
+					for i, l := range a.Lhs {
+						if indexLocals[b.r.object(l)] {
+							ast.Inspect(a.Rhs[i], func(m ast.Node) bool {
+								if id, isId := m.(*ast.Ident); isId {
+									if o := b.r.info.Uses[id]; isGuardEligible(o) {
+										guardVars[o] = true
+									}
+								}
+								return true
+							})
+						}
+					}
+				}
+				return true
+			})
+		}
+		var ordered []types.Object
+		for v := range guardVars {
+			ordered = append(ordered, v)
+		}
+		slices.SortFunc(ordered, func(a, b types.Object) int {
+			if a.Name() < b.Name() {
+				return -1
+			}
+			if a.Name() > b.Name() {
+				return 1
+			}
+			return 0
+		})
+		var rangeGuards []ast.Stmt
+		for _, v := range ordered {
+			spec, ok := b.st.trackable(v)
+			if !ok || spec.unsigned {
+				continue
+			}
+			var cond ast.Expr
+			if !mod[v] {
+				if iv, has := entryEnv[v]; has && iv.spec.name == spec.name {
+					hasLo := iv.sLo >= 0 && iv.sLo <= maxLenBound/2
+					hasHi := iv.sHi >= iv.sLo && iv.sHi <= maxLenBound/2
+					if hasLo && hasHi {
+						cond = &ast.BinaryExpr{
+							X:  &ast.BinaryExpr{X: ident(v.Name()), Op: token.LSS, Y: &ast.BasicLit{Kind: token.INT, Value: strconv.FormatInt(iv.sLo, 10)}},
+							Op: token.LOR,
+							Y:  &ast.BinaryExpr{X: ident(v.Name()), Op: token.GTR, Y: &ast.BasicLit{Kind: token.INT, Value: strconv.FormatInt(iv.sHi, 10)}},
+						}
+					} else if hasLo {
+						cond = &ast.BinaryExpr{X: ident(v.Name()), Op: token.LSS, Y: &ast.BasicLit{Kind: token.INT, Value: strconv.FormatInt(iv.sLo, 10)}}
+					}
+				}
+			} else if sticky, has := b.st.loopSticky[v]; has && sticky.spec.name == spec.name && sticky.sLo >= 0 && sticky.sLo <= maxLenBound/2 {
+				cond = &ast.BinaryExpr{X: ident(v.Name()), Op: token.LSS, Y: &ast.BasicLit{Kind: token.INT, Value: strconv.FormatInt(sticky.sLo, 10)}}
+			}
+			if cond != nil {
+				rangeGuards = append(rangeGuards, &ast.IfStmt{
+					Cond: cond,
+					Body: &ast.BlockStmt{List: []ast.Stmt{
+						&ast.ExprStmt{X: &ast.CallExpr{Fun: &ast.SelectorExpr{X: ident("rt"), Sel: ident("Unreachable")}}},
+					}},
+				})
+				b.r.counts["bce-hint"]++
+			}
+		}
+		if len(rangeGuards) > 0 {
+			hints = append(rangeGuards, hints...)
+		}
+	}
 	return hints
+}
+
+// emitNonLoopBCEHints prepends a trap-free `_ = w.Items[maxIdx]` hint at entry to non-loop
+// functions that perform multiple direct `w.Items[...]` accesses on a proven-length parameter
+// (e.g. `crypto_pbkdf2.scheduleWord` doing 4 masked reads on a 16-element slice).
+func (b *bceState) emitNonLoopBCEHints(fn *ast.FuncDecl, env rangeEnv, localMin map[types.Object]int64) {
+	if fn.Body == nil || len(fn.Body.List) == 0 {
+		return
+	}
+	hasLoop := false
+	ast.Inspect(fn.Body, func(n ast.Node) bool {
+		if _, ok := n.(*ast.ForStmt); ok {
+			hasLoop = true
+			return false
+		}
+		return !hasLoop
+	})
+	if hasLoop {
+		return
+	}
+	counts := map[types.Object]int{}
+	maxIdx := map[types.Object]int64{}
+	ast.Inspect(fn.Body, func(n ast.Node) bool {
+		if _, isLit := n.(*ast.FuncLit); isLit {
+			return false
+		}
+		ix, ok := n.(*ast.IndexExpr)
+		if !ok {
+			return true
+		}
+		sel, ok := ast.Unparen(ix.X).(*ast.SelectorExpr)
+		if !ok || sel.Sel.Name != "Items" {
+			return true
+		}
+		lo := b.r.object(sel.X)
+		if lo == nil || !b.curParams[lo] || localMin[lo] <= 0 {
+			return true
+		}
+		iv, okIv := b.st.intervalOf(ix.Index, env)
+		if !okIv || iv.spec.unsigned || iv.sLo < 0 || iv.sHi >= localMin[lo] {
+			return true
+		}
+		counts[lo]++
+		if cur, has := maxIdx[lo]; !has || iv.sHi > cur {
+			maxIdx[lo] = iv.sHi
+		}
+		return true
+	})
+	var ordered []types.Object
+	for lo, cnt := range counts {
+		if cnt >= 2 && localMin[lo] > maxIdx[lo] && maxIdx[lo] >= 0 {
+			ordered = append(ordered, lo)
+		}
+	}
+	if len(ordered) == 0 {
+		return
+	}
+	slices.SortFunc(ordered, func(a, b types.Object) int {
+		if a.Name() < b.Name() {
+			return -1
+		}
+		if a.Name() > b.Name() {
+			return 1
+		}
+		return 0
+	})
+	var hints []ast.Stmt
+	for _, lo := range ordered {
+		hints = append(hints, &ast.AssignStmt{
+			Lhs: []ast.Expr{ident("_")},
+			Tok: token.ASSIGN,
+			Rhs: []ast.Expr{&ast.IndexExpr{
+				X:     &ast.SelectorExpr{X: ident(lo.Name()), Sel: ident("Items")},
+				Index: &ast.BasicLit{Kind: token.INT, Value: strconv.FormatInt(maxIdx[lo], 10)},
+			}},
+		})
+		b.r.counts["bce-hint"]++
+	}
+	fn.Body.List = append(hints, fn.Body.List...)
 }
 
 func (b *bceState) listModifiedLengthIn(body *ast.BlockStmt, v types.Object) bool {
@@ -1800,6 +2049,12 @@ func (b *bceState) listModifiedLengthIn(body *ast.BlockStmt, v types.Object) boo
 					if b.unwrapLengthPreservingObj(rhs) == v {
 						continue
 					}
+					// Allow `v = tmp` when `tmp` is a local variable definitely assigned on every
+					// branch of an `if/else` (or `:=`) exclusively from length-preserving updates
+					// of `v` (e.g. `crypto_pbkdf2.compressLoop`: `if c < 16 { t2 = w__ } else { t2 = w__.SetOwned(...) }`).
+					if tmp := b.r.object(rhs); tmp != nil && tmp != v && !b.curParams[tmp] && b.tmpPreservesListLen(body, tmp, v) {
+						continue
+					}
 					bad = true
 					return false
 				}
@@ -1808,6 +2063,61 @@ func (b *bceState) listModifiedLengthIn(body *ast.BlockStmt, v types.Object) boo
 		return !bad
 	})
 	return bad
+}
+
+func (b *bceState) tmpPreservesListLen(body *ast.BlockStmt, tmp, v types.Object) bool {
+	if b.st.addressed[tmp] {
+		return false
+	}
+	// Find all assignments to tmp inside body and verify every RHS preserves len(v),
+	// plus that tmp is definitely assigned (either initialized via `:=` or assigned in both
+	// branches of an `if/else` before use).
+	assigned := 0
+	allOk := true
+	definite := false
+	ast.Inspect(body, func(n ast.Node) bool {
+		if !allOk {
+			return false
+		}
+		switch x := n.(type) {
+		case *ast.IfStmt:
+			if eb, ok := x.Else.(*ast.BlockStmt); ok {
+				inThen, inElse := false, false
+				for _, s := range x.Body.List {
+					if a, ok := s.(*ast.AssignStmt); ok && a.Tok == token.ASSIGN && len(a.Lhs) == 1 && len(a.Rhs) == 1 && b.r.object(a.Lhs[0]) == tmp {
+						inThen = true
+					}
+				}
+				for _, s := range eb.List {
+					if a, ok := s.(*ast.AssignStmt); ok && a.Tok == token.ASSIGN && len(a.Lhs) == 1 && len(a.Rhs) == 1 && b.r.object(a.Lhs[0]) == tmp {
+						inElse = true
+					}
+				}
+				if inThen && inElse {
+					definite = true
+				}
+			}
+		case *ast.AssignStmt:
+			for i, l := range x.Lhs {
+				if b.r.object(l) == tmp {
+					if len(x.Lhs) != len(x.Rhs) {
+						allOk = false
+						return false
+					}
+					assigned++
+					if x.Tok == token.DEFINE {
+						definite = true
+					}
+					if b.unwrapLengthPreservingObj(ast.Unparen(x.Rhs[i])) != v {
+						allOk = false
+						return false
+					}
+				}
+			}
+		}
+		return allOk
+	})
+	return allOk && assigned > 0 && definite
 }
 
 func (b *bceState) walkStmtsWithHints(list []ast.Stmt, env rangeEnv, rel *relEnv, localMin map[types.Object]int64, maxAccessed map[types.Object]int64) []ast.Stmt {

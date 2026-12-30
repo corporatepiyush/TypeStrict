@@ -127,6 +127,14 @@ func (b Bytes) Int16At(i Int) Option[Int] {
 	return Some(Int(int16(uint16(b.s[i])<<8 | uint16(b.s[i+1]))))
 }
 
+// Int16AtOr reads a big-endian 16-bit signed number or returns fallback without Option boxing.
+func (b Bytes) Int16AtOr(i Int, fallback Int) Int {
+	if i < 0 || i > Int(len(b.s))-2 {
+		return fallback
+	}
+	return Int(int16(uint16(b.s[i])<<8 | uint16(b.s[i+1])))
+}
+
 // Int32At reads a big-endian 32-bit signed number directly from the backing string
 // without allocating a temporary []byte conversion.
 func (b Bytes) Int32At(i Int) Option[Int] {
@@ -134,6 +142,16 @@ func (b Bytes) Int32At(i Int) Option[Int] {
 		return None[Int]()
 	}
 	return Some(Int(int32(uint32(b.s[i])<<24 | uint32(b.s[i+1])<<16 | uint32(b.s[i+2])<<8 | uint32(b.s[i+3]))))
+}
+
+// Int32AtOr reads a big-endian 32-bit signed number or returns fallback without Option boxing.
+// Stage 2 rewrites `b.Int32At(i).OrElse(fallback)` into Int32AtOr so helpers like
+// `crypto_sha1.wordAt` stay well under Go's inline cost budget (cost ~25 vs 84).
+func (b Bytes) Int32AtOr(i Int, fallback Int) Int {
+	if i < 0 || i > Int(len(b.s))-4 {
+		return fallback
+	}
+	return Int(int32(uint32(b.s[i])<<24 | uint32(b.s[i+1])<<16 | uint32(b.s[i+2])<<8 | uint32(b.s[i+3])))
 }
 
 // Xor combines equal lengths, for ciphers and authentication, 8 bytes at a time

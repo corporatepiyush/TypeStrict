@@ -1593,9 +1593,11 @@ func exprHasImmediateIIFE(e ast.Expr) bool {
 	return found
 }
 
-// hoistLoopInvariants moves pure, trap-free, loop-invariant string calls (`rt.Length(s)` and
-// `rt.Slice(s, rt.Int(0), rt.Int(1))`) out of `for` loops when `s` is an outer variable never
-// mutated inside the loop (e.g. `patriciatrie.common` and `patriciatrie.startIndex`).
+// hoistLoopInvariants moves pure, trap-free, loop-invariant expressions out of `for` loops
+// when their operands are outer variables never mutated inside the loop:
+//   - `rt.Length(s)` and `rt.Slice(s, 0, 1)` (`patriciatrie.common`, `patriciatrie.startIndex`)
+//   - native integer multiplications `a * b` where both operands are loop-invariant identifiers
+//     or constants (`navier.solveRow`: `row * j__`).
 func (r *refiner) hoistLoopInvariants(file *ast.File) {
 	for _, d := range file.Decls {
 		fn, ok := d.(*ast.FuncDecl)
@@ -1613,9 +1615,29 @@ func (r *refiner) hoistLoopInvariants(file *ast.File) {
 				type licmKey struct {
 					kind string
 					obj  types.Object
+					obj2 types.Object
+					lit  string
 				}
 				hoisted := map[licmKey]string{}
 				var pre []ast.Stmt
+
+				isInvOperand := func(e ast.Expr) (types.Object, string, bool) {
+					e = ast.Unparen(e)
+					if id, ok := e.(*ast.Ident); ok {
+						if obj := r.info.Uses[id]; obj != nil && !blocked[obj] {
+							if _, isVar := obj.(*types.Var); isVar {
+								return obj, "", true
+							}
+							if _, isConst := obj.(*types.Const); isConst {
+								return obj, "", true
+							}
+						}
+					}
+					if lit, ok := e.(*ast.BasicLit); ok && lit.Kind == token.INT {
+						return nil, lit.Value, true
+					}
+					return nil, "", false
+				}
 
 				tryMatch := func(c *ast.CallExpr) (licmKey, bool) {
 					sel, ok := ast.Unparen(c.Fun).(*ast.SelectorExpr)
@@ -1625,7 +1647,7 @@ func (r *refiner) hoistLoopInvariants(file *ast.File) {
 					if sel.Sel.Name == "Length" && len(c.Args) == 1 {
 						if id, ok := ast.Unparen(c.Args[0]).(*ast.Ident); ok {
 							if obj := r.info.Uses[id]; obj != nil && !blocked[obj] {
-								return licmKey{"len", obj}, true
+								return licmKey{kind: "len", obj: obj}, true
 							}
 						}
 					}
@@ -1633,11 +1655,41 @@ func (r *refiner) hoistLoopInvariants(file *ast.File) {
 						if id, ok := ast.Unparen(c.Args[0]).(*ast.Ident); ok &&
 							isIntConstExpr(c.Args[1], 0) && isIntConstExpr(c.Args[2], 1) {
 							if obj := r.info.Uses[id]; obj != nil && !blocked[obj] {
-								return licmKey{"first", obj}, true
+								return licmKey{kind: "first", obj: obj}, true
 							}
 						}
 					}
 					return licmKey{}, false
+				}
+
+				tryMatchMul := func(b *ast.BinaryExpr) (licmKey, bool) {
+					if b.Op != token.MUL {
+						return licmKey{}, false
+					}
+					if _, isInt := intSpecOf(r.info.TypeOf(b)); !isInt {
+						return licmKey{}, false
+					}
+					o1, l1, ok1 := isInvOperand(b.X)
+					o2, l2, ok2 := isInvOperand(b.Y)
+					if !ok1 || !ok2 {
+						return licmKey{}, false
+					}
+					// Require at least one runtime variable so pure constant folding isn't hoisted.
+					hasVar := false
+					if o1 != nil {
+						if _, isV := o1.(*types.Var); isV {
+							hasVar = true
+						}
+					}
+					if o2 != nil {
+						if _, isV := o2.(*types.Var); isV {
+							hasVar = true
+						}
+					}
+					if !hasVar {
+						return licmKey{}, false
+					}
+					return licmKey{kind: "mul", obj: o1, obj2: o2, lit: l1 + "*" + l2}, true
 				}
 
 				var rw func(e ast.Expr) ast.Expr
@@ -1649,6 +1701,24 @@ func (r *refiner) hoistLoopInvariants(file *ast.File) {
 						return e
 					}
 					walkExprChildren(e, rw)
+					if b, ok := e.(*ast.BinaryExpr); ok {
+						if key, okM := tryMatchMul(b); okM {
+							name, exists := hoisted[key]
+							if !exists {
+								r.temps++
+								name = "licm__" + strconv.Itoa(r.temps)
+								hoisted[key] = name
+								pre = append(pre, &ast.AssignStmt{
+									Lhs: []ast.Expr{ident(name)},
+									Tok: token.DEFINE,
+									Rhs: []ast.Expr{cloneExprPlain(b)},
+								})
+								r.counts["licm"]++
+							}
+							return ident(name)
+						}
+						return e
+					}
 					c, ok := e.(*ast.CallExpr)
 					if !ok {
 						return e
